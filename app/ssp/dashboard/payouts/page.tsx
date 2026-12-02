@@ -4,7 +4,7 @@ import { redirect } from "next/navigation"
 import { getOrCreatePublisher } from "@/lib/publisher"
 import { loadPayoutPageData } from "@/lib/publisherWallet"
 import { Card, CardContent } from "@/components/ui/card"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import {
   SpendIcon,
   EyeScannerIcon,
@@ -13,7 +13,6 @@ import {
   InsightsIcon,
 } from "@/icons"
 import { PayoutBalanceCard } from "@/components/ssp/payouts/PayoutBalanceCard"
-import { PayoutAddressCard } from "@/components/ssp/payouts/PayoutAddressCard"
 import { EarningsTable } from "@/components/ssp/payouts/EarningsTable"
 import { StatementsTable } from "@/components/ssp/payouts/StatementsTable"
 import { PayoutsLedger } from "@/components/ssp/payouts/PayoutsLedger"
@@ -29,13 +28,13 @@ export default async function PayoutsPage(): Promise<React.JSX.Element> {
   const stats = [
     {
       label: "Net earnings (30d)",
-      value: centsToUsd(earnings30d.netUsdcCents),
+      value: formatInr(earnings30d.netMicros),
       icon: SpendIcon,
       tint: "bg-[#FFF3E8] text-[#C2410C]",
     },
     {
       label: "Gross (30d)",
-      value: centsToUsd(earnings30d.grossUsdcCents),
+      value: formatInr(earnings30d.grossMicros),
       icon: InsightsIcon,
       tint: "bg-[#F0E8FF] text-[#6D28D9]",
     },
@@ -62,7 +61,7 @@ export default async function PayoutsPage(): Promise<React.JSX.Element> {
             <span className="font-instrument-serif italic font-normal text-[26px]">earnings</span>
           </h1>
           <p className="text-[11px] text-muted-foreground mt-1.5">
-            Revenue share, statements, and on-chain settlement to your publisher wallet.
+            Revenue share, statements, and payouts to your bank account or UPI ID.
           </p>
         </div>
         <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
@@ -101,8 +100,6 @@ export default async function PayoutsPage(): Promise<React.JSX.Element> {
           </Card>
         ))}
       </div>
-
-      <PayoutAddressCard wallet={wallet} />
 
       <StatementsTable statements={statements} />
 

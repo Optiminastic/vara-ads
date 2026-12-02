@@ -11,12 +11,12 @@ const faqData: FAQItem[] = [
   {
     question: "What is Varaads Exchange and who is it for?",
     answer:
-      "Varaads Exchange is a centralized crypto-native DSP/SSP platform for advertisers, publishers, and ad operations teams that need low-latency serving with transparent settlement and attribution.",
+      "Varaads Exchange is a DSP/SSP platform for advertisers, publishers, and ad operations teams in India that need low-latency ad serving with transparent ₹ reporting and payouts.",
   },
   {
-    question: "Why keep bidding centralized instead of on-chain?",
+    question: "How fast is bidding?",
     answer:
-      "Real-time bidding demands speed. We keep auctions centralized and cache-first for sub-100ms paths, then apply crypto where it adds value: settlement, proofs, and attribution trust.",
+      "Real-time bidding demands speed. We keep auctions cache-first for sub-100ms paths and handle reporting, billing, and payouts asynchronously, outside the auction path.",
   },
   {
     question: "What is included in the MVP build?",
@@ -26,12 +26,12 @@ const faqData: FAQItem[] = [
   {
     question: "How do you handle fraud and traffic quality?",
     answer:
-      "Fraud controls combine precomputed risk signals and post-event review. We score IP, agent anomalies, timing patterns, domain mismatch, repeated wallet patterns, and placement behavior.",
+      "Fraud controls combine precomputed risk signals and post-event review. We score IP, agent anomalies, timing patterns, domain mismatch, repeated visitor patterns, and placement behavior.",
   },
   {
     question: "How are payouts and settlements designed?",
     answer:
-      "Settlement uses append-only ledgers first, with USDC batch payouts on Polygon or Base as the starting rail. On-chain contracts stay outside the auction path to protect latency.",
+      "Every rupee is recorded in an append-only ledger. Advertisers spend from a prepaid ₹ wallet (UPI and card top-ups), and publishers request payouts from ₹500 to their bank account or UPI ID.",
   },
   {
     question: "What should we build first to launch quickly?",

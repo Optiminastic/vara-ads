@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd } from "@/lib/money"
+import { formatInr } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { parseRange, rangeSinceDate } from "@/lib/dateRange"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
@@ -30,20 +31,18 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
   if (!session) redirect("/dsp/sign-in")
   const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
 
-  const [campaign, segments, agg] = await Promise.all([
+  const [campaign, agg] = await Promise.all([
     prisma.campaign.findFirst({
       where: { id, advertiserId: advertiser.id },
       include: { targeting: true, creatives: true },
     }),
-    prisma.walletSegment.findMany({ orderBy: { name: "asc" } }),
     prisma.metricDaily.aggregate({
       where: { campaignId: id, date: { gte: since } },
       _sum: {
-        spendUsdCents: true,
+        spendMicros: true,
         impressions: true,
         clicks: true,
-        walletConnects: true,
-        onChainConvs: true,
+        conversions: true,
       },
     }),
   ])
@@ -51,11 +50,10 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
   if (!campaign) notFound()
 
   const metrics = {
-    spendUsdCents: agg._sum.spendUsdCents ?? 0,
+    spendMicros: Number(agg._sum.spendMicros ?? 0),
     impressions: agg._sum.impressions ?? 0,
     clicks: agg._sum.clicks ?? 0,
-    walletConnects: agg._sum.walletConnects ?? 0,
-    onChainConvs: agg._sum.onChainConvs ?? 0,
+    conversions: agg._sum.conversions ?? 0,
   }
 
   const creativeCount = campaign.creatives.length
@@ -80,11 +78,11 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
                 variant="outline"
                 className="h-4 px-1.5 text-[9px] uppercase tracking-widest bg-white/60 border-[rgba(55,50,47,0.16)]"
               >
-                {campaign.vertical.replace("_", " ")}
+                {verticalLabel(campaign.vertical)}
               </Badge>
             </div>
             <p className="text-[11px] text-muted-foreground mt-1.5">
-              {centsToUsd(campaign.budgetUsdCents)} budget · {centsToUsd(campaign.bidUsdCents)} CPM ·{" "}
+              {formatInr(Number(campaign.budgetMicros))} budget · {formatInr(Number(campaign.bidMicros))} CPM ·{" "}
               <span className="capitalize">{campaign.objective.replace(/_/g, " ").toLowerCase()}</span>
             </p>
           </div>
@@ -97,8 +95,8 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
 
       <CampaignTabs
           creativeCount={creativeCount}
-          overview={<CampaignOverview campaign={campaign} metrics={metrics} segments={segments} rangeDays={rangeDays} />}
-          targeting={<TargetingForm campaignId={campaign.id} initial={campaign.targeting} segments={segments} />}
+          overview={<CampaignOverview campaign={campaign} metrics={metrics} rangeDays={rangeDays} />}
+          targeting={<TargetingForm campaignId={campaign.id} initial={campaign.targeting} />}
           creatives={
             <div className="flex flex-col gap-3">
               <CampaignTabHeader
@@ -116,7 +114,7 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
             <div className="flex flex-col gap-3">
               <CampaignTabHeader
                 title="Reporting"
-                description={`Daily delivery and on-chain attribution for the last ${rangeDays} days. Switch the date range in the header to drill into a different window.`}
+                description={`Daily delivery and conversion attribution for the last ${rangeDays} days. Switch the date range in the header to drill into a different window.`}
               />
               <MetricsPanel campaignId={campaign.id} days={rangeDays} />
             </div>

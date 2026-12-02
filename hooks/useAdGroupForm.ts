@@ -2,20 +2,19 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import type { Chain, CampaignStatus, DeviceType, PricingModel, BidStrategy } from "@prisma/client"
+import type { CampaignStatus, DeviceType, PricingModel, BidStrategy } from "@prisma/client"
 import { createAdGroup } from "@/services/ad-groups"
 
 export interface AdGroupFormState {
   campaignId: string
   name: string
   status: CampaignStatus
-  bidUsd: string
+  bidInr: string
   pricingModel: PricingModel
   bidStrategy: BidStrategy
-  dailyCapUsd: string
+  dailyCapInr: string
   startDate: string
   endDate: string
-  chains: Chain[]
   geos: string
   deviceTypes: DeviceType[]
 }
@@ -37,13 +36,12 @@ const INITIAL: AdGroupFormState = {
   campaignId: "",
   name: "",
   status: "DRAFT",
-  bidUsd: "2.50",
+  bidInr: "150",
   pricingModel: "CPM",
   bidStrategy: "MANUAL",
-  dailyCapUsd: "",
+  dailyCapInr: "",
   startDate: "",
   endDate: "",
-  chains: [],
   geos: "",
   deviceTypes: [],
 }
@@ -54,7 +52,7 @@ function validate(step: number, s: AdGroupFormState): string {
     if (s.name.trim().length < 2) return "Name must be at least 2 characters"
   }
   if (step === 2) {
-    if (Number(s.bidUsd) < 0.1) return "Bid must be at least $0.10"
+    if (Number(s.bidInr) < 1) return "Bid must be at least ₹1"
     if (s.endDate && s.startDate && s.endDate <= s.startDate) return "End date must be after start date"
   }
   return ""
@@ -100,13 +98,12 @@ export function useAdGroupForm(defaultCampaignId = ""): AdGroupFormHook {
         campaignId: state.campaignId,
         name: state.name,
         status: state.status,
-        bidUsd: Number(state.bidUsd),
+        bidInr: Number(state.bidInr),
         pricingModel: state.pricingModel,
         bidStrategy: state.bidStrategy,
-        dailyCapUsd: state.dailyCapUsd ? Number(state.dailyCapUsd) : undefined,
+        dailyCapInr: state.dailyCapInr ? Number(state.dailyCapInr) : undefined,
         startDate: state.startDate ? new Date(state.startDate) : undefined,
         endDate: state.endDate ? new Date(state.endDate) : undefined,
-        chains: state.chains,
         geos: parseGeos(state.geos),
         deviceTypes: state.deviceTypes,
       })

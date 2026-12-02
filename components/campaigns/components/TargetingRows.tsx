@@ -1,5 +1,4 @@
-import type { Chain, DeviceType } from "@prisma/client"
-import { ChainBadge } from "@/components/ChainBadge"
+import type { DeviceType } from "@prisma/client"
 import { DeviceBadge } from "@/components/DeviceBadge"
 import { GeoBadge } from "@/components/GeoBadge"
 
@@ -20,14 +19,6 @@ function RowShell({ label, empty, isEmpty, children }: RowShellProps): React.JSX
         <div className="flex flex-wrap gap-1">{children}</div>
       )}
     </div>
-  )
-}
-
-export function ChainRow({ label, chains, empty }: { label: string; chains: Chain[]; empty: string }): React.JSX.Element {
-  return (
-    <RowShell label={label} empty={empty} isEmpty={chains.length === 0}>
-      {chains.map((c) => <ChainBadge key={c} chain={c} size="md" />)}
-    </RowShell>
   )
 }
 

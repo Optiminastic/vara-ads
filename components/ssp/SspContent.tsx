@@ -24,7 +24,7 @@ interface StepItem {
 const FEATURES: FeatureItem[] = [
   {
     icon: <DollarSign size={18} />,
-    title: 'Premium Web3 demand',
+    title: 'Real-time advertiser demand',
     description:
       'A curated pool of vetted DSP buyers competing in real-time auctions for your inventory — pushing CPMs up.',
   },
@@ -36,27 +36,27 @@ const FEATURES: FeatureItem[] = [
   },
   {
     icon: <Banknote size={18} />,
-    title: 'On-chain settlement',
+    title: 'Bank & UPI payouts',
     description:
-      'Payments settle directly to your wallet on-chain. No invoices, no net-30, no reconciliation disputes.',
+      'Earnings are tracked in ₹ and paid to your registered bank account or UPI ID after review. No invoicing.',
   },
   {
     icon: <Shield size={18} />,
     title: 'Brand safety controls',
     description:
-      'Allowlist and blocklist by category, domain, and wallet type — full control at the impression level.',
+      'Allowlist and blocklist by category, domain, and advertiser — full control at the impression level.',
   },
   {
     icon: <BarChart3 size={18} />,
     title: 'Impression-level reporting',
     description:
-      'Real-time dashboards showing fill rate, eCPM, revenue, and blocked requests — every event verified.',
+      'Real-time dashboards showing fill rate, eCPM, revenue in ₹, and blocked requests — every event logged.',
   },
   {
     icon: <Settings2 size={18} />,
     title: 'Multi-format inventory',
     description:
-      'Monetize banner, native, interstitial, and wallet-contextual formats across web, dApp, and mobile.',
+      'Monetise banner, native, interstitial, and video formats across websites and mobile web.',
   },
 ]
 
@@ -64,12 +64,12 @@ const STEPS: StepItem[] = [
   {
     num: '01',
     title: 'List your inventory',
-    description: 'Connect your site or dApp and define your ad slots and targeting metadata.',
+    description: 'Add your website and define your ad slots, sizes, and site category.',
   },
   {
     num: '02',
     title: 'Set floor prices',
-    description: 'Configure minimum CPMs per format and audience segment to protect your yield.',
+    description: 'Configure minimum CPMs in ₹ per placement and format to protect your yield.',
   },
   {
     num: '03',
@@ -78,8 +78,8 @@ const STEPS: StepItem[] = [
   },
   {
     num: '04',
-    title: 'Collect on-chain',
-    description: 'Revenue flows directly to your wallet. No middlemen, no delays, fully auditable.',
+    title: 'Get paid',
+    description: 'Request a payout from ₹500 and receive it in your bank account or UPI ID, fully auditable.',
   },
 ]
 
@@ -93,10 +93,10 @@ function Explainer(): React.JSX.Element {
             What is a Supply-Side Platform?
           </h2>
           <p className="text-[#605A57] text-sm sm:text-base leading-6 sm:leading-7 font-sans">
-            An SSP helps publishers and dApp developers sell ad inventory programmatically. SSPs
+            An SSP helps website and app publishers sell ad inventory programmatically. SSPs
             connect to demand — DSPs and exchanges — and run real-time auctions to find the
-            highest-paying buyer for every impression. Vara adds on-chain settlement so you actually
-            get paid, instantly, with no invoicing.
+            highest-paying buyer for every impression. Vara reports every rupee transparently and
+            pays you to your bank account or UPI ID, with no invoicing.
           </p>
         </div>
       </div>
@@ -149,7 +149,7 @@ function HowItWorks(): React.JSX.Element {
             Live in days, not months
           </h2>
           <p className="text-[#605A57] text-sm sm:text-base leading-6 sm:leading-7 font-sans">
-            Drop in our SDK, configure your inventory, and start earning Web3-native CPMs the same
+            Drop in our SDK, configure your inventory, and start earning from real-time bids the same
             week you sign up.
           </p>
         </div>

@@ -9,11 +9,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 
 export interface TrendPoint {
   date: string
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
 }
 
@@ -50,7 +50,7 @@ export function InsightsTrendChart({ series }: Props): React.JSX.Element {
           tick={{ fontSize: 10, fill: "rgba(55,50,47,0.55)" }}
           tickLine={false}
           axisLine={false}
-          tickFormatter={(v) => `$${centsToUsd(v)}`}
+          tickFormatter={(v: number) => formatInr(v, { compact: true })}
           width={56}
         />
         <Tooltip
@@ -61,14 +61,14 @@ export function InsightsTrendChart({ series }: Props): React.JSX.Element {
             fontSize: 11,
           }}
           formatter={(value: number, name: string) => {
-            if (name === "spendUsdCents") return [`$${centsToUsd(value)}`, "Spend"]
+            if (name === "spendMicros") return [formatInr(value), "Spend"]
             return [formatCompact(value), "Impressions"]
           }}
           labelFormatter={(d) => new Date(d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
         />
         <Area
           type="monotone"
-          dataKey="spendUsdCents"
+          dataKey="spendMicros"
           stroke="#37322F"
           strokeWidth={1.5}
           fill="url(#insightsSpendFill)"

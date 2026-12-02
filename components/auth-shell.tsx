@@ -23,30 +23,30 @@ interface VariantCopy {
 
 const COPY: Record<Variant, VariantCopy> = {
   dsp: {
-    badge: 'Web3 DSP',
-    headline: 'Reach the wallets that actually convert.',
+    badge: 'Advertisers',
+    headline: 'Reach the audiences that actually convert.',
     subline:
-      'Target by token holdings, NFT ownership, and DeFi behaviour — and verify every impression on-chain.',
+      'Target by geography, device and context — pay in rupees and track every impression, click and conversion.',
     illustration: <CampaignsArtwork />,
     footnote: (
       <>
-        <span className="font-mono text-[#37322F]">0x4d2b…11af</span>
+        <span className="font-mono text-[#37322F]">₹2,40,000</span>
         <span className="text-foreground/30">·</span>
-        <span>USDC settled · Base</span>
+        <span>Prepaid INR wallet</span>
       </>
     ),
   },
   ssp: {
-    badge: 'Web3 SSP',
+    badge: 'Publishers',
     headline: 'Your inventory deserves a better clearing house.',
     subline:
-      'Plug into the Vara exchange and let vetted Web3 demand fight for your impressions — settled instantly to your wallet.',
+      'Plug into the Vara exchange and let vetted advertisers compete for your impressions — paid out to your bank account.',
     illustration: <PayoutsArtwork />,
     footnote: (
       <>
-        <span className="font-mono text-[#37322F]">+ $1,284.40</span>
+        <span className="font-mono text-[#37322F]">+ ₹12,840</span>
         <span className="text-foreground/30">·</span>
-        <span>USDC · verified on-chain</span>
+        <span>Paid via bank transfer</span>
       </>
     ),
   },
@@ -124,7 +124,7 @@ const CAMPAIGN_ROWS: CardRow[] = [
     accent: '#F59E0B',
     bg: 'rgba(245,158,11,0.10)',
     text: '#92400E',
-    primary: 'USDC Growth · Q2',
+    primary: 'Diwali Sale · Q4',
     secondary: 'Live · CTR 3.4%',
     value: '2.4M imp',
   },
@@ -132,15 +132,15 @@ const CAMPAIGN_ROWS: CardRow[] = [
     accent: '#0EA5E9',
     bg: 'rgba(14,165,233,0.10)',
     text: '#0C4A6E',
-    primary: 'NFT Collectors',
-    secondary: 'Live · CPM $4.20',
+    primary: 'App Installs',
+    secondary: 'Live · CPM ₹120',
     value: '891k imp',
   },
   {
     accent: '#10B981',
     bg: 'rgba(16,185,129,0.10)',
     text: '#064E3B',
-    primary: 'DeFi Power Users',
+    primary: 'Lead Generation',
     secondary: 'Today · on target',
     value: '✓ pacing',
   },
@@ -151,17 +151,17 @@ const AUDIENCE_ROWS: CardRow[] = [
     accent: '#8B5CF6',
     bg: 'rgba(139,92,246,0.10)',
     text: '#581C87',
-    primary: 'DeFi · ETH ≥ 0.5',
-    secondary: 'Wallet segment',
-    value: '1.2M wallets',
+    primary: 'India · Mobile',
+    secondary: 'Geo + device',
+    value: '1.2M users',
   },
   {
     accent: '#F43F5E',
     bg: '#FFE4E6',
     text: '#BE123C',
-    primary: 'NFT Holders ≥ 3',
-    secondary: 'Wallet segment',
-    value: '340k wallets',
+    primary: 'Metro cities · Desktop',
+    secondary: 'Geo + device',
+    value: '340k users',
   },
 ]
 
@@ -170,25 +170,25 @@ const PAYOUT_TODAY: CardRow[] = [
     accent: '#F59E0B',
     bg: 'rgba(245,158,11,0.10)',
     text: '#92400E',
-    primary: '0x7a3f…b21c',
-    secondary: '12s · Base',
-    value: '+ $1,284.40',
+    primary: 'homepage_top',
+    secondary: 'Banner',
+    value: '+ ₹12,840',
   },
   {
     accent: '#0EA5E9',
     bg: 'rgba(14,165,233,0.10)',
     text: '#0C4A6E',
-    primary: '0xc019…84ee',
-    secondary: '47s · Polygon',
-    value: '+ $612.07',
+    primary: 'sidebar_native',
+    secondary: 'Native',
+    value: '+ ₹6,120',
   },
   {
     accent: '#10B981',
     bg: 'rgba(16,185,129,0.10)',
     text: '#064E3B',
-    primary: '0x4d2b…11af',
-    secondary: '1m · Base',
-    value: '+ $3,902.18',
+    primary: 'article_video',
+    secondary: 'Video',
+    value: '+ ₹39,020',
   },
 ]
 
@@ -197,17 +197,17 @@ const PAYOUT_YESTERDAY: CardRow[] = [
     accent: '#8B5CF6',
     bg: 'rgba(139,92,246,0.10)',
     text: '#581C87',
-    primary: '0xa88e…d932',
-    secondary: 'Polygon',
-    value: '+ $248.55',
+    primary: 'footer_banner',
+    secondary: 'Banner',
+    value: '+ ₹2,485',
   },
   {
     accent: '#F43F5E',
     bg: '#FFE4E6',
     text: '#BE123C',
-    primary: '0x9c74…fe10',
-    secondary: 'Base',
-    value: '+ $1,047.12',
+    primary: 'app_interstitial',
+    secondary: 'Interstitial',
+    value: '+ ₹10,471',
   },
 ]
 

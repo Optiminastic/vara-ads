@@ -1,7 +1,6 @@
 "use client"
 
 import { useState } from "react"
-import { useRouter } from "next/navigation"
 import {
   Dialog,
   DialogContent,
@@ -13,39 +12,32 @@ import {
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import {
-  UsdcIcon,
   WalletIcon,
   BankIcon,
   CardIcon,
-  OnChainIcon,
   CircleOpenArrowRight,
 } from "@/icons"
 import { FUNDING_METHODS, type FundingMethod, type FundingMethodId } from "./types"
-import { CryptoDepositConnect } from "./CryptoDepositConnect"
 
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
-  depositAddress: string | null
 }
 
 const ICONS_BY_ID: Record<FundingMethodId, React.ElementType> = {
-  crypto: WalletIcon,
-  bank: BankIcon,
+  upi: WalletIcon,
   card: CardIcon,
-  exchange: OnChainIcon,
+  netbanking: BankIcon,
 }
 
 const TINTS_BY_ID: Record<FundingMethodId, string> = {
-  crypto: "bg-[#EAF1FF] text-[#1E40AF]",
-  bank: "bg-[#E8F5E9] text-[#15803D]",
+  upi: "bg-[#EAF1FF] text-[#1E40AF]",
   card: "bg-[#FFF3E8] text-[#C2410C]",
-  exchange: "bg-[#F3E8FF] text-[#6B21A8]",
+  netbanking: "bg-[#E8F5E9] text-[#15803D]",
 }
 
-export function AddFundsDialog({ open, onOpenChange, depositAddress }: Props): React.JSX.Element {
+export function AddFundsDialog({ open, onOpenChange }: Props): React.JSX.Element {
   const [selected, setSelected] = useState<FundingMethodId | null>(null)
-  const router = useRouter()
 
   const handleClose = (next: boolean): void => {
     if (!next) setSelected(null)
@@ -59,7 +51,7 @@ export function AddFundsDialog({ open, onOpenChange, depositAddress }: Props): R
       <DialogContent className="sm:max-w-[560px] gap-0 p-0 overflow-hidden">
         <DialogHeader className="border-b border-[rgba(55,50,47,0.12)] px-5 py-3.5 bg-[#FFFFFF]">
           <div className="flex items-center gap-1.5">
-            <UsdcIcon className="size-4" />
+            <WalletIcon className="size-4" />
             <DialogTitle className="text-[13px] font-medium tracking-tight text-[#37322F]">
               {method ? method.name : "Add funds to your ad wallet"}
             </DialogTitle>
@@ -67,7 +59,7 @@ export function AddFundsDialog({ open, onOpenChange, depositAddress }: Props): R
           <DialogDescription className="text-[11px] text-muted-foreground">
             {method
               ? `${method.estimatedTime} · ${method.feeLabel}`
-              : "Pick how you'd like to top up. All deposits arrive as USDC."}
+              : "Pick how you'd like to top up. UPI/card payments coming soon."}
           </DialogDescription>
         </DialogHeader>
 
@@ -79,17 +71,7 @@ export function AddFundsDialog({ open, onOpenChange, depositAddress }: Props): R
           </div>
         )}
 
-        {method?.id === "crypto" && (
-          <CryptoDepositConnect
-            depositAddress={depositAddress}
-            onSuccess={() => {
-              router.refresh()
-              handleClose(false)
-            }}
-          />
-        )}
-
-        {method && method.id !== "crypto" && (
+        {method && (
           <div className="px-5 py-6 text-center">
             <p className="text-[12px] text-muted-foreground leading-relaxed">{method.description}</p>
           </div>

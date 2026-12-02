@@ -1,5 +1,7 @@
 import { z } from "zod"
-import { AdFormat, Chain, PlacementStatus } from "@prisma/client"
+import { AdFormat, PlacementStatus } from "@prisma/client"
+import type { Placement } from "@prisma/client"
+import type { Numberified } from "@/components/ssp/payouts/types"
 
 export const CreatePlacementSchema = z
   .object({
@@ -10,10 +12,14 @@ export const CreatePlacementSchema = z
       .max(80)
       .regex(/^[a-zA-Z0-9_-]+$/, "Letters, numbers, _ or - only"),
     format: z.nativeEnum(AdFormat),
-    chains: z.array(z.nativeEnum(Chain)).min(1, "Pick at least one chain"),
     width: z.number().int().positive().max(4096).optional(),
     height: z.number().int().positive().max(4096).optional(),
-    floorPriceUsdcCents: z.number().int().nonnegative().default(0),
+    // Rupees per 1,000 impressions; the backend stores floorCpmMicros.
+    floorCpmInr: z
+      .number({ invalid_type_error: "Enter a floor price in ₹" })
+      .min(0, "Floor price can't be negative")
+      .max(10_000, "Floor price can be at most ₹10,000 CPM")
+      .default(0),
   })
   .refine(
     (v) =>
@@ -23,6 +29,9 @@ export const CreatePlacementSchema = z
 
 export type CreatePlacementInput = z.infer<typeof CreatePlacementSchema>
 
+// Placement with floorCpmMicros as a number, safe to pass to client components.
+export type PlacementRow = Numberified<Placement>
+
 export const UpdatePlacementStatusSchema = z.object({
   status: z.nativeEnum(PlacementStatus),
 })
@@ -31,36 +40,12 @@ export const AD_FORMAT_LABELS: Record<AdFormat, string> = {
   BANNER: "Banner",
   NATIVE: "Native",
   INTERSTITIAL: "Interstitial",
-  WALLET_CONTEXTUAL: "Wallet contextual",
   VIDEO: "Video",
 }
-
-export const CHAIN_LABELS: Record<Chain, string> = {
-  ETHEREUM: "Ethereum",
-  POLYGON: "Polygon",
-  SOLANA: "Solana",
-  BASE: "Base",
-  ARBITRUM: "Arbitrum",
-  OPTIMISM: "Optimism",
-  BSC: "BNB Chain",
-  AVALANCHE: "Avalanche",
-}
-
-export const ALL_CHAINS: Chain[] = [
-  "ETHEREUM",
-  "POLYGON",
-  "SOLANA",
-  "BASE",
-  "ARBITRUM",
-  "OPTIMISM",
-  "BSC",
-  "AVALANCHE",
-]
 
 export const ALL_FORMATS: AdFormat[] = [
   "BANNER",
   "NATIVE",
   "INTERSTITIAL",
-  "WALLET_CONTEXTUAL",
   "VIDEO",
 ]

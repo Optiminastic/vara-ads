@@ -3,7 +3,6 @@
 import { useEffect, useMemo, useState } from "react"
 import { useRouter } from "next/navigation"
 import type {
-  Chain,
   CampaignStatus,
   CreativeFormat,
   DeviceType,
@@ -31,7 +30,6 @@ export interface AdDraftForm {
   format: CreativeFormat
   clickUrl: string
   assetUrl: string
-  walletConnectCta: boolean
 }
 
 export interface WizardState {
@@ -40,15 +38,14 @@ export interface WizardState {
   vertical: Vertical
   objective: Objective
   status: CampaignStatus
-  budgetUsd: string
-  dailyCapUsd: string
-  bidUsd: string
+  budgetInr: string
+  dailyCapInr: string
+  bidInr: string
   pricingModel: PricingModel
   bidStrategy: BidStrategy
   pacing: Pacing
   startDate: string
   endDate: string
-  chains: Chain[]
   geos: string
   deviceTypes: DeviceType[]
   freqCap: string
@@ -86,10 +83,9 @@ function buildChecksInput(s: WizardState): Parameters<typeof setupChecks>[0] {
   return {
     name: s.name,
     description: s.description,
-    budgetUsd: s.budgetUsd,
-    bidUsd: s.bidUsd,
+    budgetInr: s.budgetInr,
+    bidInr: s.bidInr,
     startDate: s.startDate,
-    chainsLen: s.chains.length,
     geosLen: geoCount(s.geos),
     deviceLen: s.deviceTypes.length,
     freqCap: s.freqCap,
@@ -149,7 +145,7 @@ export function useCampaignWizard(): WizardHook {
     const id = Math.random().toString(36).slice(2)
     const newAd: AdDraftForm = {
       id, name: `Ad ${state.ads.length + 1}`, format: "BANNER",
-      clickUrl: "", assetUrl: "", walletConnectCta: false,
+      clickUrl: "", assetUrl: "",
     }
     update({ ads: [...state.ads, newAd] })
   }
@@ -168,8 +164,8 @@ export function useCampaignWizard(): WizardHook {
       ...s,
       vertical: t.vertical, objective: t.objective,
       pricingModel: t.pricingModel, bidStrategy: t.bidStrategy, pacing: t.pacing,
-      budgetUsd: t.budgetUsd, dailyCapUsd: t.dailyCapUsd, bidUsd: t.bidUsd,
-      chains: [...t.chains], geos: t.geos,
+      budgetInr: t.budgetInr, dailyCapInr: t.dailyCapInr, bidInr: t.bidInr,
+      geos: t.geos,
       deviceTypes: [...t.deviceTypes],
       freqCap: t.freqCap, freqHours: t.freqHours, brandSafety: t.brandSafety,
     }))

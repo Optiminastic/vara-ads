@@ -1,4 +1,4 @@
-import type { Payout } from "@prisma/client"
+import type { PayoutStatus } from "@prisma/client"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -7,18 +7,11 @@ import {
   HourglassStartIcon,
   CircleXmarkIcon,
 } from "@/icons"
-import { chainName } from "@/lib/chains"
-import { PAYOUT_STATUS_LABELS, PAYOUT_STATUS_TINT } from "./types"
+import { formatInr } from "@/lib/money"
+import { PAYOUT_STATUS_LABELS, PAYOUT_STATUS_TINT, type PayoutRow } from "./types"
 
 interface Props {
-  payouts: Payout[]
-}
-
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  payouts: PayoutRow[]
 }
 
 function dateLabel(d: Date): string {
@@ -28,30 +21,6 @@ function dateLabel(d: Date): string {
     hour: "2-digit",
     minute: "2-digit",
   })
-}
-
-function shortAddress(addr: string): string {
-  if (addr.length <= 14) return addr
-  return `${addr.slice(0, 6)}…${addr.slice(-4)}`
-}
-
-function explorerUrl(chain: Payout["chain"], txHash: string): string {
-  switch (chain) {
-    case "ETHEREUM":
-      return `https://sepolia.etherscan.io/tx/${txHash}`
-    case "BASE":
-      return `https://sepolia.basescan.org/tx/${txHash}`
-    case "POLYGON":
-      return `https://amoy.polygonscan.com/tx/${txHash}`
-    case "ARBITRUM":
-      return `https://sepolia.arbiscan.io/tx/${txHash}`
-    case "OPTIMISM":
-      return `https://sepolia-optimistic.etherscan.io/tx/${txHash}`
-    case "SOLANA":
-      return `https://solscan.io/tx/${txHash}?cluster=devnet`
-    default:
-      return `https://sepolia.etherscan.io/tx/${txHash}`
-  }
 }
 
 export function PayoutsLedger({ payouts }: Props): React.JSX.Element {
@@ -83,23 +52,14 @@ export function PayoutsLedger({ payouts }: Props): React.JSX.Element {
                 </Badge>
                 <div className="min-w-0 flex-1">
                   <div className="text-[12px] font-medium text-[#37322F] truncate">
-                    Withdraw to <span className="font-mono">{shortAddress(p.toAddress)}</span>
+                    Withdraw to bank / UPI
                   </div>
                   <div className="mt-0.5 flex items-center gap-1.5 text-[10px] text-muted-foreground truncate">
-                    <span>{chainName(p.chain)}</span>
-                    <span>·</span>
                     <span>{dateLabel(p.initiatedAt)}</span>
-                    {p.txHash && (
+                    {p.reference && (
                       <>
                         <span>·</span>
-                        <a
-                          href={explorerUrl(p.chain, p.txHash)}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono underline hover:text-[#37322F]"
-                        >
-                          {p.txHash.slice(0, 8)}…
-                        </a>
+                        <span className="font-mono">Ref {p.reference}</span>
                       </>
                     )}
                   </div>
@@ -108,9 +68,8 @@ export function PayoutsLedger({ payouts }: Props): React.JSX.Element {
               <div className="flex items-center gap-2 shrink-0">
                 <StatusIcon status={p.status} />
                 <div className="text-[13px] font-medium tabular-nums text-[#37322F]">
-                  − {formatUsdc(p.amountUsdcCents)}
+                  − {formatInr(p.amountMicros)}
                 </div>
-                <span className="text-[10px] text-muted-foreground tabular-nums">USDC</span>
               </div>
             </div>
           ))
@@ -120,7 +79,7 @@ export function PayoutsLedger({ payouts }: Props): React.JSX.Element {
   )
 }
 
-function StatusIcon({ status }: { status: Payout["status"] }): React.JSX.Element {
+function StatusIcon({ status }: { status: PayoutStatus }): React.JSX.Element {
   if (status === "CONFIRMED") return <CircleCheckIcon className="size-3 text-[#15803D]" />
   if (status === "FAILED") return <CircleXmarkIcon className="size-3 text-[#B91C1C]" />
   return <HourglassStartIcon className="size-3 text-[#C2410C]" />

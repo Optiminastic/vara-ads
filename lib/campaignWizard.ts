@@ -4,11 +4,11 @@ import type { createCampaignWizard } from "@/services/campaigns"
 const today = new Date().toISOString().slice(0, 10)
 
 export const INITIAL_WIZARD: WizardState = {
-  name: "", description: "", vertical: "TOKEN_LAUNCH", objective: "AWARENESS", status: "DRAFT",
-  budgetUsd: "1000", dailyCapUsd: "", bidUsd: "2.50",
+  name: "", description: "", vertical: "ECOMMERCE", objective: "AWARENESS", status: "DRAFT",
+  budgetInr: "10000", dailyCapInr: "", bidInr: "100",
   pricingModel: "CPM", bidStrategy: "MANUAL", pacing: "STANDARD",
   startDate: today, endDate: "",
-  chains: [], geos: "", deviceTypes: [],
+  geos: "", deviceTypes: [],
   freqCap: "", freqHours: "24", brandSafety: "",
   ads: [],
 }
@@ -20,8 +20,9 @@ export function isValidUrl(url: string): boolean {
 export function validateStep(step: number, s: WizardState): string {
   if (step === 1 && s.name.trim().length < 2) return "Campaign name must be at least 2 characters"
   if (step === 2) {
-    if (Number(s.budgetUsd) < 10) return "Budget must be at least $10"
-    if (Number(s.bidUsd) < 0.1) return "Bid must be at least $0.10"
+    if (Number(s.budgetInr) < 500) return "Budget must be at least ₹500"
+    if (Number(s.bidInr) < 1) return "Bid must be at least ₹1"
+    if (s.dailyCapInr && Number(s.dailyCapInr) < 100) return "Daily cap must be at least ₹100"
     if (!s.startDate) return "Start date is required"
     if (s.endDate && s.endDate <= s.startDate) return "End date must be after start date"
   }
@@ -47,15 +48,14 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
     pricingModel: s.pricingModel,
     bidStrategy: s.bidStrategy,
     pacing: s.pacing,
-    budgetUsd: Number(s.budgetUsd),
-    dailyCapUsd: s.dailyCapUsd ? Number(s.dailyCapUsd) : undefined,
-    bidUsd: Number(s.bidUsd),
+    budgetInr: Number(s.budgetInr),
+    dailyCapInr: s.dailyCapInr ? Number(s.dailyCapInr) : undefined,
+    bidInr: Number(s.bidInr),
     startDate: new Date(s.startDate),
     endDate: s.endDate ? new Date(s.endDate) : undefined,
-    frequencyCapPerWallet: s.freqCap ? Number(s.freqCap) : undefined,
+    frequencyCapPerUser: s.freqCap ? Number(s.freqCap) : undefined,
     frequencyCapHours: s.freqCap && s.freqHours ? Number(s.freqHours) : undefined,
     brandSafetyKeywords: parseList(s.brandSafety),
-    chains: s.chains,
     geos: parseGeos(s.geos),
     deviceTypes: s.deviceTypes,
     ads: s.ads.map(({ id: _id, ...ad }) => ad),

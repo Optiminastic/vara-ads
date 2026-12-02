@@ -5,7 +5,7 @@ interface Props {
   advertiserId: string
   projectName: string
   websiteUrl: string | null
-  primaryChain: string
+  businessType: string
   createdAt: Date
   updatedAt: Date
 }
@@ -27,7 +27,7 @@ export function WorkspaceCard({
   advertiserId,
   projectName,
   websiteUrl,
-  primaryChain,
+  businessType,
   createdAt,
   updatedAt,
 }: Props): React.JSX.Element {
@@ -66,7 +66,7 @@ export function WorkspaceCard({
 
         <div className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-[rgba(55,50,47,0.1)] pt-3 lg:grid-cols-4">
           <Field label="Workspace ID" value={advertiserId.slice(0, 12)} mono />
-          <Field label="Primary chain" value={primaryChain} />
+          <Field label="Business type" value={businessType} />
           <Field label="Created" value={dateLabel(createdAt)} />
           <Field label="Last updated" value={dateLabel(updatedAt)} />
         </div>

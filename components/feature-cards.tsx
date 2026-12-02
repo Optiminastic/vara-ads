@@ -11,8 +11,8 @@ export function FeatureCards() {
       highlighted: false,
     },
     {
-      title: "Crypto trust rails",
-      description: "USDC batch settlement, append-only ledger,\nand wallet-native attribution.",
+      title: "Transparent ₹ payments",
+      description: "Prepaid ₹ wallets, append-only ledger,\nand bank/UPI payouts.",
       highlighted: false,
     },
   ]

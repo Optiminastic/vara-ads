@@ -5,7 +5,6 @@ import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { AdPreview } from "@/components/ads/components/AdPreview"
 import { BoxPlusIcon } from "@/icons"
@@ -103,7 +102,6 @@ export default async function AdsPage({ searchParams }: PageProps): Promise<Reac
                         format={cr.format}
                         assetUrl={cr.assetUrl}
                         name={cr.name}
-                        walletConnectCta={cr.walletConnectCta}
                         compact
                       />
                     </div>
@@ -116,11 +114,6 @@ export default async function AdsPage({ searchParams }: PageProps): Promise<Reac
                       <span className={`inline-flex items-center rounded-full px-1.5 py-px text-[9px] font-medium uppercase tracking-wider ${FORMAT_STYLE[cr.format]}`}>
                         {cr.format.toLowerCase()}
                       </span>
-                      {cr.walletConnectCta && (
-                        <Badge variant="outline" className="h-4 px-1.5 text-[9px] bg-[#E8F5E9] text-[#15803D] border-[#15803D]/20">
-                          Wallet CTA
-                        </Badge>
-                      )}
                     </div>
                     <div className="flex items-center gap-2 mt-0.5">
                       <Link href={`/dashboard/campaigns/${cr.campaign.id}`} className="text-[11px] text-muted-foreground hover:text-[#37322F] hover:underline truncate">

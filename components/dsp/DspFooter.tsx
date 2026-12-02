@@ -15,8 +15,8 @@ const COLUMNS: FooterColumn[] = [
     title: 'Advertisers',
     links: [
       { label: 'Why Vara DSP', href: '/dsp' },
-      { label: 'Wallet targeting', href: '/dsp' },
-      { label: 'On-chain attribution', href: '/dsp' },
+      { label: 'Audience targeting', href: '/dsp' },
+      { label: 'Conversion tracking', href: '/dsp' },
       { label: 'Campaign console', href: '/dsp' },
     ],
   },
@@ -47,8 +47,8 @@ export function DspFooter(): React.JSX.Element {
         <div className="lg:w-[320px] flex flex-col gap-4">
           <span className="text-[#49423D] text-xl font-semibold font-sans">Vara</span>
           <p className="text-[#605A57] text-sm leading-6 font-sans max-w-[280px]">
-            Programmatic ads for the on-chain world. Real-time bidding, wallet-level attribution,
-            and proof you can verify yourself.
+            Programmatic website ads for India. Real-time bidding, conversion tracking, and
+            transparent reporting in ₹.
           </p>
           <Link
             href="/dsp/sign-up"

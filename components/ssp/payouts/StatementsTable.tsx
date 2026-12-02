@@ -1,19 +1,12 @@
 import Link from "next/link"
-import type { PublisherStatement } from "@prisma/client"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { FileCheckIcon, CircleOpenArrowRight } from "@/icons"
-import { STATEMENT_STATUS_LABELS, STATEMENT_STATUS_TINT } from "./types"
+import { formatInr } from "@/lib/money"
+import { STATEMENT_STATUS_LABELS, STATEMENT_STATUS_TINT, type StatementRow } from "./types"
 
 interface Props {
-  statements: PublisherStatement[]
-}
-
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  statements: StatementRow[]
 }
 
 function rangeLabel(start: Date, end: Date): string {
@@ -58,9 +51,9 @@ export function StatementsTable({ statements }: Props): React.JSX.Element {
                     <span className="tabular-nums">{s.clicks.toLocaleString()} clicks</span>
                   </div>
                 </div>
-                <Cell label="Gross" value={formatUsdc(s.grossUsdcCents)} />
-                <Cell label="Fee" value={`− ${formatUsdc(s.feeUsdcCents)}`} muted />
-                <Cell label="Net" value={`+ ${formatUsdc(s.netUsdcCents)}`} positive />
+                <Cell label="Gross" value={formatInr(s.grossMicros)} />
+                <Cell label="Fee" value={`− ${formatInr(s.feeMicros)}`} muted />
+                <Cell label="Net" value={`+ ${formatInr(s.netMicros)}`} positive />
                 <div className="flex items-center gap-2">
                   <Badge
                     variant="outline"

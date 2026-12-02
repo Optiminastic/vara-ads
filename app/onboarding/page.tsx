@@ -26,14 +26,14 @@ export default async function OnboardingPage(): Promise<React.JSX.Element> {
           </div>
           <div>
             <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-foreground/50">
-              Step 1 of 2 · Workspace
+              Workspace
             </span>
             <h1 className="text-[32px] sm:text-[36px] font-normal font-serif text-foreground tracking-tight leading-[1.1] mt-1.5 mb-2">
               Set up your workspace
             </h1>
             <p className="text-sm text-foreground/60 leading-relaxed max-w-[480px]">
-              A couple of details so we can target the right wallets, attribute conversions
-              on-chain, and keep your campaigns clean.
+              A couple of details so we can set up your account, attribute conversions
+              and keep your campaigns clean.
             </p>
           </div>
         </header>

@@ -1,4 +1,5 @@
 import type { WizardState } from "@/hooks/useCampaignWizard"
+import { formatInr, inrToMicros } from "@/lib/money"
 import {
   SpendIcon,
   CalendarCheckIcon,
@@ -35,19 +36,19 @@ interface Tile {
 
 function buildTiles(state: WizardState): Tile[] {
   const days = dayDiff(state.startDate, state.endDate)
-  const budget = Number(state.budgetUsd || 0)
+  const budget = Number(state.budgetInr || 0)
   const dailyImplied = days ? budget / days : null
   return [
     {
       label: "Total budget",
-      value: budget > 0 ? `$${budget.toLocaleString()}` : "—",
-      sub: dailyImplied ? `≈ $${dailyImplied.toFixed(2)}/day` : "Open-ended",
+      value: budget > 0 ? formatInr(inrToMicros(budget)) : "—",
+      sub: dailyImplied ? `≈ ${formatInr(inrToMicros(dailyImplied))}/day` : "Open-ended",
       icon: SpendIcon,
       tint: "bg-[#FFF3E8] text-[#C2410C]",
     },
     {
       label: "Bid",
-      value: `$${state.bidUsd}`,
+      value: formatInr(inrToMicros(Number(state.bidInr || 0))),
       sub: `${state.pricingModel} · ${state.bidStrategy.replace(/_/g, " ").toLowerCase()}`,
       icon: GaugeIcon,
       tint: "bg-[#EAF1FF] text-[#1E40AF]",

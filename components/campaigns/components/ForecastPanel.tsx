@@ -45,10 +45,9 @@ export function ForecastPanel({ state }: Props): React.JSX.Element {
   const f = useMemo(
     () =>
       forecast({
-        budgetUsd: Number(state.budgetUsd) || 0,
-        bidUsd: Number(state.bidUsd) || 0,
+        budgetInr: Number(state.budgetInr) || 0,
+        bidInr: Number(state.bidInr) || 0,
         pricingModel: state.pricingModel,
-        chainsCount: state.chains.length,
         geosCount: geoCount(state.geos),
         deviceCount: state.deviceTypes.length,
         freqCap: Number(state.freqCap) || 0,
@@ -87,7 +86,7 @@ export function ForecastPanel({ state }: Props): React.JSX.Element {
               <Stat
                 label="Reach"
                 value={fmtNum(f.reach)}
-                hint="Unique wallets"
+                hint="Unique users"
                 tint="bg-[#F0E8FF] text-[#6D28D9]"
                 valueClass="text-[#5B21B6]"
               />

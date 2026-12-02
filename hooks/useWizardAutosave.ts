@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 
-const STORAGE_KEY = "vara:campaign-wizard-draft:v1"
+const STORAGE_KEY = "vara:campaign-wizard-draft:v2"
 const SAVE_DEBOUNCE_MS = 600
 
 export interface AutosaveState<T> {

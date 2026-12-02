@@ -11,31 +11,31 @@ interface StatItem {
 const STATS: StatItem[] = [
   {
     icon: <TrendingUp size={18} />,
-    value: '+38%',
-    label: 'Average eCPM lift',
+    value: '70%',
+    label: 'Default revenue share',
     description:
-      'Publishers see meaningful CPM uplift versus traditional Web2 SSPs after their first 30 days.',
+      'You keep 70% of every winning bid by default. The platform fee is shown on every statement.',
   },
   {
     icon: <Activity size={18} />,
-    value: '94%',
-    label: 'Fill rate',
+    value: 'RTB',
+    label: 'Real-time auctions',
     description:
-      'Header-bidding plus our curated DSP pool keeps your inventory monetized at near-saturation.',
+      'Every ad request is auctioned in real time, so each impression goes to the highest eligible bid.',
   },
   {
     icon: <Timer size={18} />,
-    value: '<60s',
-    label: 'Settlement time',
+    value: '₹500',
+    label: 'Minimum payout',
     description:
-      'USDC payouts finalize on Polygon and Base in under a minute — no net-30, no invoices.',
+      'Request a payout once you have ₹500 available. It is reviewed and sent to your bank account or UPI ID.',
   },
   {
     icon: <Globe2 size={18} />,
-    value: '120+',
-    label: 'Active DSP buyers',
+    value: '4',
+    label: 'Ad formats',
     description:
-      'A vetted, growing pool of Web3-native demand-side buyers competing for every impression.',
+      'Banner, native, interstitial, and video placements, each with its own floor price in ₹ CPM.',
   },
 ]
 
@@ -44,12 +44,12 @@ export function SspStats(): React.JSX.Element {
     <section className="w-full border-b border-border">
       <div className="self-stretch px-4 sm:px-6 md:px-24 py-10 sm:py-14 md:py-16 border-b border-border flex justify-center items-center">
         <div className="w-full max-w-[640px] flex flex-col items-center gap-3 sm:gap-4 text-center">
-          <PageBadge icon={<TrendingUp size={11} />} text="Network performance" />
+          <PageBadge icon={<TrendingUp size={11} />} text="How you earn" />
           <h2 className="max-w-[560px] text-[#49423D] text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
             Numbers publishers can rely on
           </h2>
           <p className="text-[#605A57] text-sm sm:text-base leading-6 sm:leading-7 font-sans">
-            Live metrics from the Vara exchange — refreshed continuously and verifiable on-chain.
+            Clear terms from day one — revenue share, payouts, and formats, all reported in ₹.
           </p>
         </div>
       </div>

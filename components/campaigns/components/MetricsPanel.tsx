@@ -1,10 +1,9 @@
 "use client"
 
 import { useEffect, useMemo, useState } from "react"
-import type { MetricDaily } from "@prisma/client"
 import { Card, CardContent } from "@/components/ui/card"
-import { listMetrics } from "@/services/metrics"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { listMetrics, type CampaignMetricRow } from "@/services/metrics"
+import { formatInr, formatCompact } from "@/lib/money"
 import { Loader2 } from "lucide-react"
 import { ReportCharts } from "./ReportCharts"
 import type { DailyPoint } from "./ReportCharts"
@@ -34,16 +33,15 @@ function syntheticSeries(seed: string, days: number): DailyPoint[] {
     const noise = 0.7 + rng() * 0.6
     const impressions = Math.round(1800 * trend * noise)
     const clicks = Math.round(impressions * (0.022 + rng() * 0.018))
-    const wallets = Math.round(clicks * (0.18 + rng() * 0.14))
-    const onchain = Math.round(wallets * (0.22 + rng() * 0.16))
-    const spend = Math.round(impressions * (0.85 + rng() * 0.55))
+    const conversions = Math.round(clicks * (0.04 + rng() * 0.04))
+    // ₹80–₹200 CPM, expressed in INR micros per impression.
+    const spend = Math.round(impressions * (80_000 + rng() * 120_000))
     return {
       date: d.toISOString().slice(0, 10),
       impressions,
       clicks,
-      walletConnects: wallets,
-      onChainConvs: onchain,
-      spendUsdCents: spend,
+      conversions,
+      spendMicros: spend,
     }
   })
 }
@@ -54,19 +52,18 @@ function isoDate(d: unknown): string {
   return new Date(String(d)).toISOString().slice(0, 10)
 }
 
-function realSeries(metrics: MetricDaily[]): DailyPoint[] {
+function realSeries(metrics: CampaignMetricRow[]): DailyPoint[] {
   return metrics.map((m) => ({
     date: isoDate(m.date),
     impressions: m.impressions,
     clicks: m.clicks,
-    walletConnects: m.walletConnects,
-    onChainConvs: m.onChainConvs,
-    spendUsdCents: m.spendUsdCents,
+    conversions: m.conversions,
+    spendMicros: Number(m.spendMicros),
   }))
 }
 
 export function MetricsPanel({ campaignId, days = 30 }: Props): React.JSX.Element {
-  const [metrics, setMetrics] = useState<MetricDaily[] | null>(null)
+  const [metrics, setMetrics] = useState<CampaignMetricRow[] | null>(null)
   const [error, setError] = useState("")
 
   useEffect(() => {
@@ -102,22 +99,22 @@ export function MetricsPanel({ campaignId, days = 30 }: Props): React.JSX.Elemen
     (acc, m) => ({
       impressions: acc.impressions + m.impressions,
       clicks: acc.clicks + m.clicks,
-      walletConnects: acc.walletConnects + m.walletConnects,
-      onChainConvs: acc.onChainConvs + m.onChainConvs,
-      spend: acc.spend + m.spendUsdCents,
+      conversions: acc.conversions + m.conversions,
+      spend: acc.spend + m.spendMicros,
     }),
-    { impressions: 0, clicks: 0, walletConnects: 0, onChainConvs: 0, spend: 0 },
+    { impressions: 0, clicks: 0, conversions: 0, spend: 0 },
   )
 
   const ctr = sum.impressions > 0 ? (sum.clicks / sum.impressions) * 100 : 0
+  const convRate = sum.clicks > 0 ? (sum.conversions / sum.clicks) * 100 : 0
 
   const kpis = [
-    { label: "Spend", value: centsToUsd(sum.spend), tint: "text-[#C2410C]" },
+    { label: "Spend", value: formatInr(sum.spend, { compact: true }), tint: "text-[#C2410C]" },
     { label: "Impressions", value: formatCompact(sum.impressions), tint: "text-[#1E40AF]" },
     { label: "Clicks", value: formatCompact(sum.clicks), tint: "text-[#6D28D9]" },
     { label: "CTR", value: `${ctr.toFixed(2)}%`, tint: "text-[#37322F]" },
-    { label: "Wallet conn.", value: formatCompact(sum.walletConnects), tint: "text-[#15803D]" },
-    { label: "On-chain conv.", value: formatCompact(sum.onChainConvs), tint: "text-[#A16207]" },
+    { label: "Conversions", value: formatCompact(sum.conversions), tint: "text-[#15803D]" },
+    { label: "Conv. rate", value: `${convRate.toFixed(2)}%`, tint: "text-[#A16207]" },
   ]
 
   return (

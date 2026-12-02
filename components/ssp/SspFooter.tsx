@@ -17,7 +17,7 @@ const COLUMNS: FooterColumn[] = [
       { label: 'Why Vara SSP', href: '/ssp' },
       { label: 'Inventory formats', href: '/ssp' },
       { label: 'Yield optimisation', href: '/ssp' },
-      { label: 'On-chain payouts', href: '/ssp' },
+      { label: 'Bank & UPI payouts', href: '/ssp' },
     ],
   },
   {
@@ -47,8 +47,8 @@ export function SspFooter(): React.JSX.Element {
         <div className="lg:w-[320px] flex flex-col gap-4">
           <span className="text-[#49423D] text-xl font-semibold font-sans">Vara</span>
           <p className="text-[#605A57] text-sm leading-6 font-sans max-w-[280px]">
-            Low-latency exchange. Trust-native settlement. Built for publishers who want the upside
-            of Web3 demand without giving up reliability.
+            Low-latency exchange. Transparent ₹ reporting. Built for publishers who want more from
+            their ad slots without giving up reliability.
           </p>
           <Link
             href="/ssp/sign-up"

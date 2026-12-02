@@ -2,7 +2,7 @@ import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
 import { getOrCreateWallet } from "@/lib/wallet"
-import { Web3Provider } from "@/components/web3-provider"
+import { QueryProvider } from "@/components/query-provider"
 import DashboardShell from "./dashboard-shell"
 
 export default async function DashboardLayout({
@@ -15,14 +15,14 @@ export default async function DashboardLayout({
   const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
   const wallet = await getOrCreateWallet(advertiser.id)
   return (
-    <Web3Provider>
+    <QueryProvider>
       <DashboardShell
         user={session.user}
         advertiser={advertiser}
-        walletBalanceUsdcCents={wallet.balanceUsdcCents}
+        walletBalanceMicros={Number(wallet.balanceMicros)}
       >
         {children}
       </DashboardShell>
-    </Web3Provider>
+    </QueryProvider>
   )
 }

@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { ArrowRight, ArrowLeft, Loader2, Check } from 'lucide-react'
+import { submitSspOnboarding } from '@/services/ssp'
 import {
   SspOnboardingStep1Schema,
   SspOnboardingStep2Schema,
@@ -32,17 +33,11 @@ export function SspOnboardingFlow({ initial }: Props): React.JSX.Element {
     siteName: initial.siteName,
     primaryUrl: initial.primaryUrl,
     contactEmail: undefined,
-    telegramHandle: undefined,
-    discordHandle: undefined,
-    inventoryCategory: 'DEFI',
+    inventoryCategory: 'NEWS',
   })
 
   const [s2, setS2] = useState<SspOnboardingStep2Input>({
-    payoutWalletAddress: '',
-    payoutChain: 'BASE',
-    audienceChains: ['ETHEREUM'],
     adFormats: ['BANNER'],
-    monthlyImpressions: '_100K_1M',
   })
 
   const handleNext = (): void => {
@@ -65,21 +60,17 @@ export function SspOnboardingFlow({ initial }: Props): React.JSX.Element {
     setSubmitting(true)
     setError('')
     try {
-      const res = await fetch('/api/ssp/onboarding', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...s1, ...s2 }),
+      await submitSspOnboarding({
+        siteName: s1.siteName,
+        primaryUrl: s1.primaryUrl,
+        contactEmail: s1.contactEmail,
+        inventoryCategory: s1.inventoryCategory,
+        adFormats: result.data.adFormats,
       })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null
-        setError(body?.error ?? 'Failed to save. Please try again.')
-        setSubmitting(false)
-        return
-      }
       router.push('/ssp/dashboard')
       router.refresh()
-    } catch {
-      setError('Network error. Please try again.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save. Please try again.')
       setSubmitting(false)
     }
   }
@@ -159,7 +150,7 @@ export function SspOnboardingFlow({ initial }: Props): React.JSX.Element {
 function Stepper({ step }: { step: 1 | 2 }): React.JSX.Element {
   const items = [
     { n: 1, label: 'Site & contact' },
-    { n: 2, label: 'Inventory & payouts' },
+    { n: 2, label: 'Ad formats' },
   ]
   return (
     <div className="flex items-center gap-3">

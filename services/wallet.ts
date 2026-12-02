@@ -1,8 +1,8 @@
-import type { Wallet, WalletTransaction } from "@prisma/client"
+import type { WalletSummary, WalletTxRow } from "@/components/wallet/types"
 
 export interface WalletApiResponse {
-  wallet: Wallet
-  transactions: WalletTransaction[]
+  wallet: WalletSummary
+  transactions: WalletTxRow[]
 }
 
 async function jsonOrThrow<T>(res: Response): Promise<T> {
@@ -15,14 +15,4 @@ async function jsonOrThrow<T>(res: Response): Promise<T> {
 
 export async function getWallet(): Promise<WalletApiResponse> {
   return jsonOrThrow(await fetch("/api/wallet", { cache: "no-store" }))
-}
-
-export async function submitDeposit(txHash: string): Promise<{ wallet: Wallet }> {
-  return jsonOrThrow(
-    await fetch("/api/wallet/deposits", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ txHash, network: "SEPOLIA" }),
-    }),
-  )
 }

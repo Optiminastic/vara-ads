@@ -1,13 +1,10 @@
 "use client"
 
-import type { Chain, DeviceType } from "@prisma/client"
+import type { DeviceType } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { Card, CardContent } from "@/components/ui/card"
 import { TextField } from "./form-fields"
-import { CHAINS } from "@/lib/chains"
-import { chainBrand } from "@/lib/chainLogos"
 import {
-  BoxIcon,
   HardDriveIcon,
   HourglassStartIcon,
   FileBanIcon,
@@ -54,18 +51,6 @@ function Pill({ label, active, onClick, icon }: PillProps): React.JSX.Element {
   )
 }
 
-interface ChainPillProps {
-  chain: Chain
-  label: string
-  active: boolean
-  onClick: () => void
-}
-
-function ChainPill({ chain, label, active, onClick }: ChainPillProps): React.JSX.Element {
-  const Logo = chainBrand(chain).Logo
-  return <Pill label={label} active={active} onClick={onClick} icon={<Logo className="size-3.5" />} />
-}
-
 interface SectionProps {
   icon: React.ElementType
   tint: string
@@ -91,23 +76,6 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
   return (
     <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
       <CardContent className="p-4 space-y-3">
-
-        <Section icon={BoxIcon} tint="bg-[#EAF1FF] text-[#1E40AF]" title="Chains">
-          <div className="flex flex-wrap gap-1.5">
-            {CHAINS.map((c) => (
-              <ChainPill
-                key={c.id}
-                chain={c.id as Chain}
-                label={c.name}
-                active={state.chains.includes(c.id as Chain)}
-                onClick={() => update({ chains: toggle(state.chains, c.id as Chain) })}
-              />
-            ))}
-          </div>
-          {state.chains.length === 0 && (
-            <p className="text-[10px] text-muted-foreground/60 italic mt-1">All chains targeted</p>
-          )}
-        </Section>
 
         <Section icon={AudiencesIcon} tint="bg-[#FFE8F0] text-[#BE185D]" title="Geos">
           <TextField
@@ -150,7 +118,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
               min={1}
               placeholder="e.g. 5"
               suffix="impr."
-              hint="Per wallet"
+              hint="Per user"
             />
             <TextField
               label="Per window"
@@ -170,7 +138,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
             label=""
             value={state.brandSafety}
             onChange={(v) => update({ brandSafety: v })}
-            placeholder="rug, scam, hack, gambling, adult"
+            placeholder="scam, gambling, adult, violence"
             hint="Comma-separated keywords"
             span={2}
           />

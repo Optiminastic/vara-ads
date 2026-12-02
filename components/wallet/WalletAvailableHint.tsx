@@ -2,27 +2,21 @@
 
 import Link from "next/link"
 import { useEffect, useState } from "react"
-import { UsdcIcon, TriangleWarningIcon } from "@/icons"
+import { WalletIcon, TriangleWarningIcon } from "@/icons"
+import { formatInr, inrToMicros } from "@/lib/money"
 
 interface WalletPayload {
-  balanceUsdcCents: number
-  reservedUsdcCents: number
+  balanceMicros: number
+  reservedMicros: number
 }
 
 interface Props {
-  budgetUsd: string
+  budgetInr: string
   willActivate?: boolean
 }
 
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-}
-
 export function WalletAvailableHint({
-  budgetUsd,
+  budgetInr,
   willActivate = false,
 }: Props): React.JSX.Element | null {
   const [wallet, setWallet] = useState<WalletPayload | null>(null)
@@ -47,9 +41,9 @@ export function WalletAvailableHint({
 
   if (loading || !wallet) return null
 
-  const availableCents = wallet.balanceUsdcCents - wallet.reservedUsdcCents
-  const budgetCents = Math.round(parseFloat(budgetUsd || "0") * 100)
-  const insufficient = willActivate && budgetCents > availableCents
+  const availableMicros = wallet.balanceMicros - wallet.reservedMicros
+  const budgetMicros = inrToMicros(parseFloat(budgetInr || "0"))
+  const insufficient = willActivate && budgetMicros > availableMicros
 
   return (
     <div
@@ -61,14 +55,14 @@ export function WalletAvailableHint({
     >
       <div className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-1.5 uppercase tracking-widest text-[10px] text-muted-foreground">
-          <UsdcIcon className="size-3" />
+          <WalletIcon className="size-3" />
           Wallet · available
         </span>
         <span className="font-medium tabular-nums text-[#37322F]">
-          {formatUsdc(availableCents)} USDC
+          {formatInr(availableMicros)}
         </span>
       </div>
-      {willActivate && budgetCents > 0 && (
+      {willActivate && budgetMicros > 0 && (
         <div className="mt-1 flex items-center justify-between gap-3">
           <span className="uppercase tracking-widest text-[10px] text-muted-foreground">
             Will reserve on activate
@@ -78,7 +72,7 @@ export function WalletAvailableHint({
               insufficient ? "text-[#9A3412]" : "text-[#37322F]/75"
             }`}
           >
-            {formatUsdc(budgetCents)} USDC
+            {formatInr(budgetMicros)}
           </span>
         </div>
       )}

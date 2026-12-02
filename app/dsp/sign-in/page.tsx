@@ -73,7 +73,7 @@ function DspSignInForm(): React.JSX.Element {
             Vara
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
-            Web3 DSP
+            Advertiser DSP
           </span>
         </Link>
       </div>

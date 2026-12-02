@@ -1,28 +1,43 @@
 import { z } from "zod"
-import { Chain, EarningStatus, PayoutStatus, StatementStatus } from "@prisma/client"
+import type {
+  EarningStatus,
+  Payout,
+  PayoutStatus,
+  Placement,
+  PublisherEarning,
+  PublisherStatement,
+  PublisherWallet,
+  StatementStatus,
+} from "@prisma/client"
+
+// Minimum payout the backend accepts, in rupees.
+export const MIN_PAYOUT_INR = 500
 
 export const WithdrawSchema = z.object({
-  amountUsdcCents: z.number().int().positive(),
-  chain: z.nativeEnum(Chain),
-  toAddress: z
-    .string()
-    .trim()
-    .min(20, "Enter a valid wallet address")
-    .max(80, "Address looks too long"),
+  amountInr: z
+    .number({ invalid_type_error: "Enter an amount in ₹" })
+    .min(MIN_PAYOUT_INR, `Minimum payout is ₹${MIN_PAYOUT_INR}`),
 })
 
 export type WithdrawInput = z.infer<typeof WithdrawSchema>
 
-export const PayoutAddressSchema = z.object({
-  payoutAddress: z
-    .string()
-    .trim()
-    .min(20, "Enter a valid wallet address")
-    .max(80, "Address looks too long"),
-  payoutChain: z.nativeEnum(Chain),
-})
+// Prisma returns BigInt for *Micros columns; client components and JSON need numbers.
+export type Numberified<T> = { [K in keyof T]: T[K] extends bigint ? number : T[K] }
 
-export type PayoutAddressInput = z.infer<typeof PayoutAddressSchema>
+export function numberifyMicros<T extends object>(row: T): Numberified<T> {
+  const out: Record<string, unknown> = {}
+  for (const [key, value] of Object.entries(row)) {
+    out[key] = typeof value === "bigint" ? Number(value) : value
+  }
+  return out as Numberified<T>
+}
+
+export type PublisherWalletView = Numberified<PublisherWallet>
+export type PayoutRow = Numberified<Payout>
+export type StatementRow = Numberified<PublisherStatement>
+export type EarningRow = Numberified<PublisherEarning> & {
+  placement: Pick<Placement, "id" | "name" | "format"> | null
+}
 
 export const EARNING_STATUS_LABELS: Record<EarningStatus, string> = {
   PENDING: "Pending",

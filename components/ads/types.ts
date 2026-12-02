@@ -7,6 +7,5 @@ export const CreateCreativeSchema = z.object({
   format: z.nativeEnum(CreativeFormat),
   assetUrl: z.string().url("Must be a valid URL"),
   clickUrl: z.string().url("Must be a valid URL"),
-  walletConnectCta: z.boolean().default(false),
 })
 export type CreateCreativeInput = z.infer<typeof CreateCreativeSchema>

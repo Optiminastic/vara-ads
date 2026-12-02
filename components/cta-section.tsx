@@ -31,7 +31,7 @@ export default function CTASection() {
             <div className="self-stretch text-center text-[#605A57] text-base leading-7 font-sans font-medium">
               Start with Prompt 1 through Prompt 6 to ship real ad serving,
               <br />
-              then layer wallet intelligence and settlement trust rails.
+              then layer in audience targeting and transparent ₹ payments.
             </div>
           </div>
           <div className="w-full max-w-[497px] flex flex-col justify-center items-center gap-12">

@@ -16,7 +16,7 @@ export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
             Varaads
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white">
-            Web3 SSP
+            Publisher
           </span>
         </Link>
 
@@ -32,8 +32,8 @@ export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
               List your inventory
             </h1>
             <p className="text-sm text-foreground/60 leading-relaxed max-w-[480px]">
-              A couple of details so we can match Web3 demand to your placements and route on-chain
-              payouts to the right wallet.
+              A couple of details so we can match advertiser demand to your ad slots and set up
+              your publisher account.
             </p>
           </div>
         </header>

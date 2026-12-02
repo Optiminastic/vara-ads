@@ -1,18 +1,11 @@
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { InsightsIcon } from "@/icons"
-import type { EarningWithPlacement } from "@/lib/publisherWallet"
-import { EARNING_STATUS_LABELS, EARNING_STATUS_TINT } from "./types"
+import { formatInr } from "@/lib/money"
+import { EARNING_STATUS_LABELS, EARNING_STATUS_TINT, type EarningRow } from "./types"
 
 interface Props {
-  earnings: EarningWithPlacement[]
-}
-
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+  earnings: EarningRow[]
 }
 
 function dateLabel(d: Date): string {
@@ -61,13 +54,13 @@ export function EarningsTable({ earnings }: Props): React.JSX.Element {
                     {e.clicks.toLocaleString()}
                   </td>
                   <td className="px-4 py-2 text-right tabular-nums text-[#37322F]">
-                    {formatUsdc(e.grossUsdcCents)}
+                    {formatInr(e.grossMicros)}
                   </td>
                   <td className="px-4 py-2 text-right tabular-nums text-muted-foreground">
-                    − {formatUsdc(e.feeUsdcCents)}
+                    − {formatInr(e.feeMicros)}
                   </td>
                   <td className="px-4 py-2 text-right tabular-nums font-medium text-[#15803D]">
-                    + {formatUsdc(e.netUsdcCents)}
+                    + {formatInr(e.netMicros)}
                   </td>
                   <td className="px-4 py-2">
                     <Badge

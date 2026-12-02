@@ -13,27 +13,27 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'What kinds of audiences can I target?',
     answer:
-      "Anything that's observable on-chain: token holders by balance, NFT collectors by collection, DeFi users by protocol, wallet age, transaction frequency, and traditional contextual signals like geography, device, and language.",
+      'Target by location (country, state, and city), device type (desktop, mobile, tablet), and site category such as news, finance, shopping, or entertainment.',
   },
   {
-    question: 'How is on-chain attribution different from pixels?',
+    question: 'How is reporting kept transparent?',
     answer:
-      'Instead of trusting a tracker, every served impression and conversion event is committed on-chain. You can verify your reported numbers independently against the ledger — no walled-garden math, no inflated reports.',
+      'Every served impression, click, and conversion is recorded in an append-only ledger and every rupee of spend maps to it. Your reports come straight from that ledger — no walled-garden math, no inflated numbers.',
   },
   {
     question: 'What budget do I need to start?',
     answer:
-      "There's no minimum spend during beta. Most advertisers start with a $500–$2,000 test campaign to validate audiences before scaling. You can fund your account with USDC on Polygon or Base.",
+      'Campaign budgets start at ₹500. You fund a prepaid ₹ wallet and spend is drawn from it as your ads serve. UPI and card top-ups are coming soon.',
   },
   {
     question: 'How do you keep ad fraud out?',
     answer:
-      'Pre-bid filters score every request on IP, agent, timing, and wallet-pattern anomalies. Post-event review compares wallet behaviour to known fraud clusters. Invalid traffic is automatically credited back.',
+      'Pre-bid filters score every request on IP, agent, and timing anomalies. Post-event review compares traffic patterns to known fraud clusters. Invalid traffic is automatically credited back.',
   },
   {
     question: 'Can I bring my own creative?',
     answer:
-      "Yes. Upload static, animated, or HTML5 creatives in standard IAB sizes. We also support wallet-contextual creatives that personalize the message based on the visitor's on-chain identity.",
+      'Yes. Upload static, animated, or HTML5 creatives in standard IAB sizes, plus native and video formats.',
   },
   {
     question: 'How fast can I launch a campaign?',

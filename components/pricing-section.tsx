@@ -11,12 +11,12 @@ export default function PricingSection() {
       annually: 0,
     },
     professional: {
-      monthly: 20,
-      annually: 16, // 20% discount for annual
+      monthly: 1500,
+      annually: 1200, // 20% discount for annual
     },
     enterprise: {
-      monthly: 200,
-      annually: 160, // 20% discount for annual
+      monthly: 15000,
+      annually: 12000, // 20% discount for annual
     },
   }
 
@@ -50,7 +50,7 @@ export default function PricingSection() {
 
           {/* Description */}
           <div className="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
-            Start with fast MVP delivery, then unlock intelligence and settlement rails.
+            Start with fast MVP delivery, then unlock targeting and payment rails.
             <br />
             Keep architecture stable while expanding capabilities.
           </div>
@@ -137,7 +137,7 @@ export default function PricingSection() {
                 <div className="self-stretch flex flex-col justify-start items-start gap-2">
                   <div className="flex flex-col justify-start items-start gap-1">
                     <div className="relative h-[60px] flex items-center text-[#37322F] text-5xl font-medium leading-[60px] ">
-                      <span className="invisible">${pricing.starter[billingPeriod]}</span>
+                      <span className="invisible">₹{pricing.starter[billingPeriod]}</span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
                         style={{
@@ -147,7 +147,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "annually"}
                       >
-                        ${pricing.starter.annually}
+                        ₹{pricing.starter.annually}
                       </span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
@@ -158,7 +158,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "monthly"}
                       >
-                        ${pricing.starter.monthly}
+                        ₹{pricing.starter.monthly}
                       </span>
                     </div>
                     <div className="text-[#847971] text-sm font-medium font-sans">
@@ -208,16 +208,16 @@ export default function PricingSection() {
               {/* Plan Header */}
               <div className="self-stretch flex flex-col justify-start items-center gap-9">
                 <div className="self-stretch flex flex-col justify-start items-start gap-2">
-                  <div className="text-[#FBFAF9] text-lg font-medium leading-7 font-sans">Wallet Advantage</div>
+                  <div className="text-[#FBFAF9] text-lg font-medium leading-7 font-sans">Audience Advantage</div>
                   <div className="w-full max-w-[242px] text-[#B2AEA9] text-sm font-normal leading-5 font-sans">
-                    Prompt 9-12: wallet targeting, attribution, fraud, and edge optimization.
+                    Prompt 9-12: audience targeting, attribution, fraud, and edge optimization.
                   </div>
                 </div>
 
                 <div className="self-stretch flex flex-col justify-start items-start gap-2">
                   <div className="flex flex-col justify-start items-start gap-1">
                     <div className="relative h-[60px] flex items-center text-[#F0EFEE] text-5xl font-medium leading-[60px] ">
-                      <span className="invisible">${pricing.professional[billingPeriod]}</span>
+                      <span className="invisible">₹{pricing.professional[billingPeriod]}</span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
                         style={{
@@ -227,7 +227,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "annually"}
                       >
-                        ${pricing.professional.annually}
+                        ₹{pricing.professional.annually}
                       </span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
@@ -238,7 +238,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "monthly"}
                       >
-                        ${pricing.professional.monthly}
+                        ₹{pricing.professional.monthly}
                       </span>
                     </div>
                     <div className="text-[#D2C6BF] text-sm font-medium font-sans">
@@ -258,7 +258,7 @@ export default function PricingSection() {
 
               <div className="self-stretch flex flex-col justify-start items-start gap-2">
                 {[
-                  "Wallet intelligence segments",
+                  "Location and device targeting",
                   "Conversion attribution windows",
                   "Fraud and trust scoring",
                   "Publisher quality signals",
@@ -290,16 +290,16 @@ export default function PricingSection() {
               {/* Plan Header */}
               <div className="self-stretch flex flex-col justify-start items-center gap-9">
                 <div className="self-stretch flex flex-col justify-start items-start gap-2">
-                  <div className="text-[rgba(55,50,47,0.90)] text-lg font-medium leading-7 font-sans">Trust Rails</div>
+                  <div className="text-[rgba(55,50,47,0.90)] text-lg font-medium leading-7 font-sans">Payment Rails</div>
                   <div className="w-full max-w-[242px] text-[rgba(41,37,35,0.70)] text-sm font-normal leading-5 font-sans">
-                    Prompt 13-14: USDC settlement batches and escrow contract foundations.
+                    Prompt 13-14: ₹ wallets, bank/UPI payout batches, and reconciliation.
                   </div>
                 </div>
 
                 <div className="self-stretch flex flex-col justify-start items-start gap-2">
                   <div className="flex flex-col justify-start items-start gap-1">
                     <div className="relative h-[60px] flex items-center text-[#37322F] text-5xl font-medium leading-[60px] ">
-                      <span className="invisible">${pricing.enterprise[billingPeriod]}</span>
+                      <span className="invisible">₹{pricing.enterprise[billingPeriod]}</span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
                         style={{
@@ -309,7 +309,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "annually"}
                       >
-                        ${pricing.enterprise.annually}
+                        ₹{pricing.enterprise.annually}
                       </span>
                       <span
                         className="absolute inset-0 flex items-center transition-all duration-500"
@@ -320,7 +320,7 @@ export default function PricingSection() {
                         }}
                         aria-hidden={billingPeriod !== "monthly"}
                       >
-                        ${pricing.enterprise.monthly}
+                        ₹{pricing.enterprise.monthly}
                       </span>
                     </div>
                     <div className="text-[#847971] text-sm font-medium font-sans">
@@ -341,12 +341,12 @@ export default function PricingSection() {
                 {[
                   "Append-only internal ledgers",
                   "Batch publisher payouts",
-                  "USDC deposit and withdrawals",
-                  "Escrow contract payloads",
+                  "UPI and card top-ups",
+                  "Bank and UPI payouts",
                   "Settlement reconciliation",
                   "Audit and proof dashboards",
                   "Treasury-safe approval flow",
-                  "Chain calls outside RTB path",
+                  "Payments outside RTB path",
                 ].map((feature, index) => (
                   <div key={index} className="self-stretch flex justify-start items-center gap-[13px]">
                     <div className="w-4 h-4 relative flex items-center justify-center">

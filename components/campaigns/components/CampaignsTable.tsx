@@ -1,24 +1,23 @@
 import Link from "next/link"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { Badge } from "@/components/ui/badge"
-import { ChainBadge } from "@/components/ChainBadge"
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { StatusBadge } from "./StatusBadge"
 import { StatusDot } from "./StatusDot"
-import type { CampaignStatus, Vertical, Chain } from "@prisma/client"
+import type { CampaignStatus, Vertical } from "@prisma/client"
 
 export interface CampaignRow {
   id: string
   name: string
   status: CampaignStatus
   vertical: Vertical
-  budgetUsdCents: number
-  bidUsdCents: number
-  chains: Chain[]
+  budgetMicros: number
+  bidMicros: number
   creativesCount: number
   impressions: number
   clicks: number
-  spendUsdCents: number
+  spendMicros: number
 }
 
 interface Props {
@@ -39,8 +38,8 @@ export function CampaignsTable({ rows }: Props): React.JSX.Element {
     (acc, r) => {
       acc.impressions += r.impressions
       acc.clicks += r.clicks
-      acc.spend += r.spendUsdCents
-      acc.budget += r.budgetUsdCents
+      acc.spend += r.spendMicros
+      acc.budget += r.budgetMicros
       return acc
     },
     { impressions: 0, clicks: 0, spend: 0, budget: 0 },
@@ -52,7 +51,6 @@ export function CampaignsTable({ rows }: Props): React.JSX.Element {
         <TableRow className="h-7 hover:bg-transparent border-b border-[rgba(55,50,47,0.12)]">
           <TableHead className={TH}>Campaign</TableHead>
           <TableHead className={TH}>Vertical</TableHead>
-          <TableHead className={TH}>Chains</TableHead>
           <TableHead className={TH}>Status</TableHead>
           <TableHead className={THR}>Budget</TableHead>
           <TableHead className={THR}>Bid (CPM)</TableHead>
@@ -83,26 +81,12 @@ export function CampaignsTable({ rows }: Props): React.JSX.Element {
                 variant="outline"
                 className="h-4 px-1.5 text-[9px] uppercase tracking-wider bg-white/60 border-[rgba(55,50,47,0.16)] text-[#37322F]"
               >
-                {c.vertical.replace("_", " ")}
+                {verticalLabel(c.vertical)}
               </Badge>
             </TableCell>
-            <TableCell className="py-2 text-xs text-muted-foreground">
-              {c.chains.length === 0 ? (
-                <span className="text-[rgba(55,50,47,0.35)]">—</span>
-              ) : (
-                <div className="flex flex-wrap gap-1">
-                  {c.chains.slice(0, 3).map((ch) => (
-                    <ChainBadge key={ch} chain={ch} size="sm" showName={false} />
-                  ))}
-                  {c.chains.length > 3 && (
-                    <span className="text-[9px] text-muted-foreground self-center">+{c.chains.length - 3}</span>
-                  )}
-                </div>
-              )}
-            </TableCell>
             <TableCell className="py-2"><StatusBadge status={c.status} /></TableCell>
-            <TableCell className={TD_NUM}>{centsToUsd(c.budgetUsdCents)}</TableCell>
-            <TableCell className={TD_NUM}>{centsToUsd(c.bidUsdCents)}</TableCell>
+            <TableCell className={TD_NUM}>{formatInr(c.budgetMicros)}</TableCell>
+            <TableCell className={TD_NUM}>{formatInr(c.bidMicros)}</TableCell>
             <TableCell className={TD_NUM}>
               {c.impressions > 0 ? formatCompact(c.impressions) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
             </TableCell>
@@ -111,7 +95,7 @@ export function CampaignsTable({ rows }: Props): React.JSX.Element {
             </TableCell>
             <TableCell className={TD_NUM}>{ctr(c.impressions, c.clicks)}</TableCell>
             <TableCell className={TD_NUM}>
-              {c.spendUsdCents > 0 ? centsToUsd(c.spendUsdCents) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
+              {c.spendMicros > 0 ? formatInr(c.spendMicros) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
             </TableCell>
             <TableCell className={TD_NUM}>{c.creativesCount}</TableCell>
           </TableRow>
@@ -120,15 +104,15 @@ export function CampaignsTable({ rows }: Props): React.JSX.Element {
       {rows.length > 1 && (
         <TableFooter className="bg-[#FAF8F5]">
           <TableRow className="border-t border-[rgba(55,50,47,0.12)] hover:bg-transparent">
-            <TableCell className="py-2 text-[10px] uppercase tracking-widest text-muted-foreground" colSpan={4}>
+            <TableCell className="py-2 text-[10px] uppercase tracking-widest text-muted-foreground" colSpan={3}>
               Total · {rows.length} {rows.length === 1 ? "campaign" : "campaigns"}
             </TableCell>
-            <TableCell className={TD_NUM}>{centsToUsd(totals.budget)}</TableCell>
+            <TableCell className={TD_NUM}>{formatInr(totals.budget)}</TableCell>
             <TableCell className={TD_NUM}>—</TableCell>
             <TableCell className={TD_NUM}>{totals.impressions > 0 ? formatCompact(totals.impressions) : "—"}</TableCell>
             <TableCell className={TD_NUM}>{totals.clicks > 0 ? formatCompact(totals.clicks) : "—"}</TableCell>
             <TableCell className={TD_NUM}>{ctr(totals.impressions, totals.clicks)}</TableCell>
-            <TableCell className={TD_NUM}>{totals.spend > 0 ? centsToUsd(totals.spend) : "—"}</TableCell>
+            <TableCell className={TD_NUM}>{totals.spend > 0 ? formatInr(totals.spend) : "—"}</TableCell>
             <TableCell className={TD_NUM}>—</TableCell>
           </TableRow>
         </TableFooter>

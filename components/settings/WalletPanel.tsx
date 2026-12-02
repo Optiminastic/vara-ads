@@ -1,17 +1,16 @@
-import type { Wallet, WalletTransaction } from "@prisma/client"
 import { WalletBalanceCard } from "@/components/wallet/WalletBalanceCard"
 import { TransactionsTable } from "@/components/wallet/TransactionsTable"
+import type { WalletSummary, WalletTxRow } from "@/components/wallet/types"
 
 interface Props {
-  wallet: Wallet
-  transactions: WalletTransaction[]
-  depositAddress: string | null
+  wallet: WalletSummary
+  transactions: WalletTxRow[]
 }
 
-export function WalletPanel({ wallet, transactions, depositAddress }: Props): React.JSX.Element {
+export function WalletPanel({ wallet, transactions }: Props): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3">
-      <WalletBalanceCard wallet={wallet} depositAddress={depositAddress} />
+      <WalletBalanceCard wallet={wallet} />
       <TransactionsTable transactions={transactions} />
     </div>
   )

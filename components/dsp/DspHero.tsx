@@ -8,10 +8,10 @@ interface ProofItem {
 }
 
 const PROOF: ProofItem[] = [
-  { value: '15+', label: 'chains' },
-  { value: '<90ms', label: 'bid response' },
-  { value: '12M+', label: 'targetable wallets' },
-  { value: '0.4%', label: 'fraud rate' },
+  { value: '₹', label: 'pricing & reports' },
+  { value: 'RTB', label: 'real-time bidding' },
+  { value: '₹500', label: 'minimum budget' },
+  { value: 'UPI', label: 'card or UPI' },
 ]
 
 export function DspHero(): React.JSX.Element {
@@ -27,13 +27,13 @@ export function DspHero(): React.JSX.Element {
       </div>
 
       <div className="w-full max-w-[937px] flex flex-col items-center gap-4 sm:gap-5 relative z-10">
-        <PageBadge icon={<Target size={11} />} text="Demand-Side Platform · Web3 Native" />
+        <PageBadge icon={<Target size={11} />} text="Demand-Side Platform · Made for India" />
         <h1 className="max-w-[820px] text-center text-foreground text-[34px] sm:text-[48px] md:text-[60px] lg:text-[72px] font-normal leading-[1.05] sm:leading-[1.05] lg:leading-[1.05] font-serif px-2 tracking-tight">
-          Buy programmatic ads that settle on-chain
+          Buy website ads with real-time bidding
         </h1>
         <p className="max-w-[540px] text-center text-foreground/65 text-[15px] sm:text-base leading-[1.55] font-sans px-2">
-          Reach Web3 audiences across 15+ chains through real-time bidding, with on-chain
-          attribution and zero ad fraud.
+          Reach audiences on Indian websites by location, device, and site category — with
+          transparent reporting in ₹.
         </p>
       </div>
 

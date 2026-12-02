@@ -6,7 +6,7 @@ interface PayoutRow {
   bg: string
   text: string
   time: string
-  wallet: string
+  reference: string
   amount: string
 }
 
@@ -15,25 +15,25 @@ const CARD_ONE: PayoutRow[] = [
     accent: '#F59E0B',
     bg: 'rgba(245,158,11,0.10)',
     text: '#92400E',
-    time: '12s · Base',
-    wallet: '0x7a3f…b21c',
-    amount: '+ $1,284.40',
+    time: '10:12 · UPI',
+    reference: 'Ref UPI…4821',
+    amount: '+ ₹12,840.40',
   },
   {
     accent: '#0EA5E9',
     bg: 'rgba(14,165,233,0.10)',
     text: '#0C4A6E',
-    time: '47s · Polygon',
-    wallet: '0xc019…84ee',
-    amount: '+ $612.07',
+    time: '11:47 · Bank',
+    reference: 'Ref NEFT…0193',
+    amount: '+ ₹6,120.00',
   },
   {
     accent: '#10B981',
     bg: 'rgba(16,185,129,0.10)',
     text: '#064E3B',
-    time: '1m · Base',
-    wallet: '0x4d2b…11af',
-    amount: '+ $3,902.18',
+    time: '14:05 · UPI',
+    reference: 'Ref UPI…7702',
+    amount: '+ ₹39,021.80',
   },
 ]
 
@@ -42,17 +42,17 @@ const CARD_TWO: PayoutRow[] = [
     accent: '#8B5CF6',
     bg: 'rgba(139,92,246,0.10)',
     text: '#581C87',
-    time: '2m · Polygon',
-    wallet: '0xa88e…d932',
-    amount: '+ $248.55',
+    time: '09:30 · Bank',
+    reference: 'Ref IMPS…5518',
+    amount: '+ ₹2,485.50',
   },
   {
     accent: '#F43F5E',
     bg: '#FFE4E6',
     text: '#BE123C',
-    time: '3m · Base',
-    wallet: '0x9c74…fe10',
-    amount: '+ $1,047.12',
+    time: '16:22 · UPI',
+    reference: 'Ref UPI…3364',
+    amount: '+ ₹10,471.20',
   },
 ]
 
@@ -73,7 +73,7 @@ function ReceiptRow({ row }: { row: PayoutRow }): React.JSX.Element {
           </span>
         </div>
         <span className="text-[9px] font-mono" style={{ color: row.text, opacity: 0.85 }}>
-          {row.wallet}
+          {row.reference}
         </span>
       </div>
     </div>
@@ -93,7 +93,7 @@ function ReceiptCard({ rows, header }: { rows: PayoutRow[]; header: string }): R
         <span className="w-1 h-1 rounded-full bg-[#10B981]" />
       </div>
       {rows.map(r => (
-        <ReceiptRow key={r.wallet + r.time} row={r} />
+        <ReceiptRow key={r.reference + r.time} row={r} />
       ))}
     </div>
   )
@@ -125,8 +125,8 @@ export function SspCTA(): React.JSX.Element {
             <br className="hidden md:block" /> clearing house.
           </h2>
           <p className="text-[#605A57] text-base lg:text-[17px] leading-[1.6] font-sans max-w-[540px]">
-            We don&apos;t do net-30. We don&apos;t shave margin off your CPMs. We route every
-            winning bid straight to your wallet — and we publish the proof on-chain.
+            We don&apos;t do net-30. We don&apos;t shave margin off your CPMs. Every winning bid is
+            recorded in ₹ and paid out to your bank account or UPI ID — with a reference for each payout.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-2">
             <Link

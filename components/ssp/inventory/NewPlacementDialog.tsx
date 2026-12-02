@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import type { AdFormat, Chain } from "@prisma/client"
+import type { AdFormat } from "@prisma/client"
 import {
   Dialog,
   DialogContent,
@@ -17,9 +17,7 @@ import { TriangleWarningIcon } from "@/icons"
 import { createPlacement } from "@/services/ssp"
 import {
   AD_FORMAT_LABELS,
-  ALL_CHAINS,
   ALL_FORMATS,
-  CHAIN_LABELS,
   CreatePlacementSchema,
 } from "./types"
 
@@ -32,30 +30,24 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
   const router = useRouter()
   const [name, setName] = useState("")
   const [format, setFormat] = useState<AdFormat>("BANNER")
-  const [chains, setChains] = useState<Chain[]>(["BASE"])
   const [width, setWidth] = useState<string>("970")
   const [height, setHeight] = useState<string>("250")
-  const [floorUsd, setFloorUsd] = useState<string>("0.50")
+  const [floorInr, setFloorInr] = useState<string>("50")
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const reset = (): void => {
     setName("")
     setFormat("BANNER")
-    setChains(["BASE"])
     setWidth("970")
     setHeight("250")
-    setFloorUsd("0.50")
+    setFloorInr("50")
     setError(null)
   }
 
   const handleClose = (next: boolean): void => {
     if (!next) reset()
     onOpenChange(next)
-  }
-
-  const toggleChain = (c: Chain): void => {
-    setChains((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))
   }
 
   const handleSubmit = async (): Promise<void> => {
@@ -66,10 +58,9 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
     const parsed = CreatePlacementSchema.safeParse({
       name: name.trim(),
       format,
-      chains,
       width: requiresSize && width ? Number(width) : undefined,
       height: requiresSize && height ? Number(height) : undefined,
-      floorPriceUsdcCents: Math.round(Number(floorUsd || "0") * 100),
+      floorCpmInr: Number(floorInr || "0"),
     })
     if (!parsed.success) {
       setError(parsed.error.issues[0]?.message ?? "Invalid input")
@@ -172,44 +163,19 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
 
           <div className="space-y-1.5">
             <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Chains
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {ALL_CHAINS.map((c) => {
-                const active = chains.includes(c)
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => toggleChain(c)}
-                    className={`h-8 rounded-md border text-[11px] font-medium transition-colors ${
-                      active
-                        ? "bg-[#37322F] text-white border-[#37322F]"
-                        : "bg-white text-[#37322F] border-[rgba(55,50,47,0.12)] hover:border-[rgba(55,50,47,0.32)]"
-                    }`}
-                  >
-                    {CHAIN_LABELS[c]}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Floor price (USDC per 1k impressions)
+              Floor price (₹ per 1k impressions)
             </label>
             <div className="relative">
               <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                $
+                ₹
               </span>
               <Input
                 type="number"
                 inputMode="decimal"
-                step="0.01"
+                step="1"
                 min="0"
-                value={floorUsd}
-                onChange={(e) => setFloorUsd(e.target.value)}
+                value={floorInr}
+                onChange={(e) => setFloorInr(e.target.value)}
                 className="h-8 pl-5 text-xs tabular-nums"
               />
             </div>

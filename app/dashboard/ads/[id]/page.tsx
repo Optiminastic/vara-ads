@@ -4,7 +4,6 @@ import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
 import { Card, CardContent } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { AdActions } from "@/components/ads/components/AdActions"
 import { AdPreview } from "@/components/ads/components/AdPreview"
@@ -63,7 +62,7 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="space-y-2">
           <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Preview</p>
-          <AdPreview format={creative.format} assetUrl={creative.assetUrl} name={creative.name} walletConnectCta={creative.walletConnectCta} />
+          <AdPreview format={creative.format} assetUrl={creative.assetUrl} name={creative.name} />
         </div>
 
         <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
@@ -73,7 +72,6 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
           <CardContent className="p-3.5 grid grid-cols-2 gap-x-6 gap-y-3">
             <Field label="Format" value={creative.format} />
             <Field label="Dimensions" value={`${width} × ${height} px`} />
-            <Field label="Wallet CTA" value={creative.walletConnectCta ? "Yes" : "No"} />
             <Field label="Created" value={dateLabel(creative.createdAt)} />
             <div className="col-span-2">
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground">Asset URL</div>
@@ -87,13 +85,6 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
                 {creative.clickUrl.length > 60 ? `${creative.clickUrl.slice(0, 58)}…` : creative.clickUrl}
               </a>
             </div>
-            {creative.walletConnectCta && (
-              <div className="col-span-2">
-                <Badge variant="outline" className="h-4 px-1.5 text-[9px] bg-[#E8F5E9] text-[#15803D] border-[#15803D]/20">
-                  Wallet Connect CTA active
-                </Badge>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>

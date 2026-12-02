@@ -4,10 +4,34 @@ import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
 import { CampaignEditForm } from "@/components/campaigns/components/CampaignEditForm"
+import type { EditableCampaign } from "@/components/campaigns/components/CampaignEditForm"
 import { ChevronLeftIcon } from "@/icons"
+import type { Campaign } from "@prisma/client"
 
 interface PageProps {
   params: Promise<{ id: string }>
+}
+
+// BigInt money columns can't cross into the client component as-is.
+function toEditable(c: Campaign): EditableCampaign {
+  return {
+    id: c.id,
+    name: c.name,
+    description: c.description,
+    vertical: c.vertical,
+    status: c.status,
+    pricingModel: c.pricingModel,
+    bidStrategy: c.bidStrategy,
+    pacing: c.pacing,
+    frequencyCapPerUser: c.frequencyCapPerUser,
+    frequencyCapHours: c.frequencyCapHours,
+    startDate: c.startDate,
+    endDate: c.endDate,
+    brandSafetyKeywords: c.brandSafetyKeywords,
+    budgetMicros: Number(c.budgetMicros),
+    bidMicros: Number(c.bidMicros),
+    dailyCapMicros: c.dailyCapMicros === null ? null : Number(c.dailyCapMicros),
+  }
 }
 
 export default async function CampaignEditPage({ params }: PageProps): Promise<React.JSX.Element> {
@@ -37,14 +61,14 @@ export default async function CampaignEditPage({ params }: PageProps): Promise<R
           </h1>
           <p className="text-[11px] text-muted-foreground mt-1.5">
             Update basics, budget, schedule, and brand safety. Status changes will reserve or
-            release escrow against your wallet.
+            release budget against your wallet.
           </p>
         </div>
       </div>
 
       <CampaignEditForm
-        campaign={campaign}
-        reservedUsdcCents={campaign.reservedUsdcCents}
+        campaign={toEditable(campaign)}
+        reservedMicros={Number(campaign.reservedMicros)}
       />
     </div>
   )

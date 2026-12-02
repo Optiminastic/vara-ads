@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react"
 import { useRouter } from "next/navigation"
-import type { Placement, PlacementStatus } from "@prisma/client"
+import type { PlacementStatus } from "@prisma/client"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -13,7 +13,8 @@ import {
   TrashIcon,
 } from "@/icons"
 import { deletePlacement, updatePlacementStatus } from "@/services/ssp"
-import { AD_FORMAT_LABELS, CHAIN_LABELS } from "./types"
+import { formatInr } from "@/lib/money"
+import { AD_FORMAT_LABELS, type PlacementRow as Placement } from "./types"
 
 interface Props {
   placements: Placement[]
@@ -25,9 +26,9 @@ const STATUS_TINT: Record<PlacementStatus, string> = {
   DRAFT: "bg-[#F0ECE6] text-muted-foreground border-[rgba(55,50,47,0.12)]",
 }
 
-function formatFloor(cents: number): string {
-  if (cents === 0) return "—"
-  return `$${(cents / 100).toFixed(2)}`
+function formatFloor(micros: number): string {
+  if (micros === 0) return "—"
+  return `${formatInr(micros)} CPM`
 }
 
 function sizeLabel(p: Placement): string | null {
@@ -116,18 +117,7 @@ function PlacementRow({ placement }: { placement: Placement }): React.JSX.Elemen
               </>
             )}
             <span>·</span>
-            <span>floor {formatFloor(placement.floorPriceUsdcCents)}</span>
-            <span>·</span>
-            <div className="flex flex-wrap gap-1">
-              {placement.chains.map((c) => (
-                <span
-                  key={c}
-                  className="rounded-full bg-[#F0ECE6] px-1.5 py-0.5 text-[9px] font-medium text-[#37322F]"
-                >
-                  {CHAIN_LABELS[c]}
-                </span>
-              ))}
-            </div>
+            <span>floor {formatFloor(placement.floorCpmMicros)}</span>
           </div>
           {error && <p className="mt-1 text-[10px] text-[#B91C1C]">{error}</p>}
         </div>

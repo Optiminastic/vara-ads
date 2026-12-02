@@ -10,32 +10,32 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
-    icon: <Wallet size={18} />,
-    value: '12M+',
-    label: 'Targetable wallets',
+    icon: <Globe size={18} />,
+    value: '3',
+    label: 'Targeting dimensions',
     description:
-      'A unified graph of token holders, DeFi users, and NFT collectors across 15+ chains.',
+      'Target by location, device type, and site category — combined per campaign and ad group.',
   },
   {
     icon: <Timer size={18} />,
-    value: '<90ms',
-    label: 'Bid response time',
+    value: 'RTB',
+    label: 'Real-time bidding',
     description:
-      'Hot-path bidder running in Go keeps you inside SSP timeout windows on every auction.',
+      'Your bids compete in a live auction for every impression, inside SSP timeout windows.',
   },
   {
     icon: <ShieldCheck size={18} />,
-    value: '0.4%',
-    label: 'Fraud rate',
+    value: '₹1',
+    label: 'Minimum bid',
     description:
-      'Pre-bid filters and on-chain verification keep invalid traffic an order of magnitude below industry norms.',
+      'Bid from ₹1 to ₹10,000 CPM, with daily caps and pacing to keep spend on plan.',
   },
   {
-    icon: <Globe size={18} />,
-    value: '15+',
-    label: 'Connected chains',
+    icon: <Wallet size={18} />,
+    value: '₹500',
+    label: 'Minimum budget',
     description:
-      'Reach audiences on Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, and more from one console.',
+      'Start a campaign from ₹500, funded from a prepaid ₹ wallet you top up by UPI or card.',
   },
 ]
 
@@ -44,13 +44,13 @@ export function DspStats(): React.JSX.Element {
     <section className="w-full border-b border-border">
       <div className="self-stretch px-4 sm:px-6 md:px-24 py-10 sm:py-14 md:py-16 border-b border-border flex justify-center items-center">
         <div className="w-full max-w-[640px] flex flex-col items-center gap-3 sm:gap-4 text-center">
-          <PageBadge icon={<Wallet size={11} />} text="Network performance" />
+          <PageBadge icon={<Wallet size={11} />} text="How you buy" />
           <h2 className="max-w-[560px] text-[#49423D] text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
             Numbers advertisers can trust
           </h2>
           <p className="text-[#605A57] text-sm sm:text-base leading-6 sm:leading-7 font-sans">
-            Every metric below is measured at the exchange and verified on-chain — no black-box
-            reporting.
+            Clear terms from day one — bids, budgets, and reporting, all in ₹ with no black-box
+            math.
           </p>
         </div>
       </div>

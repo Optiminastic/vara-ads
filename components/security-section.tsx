@@ -38,7 +38,7 @@ export default function SecuritySection() {
         <div className="flex-1 py-8 md:py-11 grid grid-cols-1 md:grid-cols-3 gap-6">
           <div className="md:col-span-2 bg-white rounded-lg p-6 shadow-[0px_1px_2px_rgba(0,0,0,0.04)]">
             <h4 className="text-[#37322F] text-lg font-semibold mb-2">Auditable ledger + proofs</h4>
-            <p className="text-[#605A57] text-sm leading-relaxed">Keep settlement proofs and append-only ledgers off the auction path while allowing verifiable on-chain proofs for audits and reconciliations.</p>
+            <p className="text-[#605A57] text-sm leading-relaxed">Keep append-only ledgers and payout records off the auction path while giving finance teams verifiable records for audits and reconciliations.</p>
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <h5 className="text-[#37322F] font-medium">Encryption</h5>

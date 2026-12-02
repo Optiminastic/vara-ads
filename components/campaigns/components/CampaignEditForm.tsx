@@ -16,21 +16,19 @@ import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
 import { TextField, SelectField, SegmentedField, DatePickerField } from "./form-fields"
 import { updateCampaign } from "@/services/campaigns"
-import { centsToUsd } from "@/lib/money"
+import { formatInr, microsToInr } from "@/lib/money"
+import { VERTICAL_OPTIONS } from "@/lib/campaignOptions"
 import { HourglassStartIcon, CircleCheckIcon } from "@/icons"
 
-const VERTICALS: { value: Vertical; label: string }[] = [
-  { value: "TOKEN_LAUNCH", label: "Token launch" },
-  { value: "NFT_DROP", label: "NFT drop" },
-  { value: "DEFI", label: "DeFi" },
-  { value: "DAPP_GROWTH", label: "Dapp growth" },
-  { value: "OTHER", label: "Other" },
-]
+const VERTICALS: { value: Vertical; label: string }[] = VERTICAL_OPTIONS.map(({ value, label }) => ({
+  value,
+  label,
+}))
 
 const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = [
   { value: "CPM", label: "CPM", desc: "Pay per 1,000 impressions" },
   { value: "CPC", label: "CPC", desc: "Pay per click" },
-  { value: "CPA", label: "CPA", desc: "Pay per on-chain conversion" },
+  { value: "CPA", label: "CPA", desc: "Pay per conversion" },
 ]
 
 const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = [
@@ -54,10 +52,10 @@ interface FormState {
   pricingModel: PricingModel
   bidStrategy: BidStrategy
   pacing: Pacing
-  budgetUsd: string
-  dailyCapUsd: string
-  bidUsd: string
-  frequencyCapPerWallet: string
+  budgetInr: string
+  dailyCapInr: string
+  bidInr: string
+  frequencyCapPerUser: string
   frequencyCapHours: string
   startDate: string
   endDate: string
@@ -68,7 +66,30 @@ function toIso(d: Date): string {
   return d.toISOString().slice(0, 10)
 }
 
-function fromCampaign(c: Campaign): FormState {
+// Client-safe campaign shape: money columns arrive as INR micros numbers
+// (Prisma BigInt converted on the server).
+export type EditableCampaign = Pick<
+  Campaign,
+  | "id"
+  | "name"
+  | "description"
+  | "vertical"
+  | "status"
+  | "pricingModel"
+  | "bidStrategy"
+  | "pacing"
+  | "frequencyCapPerUser"
+  | "frequencyCapHours"
+  | "startDate"
+  | "endDate"
+  | "brandSafetyKeywords"
+> & {
+  budgetMicros: number
+  bidMicros: number
+  dailyCapMicros: number | null
+}
+
+function fromCampaign(c: EditableCampaign): FormState {
   return {
     name: c.name,
     description: c.description ?? "",
@@ -77,10 +98,10 @@ function fromCampaign(c: Campaign): FormState {
     pricingModel: c.pricingModel,
     bidStrategy: c.bidStrategy,
     pacing: c.pacing,
-    budgetUsd: (c.budgetUsdCents / 100).toFixed(2),
-    dailyCapUsd: c.dailyCapUsdCents != null ? (c.dailyCapUsdCents / 100).toFixed(2) : "",
-    bidUsd: (c.bidUsdCents / 100).toFixed(2),
-    frequencyCapPerWallet: c.frequencyCapPerWallet?.toString() ?? "",
+    budgetInr: microsToInr(c.budgetMicros).toFixed(2),
+    dailyCapInr: c.dailyCapMicros !== null ? microsToInr(c.dailyCapMicros).toFixed(2) : "",
+    bidInr: microsToInr(c.bidMicros).toFixed(2),
+    frequencyCapPerUser: c.frequencyCapPerUser?.toString() ?? "",
     frequencyCapHours: c.frequencyCapHours?.toString() ?? "",
     startDate: toIso(c.startDate),
     endDate: c.endDate ? toIso(c.endDate) : "",
@@ -89,11 +110,11 @@ function fromCampaign(c: Campaign): FormState {
 }
 
 interface Props {
-  campaign: Campaign
-  reservedUsdcCents: number
+  campaign: EditableCampaign
+  reservedMicros: number
 }
 
-export function CampaignEditForm({ campaign, reservedUsdcCents }: Props): React.JSX.Element {
+export function CampaignEditForm({ campaign, reservedMicros }: Props): React.JSX.Element {
   const router = useRouter()
   const [form, setForm] = useState<FormState>(() => fromCampaign(campaign))
   const [saving, setSaving] = useState(false)
@@ -116,11 +137,11 @@ export function CampaignEditForm({ campaign, reservedUsdcCents }: Props): React.
         pricingModel: form.pricingModel,
         bidStrategy: form.bidStrategy,
         pacing: form.pacing,
-        budgetUsd: parseFloat(form.budgetUsd),
-        dailyCapUsd: form.dailyCapUsd ? parseFloat(form.dailyCapUsd) : undefined,
-        bidUsd: parseFloat(form.bidUsd),
-        frequencyCapPerWallet: form.frequencyCapPerWallet
-          ? parseInt(form.frequencyCapPerWallet, 10)
+        budgetInr: parseFloat(form.budgetInr),
+        dailyCapInr: form.dailyCapInr ? parseFloat(form.dailyCapInr) : undefined,
+        bidInr: parseFloat(form.bidInr),
+        frequencyCapPerUser: form.frequencyCapPerUser
+          ? parseInt(form.frequencyCapPerUser, 10)
           : undefined,
         frequencyCapHours: form.frequencyCapHours
           ? parseInt(form.frequencyCapHours, 10)
@@ -179,33 +200,33 @@ export function CampaignEditForm({ campaign, reservedUsdcCents }: Props): React.
             <div className="grid grid-cols-2 gap-3">
               <TextField
                 label="Total budget"
-                value={form.budgetUsd}
-                onChange={(v) => patch({ budgetUsd: v })}
+                value={form.budgetInr}
+                onChange={(v) => patch({ budgetInr: v })}
                 type="number"
-                min={10}
+                min={500}
                 step="0.01"
-                prefix="$"
+                prefix="₹"
                 required
-                hint={`Currently reserved: ${centsToUsd(reservedUsdcCents)}`}
+                hint={`Currently reserved: ${formatInr(reservedMicros)}`}
               />
               <TextField
                 label="Daily cap"
-                value={form.dailyCapUsd}
-                onChange={(v) => patch({ dailyCapUsd: v })}
+                value={form.dailyCapInr}
+                onChange={(v) => patch({ dailyCapInr: v })}
                 type="number"
-                min={1}
+                min={100}
                 step="0.01"
-                prefix="$"
+                prefix="₹"
                 placeholder="Optional"
               />
               <TextField
                 label="Bid"
-                value={form.bidUsd}
-                onChange={(v) => patch({ bidUsd: v })}
+                value={form.bidInr}
+                onChange={(v) => patch({ bidInr: v })}
                 type="number"
-                min={0.1}
+                min={1}
                 step="0.01"
-                prefix="$"
+                prefix="₹"
                 suffix={form.pricingModel}
                 required
               />
@@ -249,9 +270,9 @@ export function CampaignEditForm({ campaign, reservedUsdcCents }: Props): React.
                 hint="Leave blank to run indefinitely"
               />
               <TextField
-                label="Frequency cap (per wallet)"
-                value={form.frequencyCapPerWallet}
-                onChange={(v) => patch({ frequencyCapPerWallet: v })}
+                label="Frequency cap (per user)"
+                value={form.frequencyCapPerUser}
+                onChange={(v) => patch({ frequencyCapPerUser: v })}
                 type="number"
                 min={1}
                 step="1"

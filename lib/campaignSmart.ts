@@ -22,26 +22,19 @@ const RECS: Record<Objective, ObjectiveRecs> = {
     format: "BANNER",
     rationale: "Maximize impressions across the day at a predictable CPM.",
   },
-  WALLET_CONNECTS: {
+  TRAFFIC: {
     pricingModel: "CPC",
-    bidStrategy: "TARGET_CPA",
+    bidStrategy: "AUTO",
     pacing: "EVEN",
     format: "NATIVE",
-    rationale: "Pay for clicks that lead to wallet connect events.",
+    rationale: "Pay for clicks that bring visitors to your site.",
   },
-  ON_CHAIN_CONVERSION: {
+  CONVERSIONS: {
     pricingModel: "CPA",
     bidStrategy: "MAX_CONVERSIONS",
     pacing: "STANDARD",
     format: "NATIVE",
-    rationale: "Optimize for completed mints / swaps / stakes.",
-  },
-  TOKEN_HOLDERS: {
-    pricingModel: "CPA",
-    bidStrategy: "MAX_CONVERSIONS",
-    pacing: "STANDARD",
-    format: "NATIVE",
-    rationale: "Acquire wallets that end up holding the token.",
+    rationale: "Optimize for sign-ups, purchases and other completed actions.",
   },
 }
 
@@ -50,10 +43,9 @@ export function recommendationsFor(objective: Objective): ObjectiveRecs {
 }
 
 export interface ForecastInput {
-  budgetUsd: number
-  bidUsd: number
+  budgetInr: number
+  bidInr: number
   pricingModel: PricingModel
-  chainsCount: number
   geosCount: number
   deviceCount: number
   freqCap: number
@@ -79,23 +71,22 @@ function impressionsFromBudget(budget: number, bid: number, model: PricingModel)
   return Math.round((budget / bid) / (BASE_CTR * BASE_CONV_RATE))
 }
 
-function targetingMultiplier(chains: number, geos: number, devices: number): number {
-  const c = chains === 0 ? 1 : Math.min(1, 0.55 + chains * 0.07)
+function targetingMultiplier(geos: number, devices: number): number {
   const g = geos === 0 ? 1 : Math.min(1, 0.5 + geos * 0.05)
   const d = devices === 0 ? 1 : devices === 1 ? 0.7 : 1
-  return c * g * d
+  return g * d
 }
 
 export function forecast(input: ForecastInput): Forecast {
-  const rawImp = impressionsFromBudget(input.budgetUsd, input.bidUsd, input.pricingModel)
-  const tMul = targetingMultiplier(input.chainsCount, input.geosCount, input.deviceCount)
+  const rawImp = impressionsFromBudget(input.budgetInr, input.bidInr, input.pricingModel)
+  const tMul = targetingMultiplier(input.geosCount, input.deviceCount)
   const impressions = Math.round(rawImp * tMul)
   const clicks = Math.round(impressions * BASE_CTR)
   const conversions = Math.round(clicks * BASE_CONV_RATE)
   const freqDivisor = input.freqCap > 0 ? input.freqCap : 5
   const reach = Math.round(impressions / freqDivisor)
   const ctrPct = impressions ? (clicks / impressions) * 100 : 0
-  const cpa = conversions ? input.budgetUsd / conversions : 0
+  const cpa = conversions ? input.budgetInr / conversions : 0
   const confidence = rawImp < 20000 ? "low" : rawImp > 250000 ? "high" : "medium"
   return { impressions, clicks, conversions, reach, ctrPct, cpa, confidence }
 }
@@ -110,10 +101,9 @@ export interface SetupCheck {
 export interface SetupChecksInput {
   name: string
   description: string
-  budgetUsd: string
-  bidUsd: string
+  budgetInr: string
+  bidInr: string
   startDate: string
-  chainsLen: number
   geosLen: number
   deviceLen: number
   freqCap: string
@@ -125,10 +115,9 @@ export function setupChecks(s: SetupChecksInput): SetupCheck[] {
   return [
     { key: "name", label: "Campaign name", done: s.name.trim().length >= 2, step: 1 },
     { key: "desc", label: "Description", done: s.description.trim().length > 0, step: 1 },
-    { key: "budget", label: "Budget set", done: Number(s.budgetUsd) >= 10, step: 2 },
-    { key: "bid", label: "Bid set", done: Number(s.bidUsd) >= 0.1, step: 2 },
+    { key: "budget", label: "Budget set", done: Number(s.budgetInr) >= 500, step: 2 },
+    { key: "bid", label: "Bid set", done: Number(s.bidInr) >= 1, step: 2 },
     { key: "schedule", label: "Start date set", done: Boolean(s.startDate), step: 2 },
-    { key: "chains", label: "Chains targeted", done: s.chainsLen > 0, step: 3 },
     { key: "geos", label: "Geos targeted", done: s.geosLen > 0, step: 3 },
     { key: "devices", label: "Devices set", done: s.deviceLen > 0, step: 3 },
     { key: "freq", label: "Frequency cap", done: Number(s.freqCap) > 0, step: 3 },

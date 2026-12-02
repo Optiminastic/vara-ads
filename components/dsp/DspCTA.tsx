@@ -15,7 +15,7 @@ const CARD_ONE: CampaignRow[] = [
     accent: '#F59E0B',
     bg: 'rgba(245,158,11,0.10)',
     text: '#92400E',
-    label: 'USDC Growth · Q2',
+    label: 'Festive Sale · Q4',
     meta: 'Live · CTR 3.4%',
     value: '2.4M imp',
   },
@@ -23,15 +23,15 @@ const CARD_ONE: CampaignRow[] = [
     accent: '#0EA5E9',
     bg: 'rgba(14,165,233,0.10)',
     text: '#0C4A6E',
-    label: 'NFT Collectors',
-    meta: 'Live · CPM $4.20',
+    label: 'App Install · Mobile',
+    meta: 'Live · CPM ₹180',
     value: '891k imp',
   },
   {
     accent: '#10B981',
     bg: 'rgba(16,185,129,0.10)',
     text: '#064E3B',
-    label: 'DeFi Power Users',
+    label: 'Brand Awareness',
     meta: 'Today · on target',
     value: '✓ pacing',
   },
@@ -42,17 +42,17 @@ const CARD_TWO: CampaignRow[] = [
     accent: '#8B5CF6',
     bg: 'rgba(139,92,246,0.10)',
     text: '#581C87',
-    label: 'DeFi · ETH ≥ 0.5',
-    meta: 'Wallet segment',
-    value: '1.2M wallets',
+    label: 'Maharashtra · Mobile',
+    meta: 'Location + device',
+    value: '1.2M reach',
   },
   {
     accent: '#F43F5E',
     bg: '#FFE4E6',
     text: '#BE123C',
-    label: 'NFT Holders ≥ 3',
-    meta: 'Wallet segment',
-    value: '340k wallets',
+    label: 'Finance sites · Desktop',
+    meta: 'Site category + device',
+    value: '340k reach',
   },
 ]
 
@@ -134,12 +134,12 @@ export function DspCTA(): React.JSX.Element {
             dsp · advertiser signup
           </span>
           <h2 className="text-[#37322F] text-[34px] sm:text-[44px] md:text-[56px] font-serif font-normal leading-[1.05] tracking-tight">
-            Reach the wallets that
+            Reach the people that
             <br className="hidden md:block" /> actually convert.
           </h2>
           <p className="text-[#605A57] text-base lg:text-[17px] leading-[1.6] font-sans max-w-[540px]">
-            Skip the walled gardens. Target by token holdings, NFT ownership, and DeFi behaviour —
-            and verify every impression you paid for against the on-chain ledger.
+            Skip the walled gardens. Target by location, device, and site category — and see every
+            impression you paid for, reported in ₹ against a transparent ledger.
           </p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 mt-2">
             <Link

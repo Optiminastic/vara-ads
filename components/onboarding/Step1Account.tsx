@@ -1,14 +1,14 @@
 'use client'
 
 import { Field } from './Field'
-import { BUSINESS_TYPE_LABELS, BUSINESS_TYPES, type BusinessType, type OnboardingStep1Input } from './types'
+import { BUSINESS_TYPE_LABELS, BUSINESS_TYPES, type BusinessType, type OnboardingInput } from './types'
 
-type Errors = Partial<Record<keyof OnboardingStep1Input, string>>
+type Errors = Partial<Record<keyof OnboardingInput, string>>
 
 interface Props {
-  values: OnboardingStep1Input
+  values: OnboardingInput
   errors: Errors
-  onChange: (patch: Partial<OnboardingStep1Input>) => void
+  onChange: (patch: Partial<OnboardingInput>) => void
 }
 
 const TYPES: readonly BusinessType[] = BUSINESS_TYPES
@@ -26,8 +26,8 @@ export function Step1Account({ values, errors, onChange }: Props): React.JSX.Ele
       />
 
       <Field
-        label="Website / dApp URL"
-        placeholder="https://acme.xyz"
+        label="Website URL"
+        placeholder="https://acme.com"
         value={values.websiteUrl ?? ''}
         onChange={e => onChange({ websiteUrl: e.target.value })}
         error={errors.websiteUrl}
@@ -37,7 +37,7 @@ export function Step1Account({ values, errors, onChange }: Props): React.JSX.Ele
       <Field
         label="Contact email"
         type="email"
-        placeholder="growth@acme.xyz"
+        placeholder="growth@acme.com"
         value={values.contactEmail ?? ''}
         onChange={e => onChange({ contactEmail: e.target.value })}
         error={errors.contactEmail}

@@ -137,9 +137,9 @@ export const NAV_SECTIONS: NavSection[] = [
     groups: [
       {
         items: [
-          { label: "Audiences", href: "/dashboard/segments", icon: NavAudiencesItemIcon },
+          { label: "Audiences", href: "#", icon: NavAudiencesItemIcon },
           { label: "Keywords", href: "#", icon: NavKeywordsIcon },
-          { label: "Content / Placements", href: "/dashboard/chains", icon: NavPlacementsIcon },
+          { label: "Content / Placements", href: "#", icon: NavPlacementsIcon },
         ],
       },
     ],

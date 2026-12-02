@@ -154,14 +154,14 @@ export default function LandingPage() {
               <div className="w-full max-w-[937px] lg:w-[937px] flex flex-col justify-center items-center gap-3 sm:gap-4 md:gap-5 lg:gap-6">
                 <div className="self-stretch rounded-[3px] flex flex-col justify-center items-center gap-4 sm:gap-5 md:gap-6 lg:gap-8">
                   <div className="w-full max-w-[748.71px] lg:w-[748.71px] text-center flex justify-center flex-col text-[#37322F] text-[24px] xs:text-[28px] sm:text-[36px] md:text-[52px] lg:text-[80px] font-normal leading-[1.1] sm:leading-[1.15] md:leading-[1.2] lg:leading-24 font-serif px-2 sm:px-4 md:px-0">
-                    Centralized crypto ad exchange
+                    Real-time ad exchange for India
                     <br />
-                    {/* with trust-native settlement */}
+                    {/* with transparent ₹ reporting */}
                   </div>
                   <div className="w-full max-w-[506.08px] lg:w-[506.08px] text-center flex justify-center flex-col text-[rgba(55,50,47,0.80)] sm:text-lg md:text-xl leading-[1.4] sm:leading-[1.45] md:leading-[1.5] lg:leading-7 font-sans px-2 sm:px-4 md:px-0 lg:text-lg font-medium text-sm">
                     Keep exchange execution centralized for speed,
                     <br className="hidden sm:block" />
-                    and add crypto only for trust, attribution, and settlement.
+                    with transparent ₹ reporting and bank/UPI payouts.
                   </div>
                 </div>
               </div>
@@ -264,21 +264,21 @@ export default function LandingPage() {
                   {/* Feature Cards */}
                   <FeatureCard
                     title="7-layer architecture"
-                    description="Experience, gateway, core services, RTB execution, identity intelligence, settlement, and observability."
+                    description="Experience, gateway, core services, RTB execution, targeting, payments, and observability."
                     isActive={activeCard === 0}
                     progress={activeCard === 0 ? progress : 0}
                     onClick={() => handleCardClick(0)}
                   />
                   <FeatureCard
                     title="Sub-100ms RTB path"
-                    description="Go-based auction path, Redis hot cache, and asynchronous events with no blockchain calls in bidding."
+                    description="Go-based auction path, Redis hot cache, and asynchronous events with no slow calls in bidding."
                     isActive={activeCard === 1}
                     progress={activeCard === 1 ? progress : 0}
                     onClick={() => handleCardClick(1)}
                   />
                   <FeatureCard
-                    title="Crypto trust rails"
-                    description="USDC-first batch settlement, append-only ledger, wallet-native attribution, and auditable payout flows."
+                    title="Transparent ₹ payments"
+                    description="Prepaid ₹ wallets for advertisers, append-only ledger, conversion tracking, and bank/UPI payouts for publishers."
                     isActive={activeCard === 2}
                     progress={activeCard === 2 ? progress : 0}
                     onClick={() => handleCardClick(2)}
@@ -327,7 +327,7 @@ export default function LandingPage() {
                     <div className="self-stretch text-center text-[#605A57] text-sm sm:text-base font-normal leading-6 sm:leading-7 font-sans">
                       Centralized low-latency auctions, event-native analytics,
                       <br className="hidden sm:block" />
-                      wallet intelligence, and transparent settlement.
+                      location and device targeting, and transparent ₹ reporting.
                     </div>
                   </div>
                 </div>
@@ -488,7 +488,7 @@ export default function LandingPage() {
                           Identity + attribution edge
                         </h3>
                         <p className="text-[#605A57] text-sm md:text-base font-normal leading-relaxed font-sans">
-                          Build wallet graph segments, conversion mapping, fraud scoring, and publisher trust signals.
+                          Target by location, device, and site category, with conversion tracking, fraud scoring, and publisher trust signals.
                         </p>
                       </div>
                       <div className="w-full h-[200px] sm:h-[250px] md:h-[300px] rounded-lg flex overflow-hidden justify-center items-center relative bg-transparent">
@@ -507,7 +507,7 @@ export default function LandingPage() {
                           Settlement without latency cost
                         </h3>
                         <p className="text-[#605A57] text-sm md:text-base font-normal leading-relaxed font-sans">
-                          Use append-only ledgers and batched USDC payouts with on-chain proofs outside the auction path.
+                          Use append-only ledgers and reviewed bank/UPI payouts, kept outside the auction path.
                         </p>
                       </div>
                       <div className="w-full h-[200px] sm:h-[250px] md:h-[300px] rounded-lg flex overflow-hidden items-center justify-center relative">

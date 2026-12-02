@@ -13,12 +13,12 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'What kinds of inventory can I monetize on Vara?',
     answer:
-      'Web pages, dApps, and mobile apps. We support banner, native, interstitial, and wallet-contextual formats. If you can drop in a JS SDK or call our serving endpoint, you can monetize.',
+      'Websites and mobile web pages. We support banner, native, interstitial, and video formats. If you can drop in a JS SDK or call our serving endpoint, you can monetise.',
   },
   {
-    question: 'How does on-chain settlement actually work?',
+    question: 'How do payouts work?',
     answer:
-      'Auctions and serving stay centralized for sub-100ms latency. Earnings accumulate in an append-only ledger and settle to your wallet as USDC on Polygon or Base in batches — typically under a minute, with full on-chain proofs.',
+      'Earnings accumulate in ₹ in an append-only ledger and roll into monthly statements. Once you have at least ₹500 available, request a payout — it is reviewed and sent to your registered bank account or UPI ID, with a reference recorded against the ledger.',
   },
   {
     question: 'Will I need to give up my existing ad partners?',
@@ -28,12 +28,12 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'How are brand safety and fraud handled?',
     answer:
-      'Every DSP buyer is vetted before joining the pool. You get allowlist/blocklist controls by category, domain, and wallet type. Pre-bid filters and post-event scoring catch IP, agent, and timing anomalies before payout.',
+      'Every DSP buyer is vetted before joining the pool. You get allowlist/blocklist controls by category, domain, and advertiser. Pre-bid filters and post-event scoring catch IP, agent, and timing anomalies before payout.',
   },
   {
     question: 'What does it take to integrate?',
     answer:
-      'Most publishers go live in under a week: install the SDK or wire the OpenRTB endpoint, define your slots, set floor prices, and connect a payout wallet. We provide integration support throughout.',
+      'Most publishers go live in under a week: install the SDK or wire the OpenRTB endpoint, define your slots, and set floor prices in ₹. We provide integration support throughout.',
   },
   {
     question: 'Are there minimum traffic requirements?',
@@ -79,7 +79,7 @@ export function SspFAQ(): React.JSX.Element {
             Questions, answered
           </h2>
           <p className="text-[#605A57] text-sm sm:text-base leading-6 font-sans">
-            Everything you need to know before connecting your inventory to Web3 demand.
+            Everything you need to know before connecting your inventory to real-time ad demand.
           </p>
         </div>
 

@@ -16,10 +16,15 @@ interface Props {
 }
 
 const CATEGORIES: InventoryCategory[] = [
-  'DEFI',
-  'NFT',
-  'GAMING',
   'NEWS',
+  'ENTERTAINMENT',
+  'GAMING',
+  'FINANCE',
+  'TECHNOLOGY',
+  'EDUCATION',
+  'SPORTS',
+  'LIFESTYLE',
+  'SHOPPING',
   'SOCIAL',
   'TOOLS',
   'OTHER',
@@ -29,8 +34,8 @@ export function StepSite({ values, errors, onChange }: Props): React.JSX.Element
   return (
     <div className="flex flex-col gap-4">
       <Field
-        label="Site / dApp name"
-        placeholder="Acme Web3 News"
+        label="Site / app name"
+        placeholder="Acme News"
         value={values.siteName}
         onChange={e => onChange({ siteName: e.target.value })}
         error={errors.siteName}
@@ -39,7 +44,7 @@ export function StepSite({ values, errors, onChange }: Props): React.JSX.Element
 
       <Field
         label="Primary URL"
-        placeholder="https://acme.xyz"
+        placeholder="https://acme.in"
         value={values.primaryUrl}
         onChange={e => onChange({ primaryUrl: e.target.value })}
         error={errors.primaryUrl}
@@ -49,33 +54,12 @@ export function StepSite({ values, errors, onChange }: Props): React.JSX.Element
       <Field
         label="Contact email"
         type="email"
-        placeholder="ads@acme.xyz"
+        placeholder="ads@acme.in"
         value={values.contactEmail ?? ''}
         onChange={e => onChange({ contactEmail: e.target.value })}
         error={errors.contactEmail}
         optional
       />
-
-      <div className="grid grid-cols-2 gap-3">
-        <Field
-          label="Telegram"
-          prefix="@"
-          placeholder="acmenews"
-          value={values.telegramHandle ?? ''}
-          onChange={e => onChange({ telegramHandle: e.target.value })}
-          error={errors.telegramHandle}
-          optional
-        />
-        <Field
-          label="Discord"
-          prefix="#"
-          placeholder="acme"
-          value={values.discordHandle ?? ''}
-          onChange={e => onChange({ discordHandle: e.target.value })}
-          error={errors.discordHandle}
-          optional
-        />
-      </div>
 
       <div className="flex flex-col gap-1.5">
         <label className="text-[11px] font-medium text-[rgba(55,50,47,0.5)] uppercase tracking-[0.07em]">

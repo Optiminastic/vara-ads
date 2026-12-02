@@ -1,32 +1,18 @@
 import {
   BoxIcon,
   HardDriveIcon,
-  AudiencesIcon,
-  WalletIcon,
 } from "@/icons"
 
 interface Props {
-  chains: number
   devices: number
-  segments: number
   geos: number
-  minPortfolioUsd?: string
 }
 
 export function TargetingSummary({
-  chains,
   devices,
-  segments,
   geos,
-  minPortfolioUsd,
 }: Props): React.JSX.Element {
   const items: { icon: React.ElementType; label: string; value: string; tint: string }[] = [
-    {
-      icon: BoxIcon,
-      label: "Chains",
-      value: chains > 0 ? `${chains} selected` : "Any",
-      tint: "bg-[#EAF1FF] text-[#1E40AF]",
-    },
     {
       icon: HardDriveIcon,
       label: "Devices",
@@ -34,22 +20,10 @@ export function TargetingSummary({
       tint: "bg-[#F0E8FF] text-[#6D28D9]",
     },
     {
-      icon: AudiencesIcon,
-      label: "Segments",
-      value: segments > 0 ? `${segments} active` : "None",
-      tint: "bg-[#FFE8F0] text-[#BE185D]",
-    },
-    {
-      icon: WalletIcon,
+      icon: BoxIcon,
       label: "Geos",
       value: geos > 0 ? `${geos} markets` : "Any",
       tint: "bg-[#FFF7E0] text-[#A16207]",
-    },
-    {
-      icon: WalletIcon,
-      label: "Min portfolio",
-      value: minPortfolioUsd && minPortfolioUsd.length > 0 ? `$${minPortfolioUsd}` : "Any",
-      tint: "bg-[#E8F5E9] text-[#15803D]",
     },
   ]
 

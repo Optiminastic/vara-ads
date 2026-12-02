@@ -28,7 +28,6 @@ interface FormState {
   format: CreativeFormat
   assetUrl: string
   clickUrl: string
-  walletConnectCta: boolean
 }
 
 export function AdForm({ campaigns, defaultCampaignId = "" }: Props): React.JSX.Element {
@@ -41,7 +40,6 @@ export function AdForm({ campaigns, defaultCampaignId = "" }: Props): React.JSX.
     format: "BANNER",
     assetUrl: "",
     clickUrl: "",
-    walletConnectCta: false,
   })
 
   const update = (patch: Partial<FormState>): void => setState((s) => ({ ...s, ...patch }))
@@ -60,7 +58,6 @@ export function AdForm({ campaigns, defaultCampaignId = "" }: Props): React.JSX.
         format: state.format,
         assetUrl: state.assetUrl,
         clickUrl: state.clickUrl,
-        walletConnectCta: state.walletConnectCta,
       })
       toast.success("Ad created", { description: "Your ad is ready to serve." })
       router.push("/dashboard/ads")
@@ -111,22 +108,10 @@ export function AdForm({ campaigns, defaultCampaignId = "" }: Props): React.JSX.
               <Label className="text-[10px] uppercase tracking-widest">Click URL</Label>
               <Input type="url" value={state.clickUrl} onChange={(e) => update({ clickUrl: e.target.value })} placeholder="https://your-project.io" className="h-8 text-xs" />
             </div>
-            <div className="col-span-2 flex items-center gap-2.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={state.walletConnectCta}
-                onClick={() => update({ walletConnectCta: !state.walletConnectCta })}
-                className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${state.walletConnectCta ? "bg-[#37322F]" : "bg-[rgba(55,50,47,0.2)]"}`}
-              >
-                <span className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${state.walletConnectCta ? "translate-x-3" : "translate-x-0"}`} />
-              </button>
-              <Label className="text-xs cursor-pointer">Include Wallet Connect CTA overlay</Label>
-            </div>
           </div>
           <div className="space-y-1.5">
             <Label className="text-[10px] uppercase tracking-widest">Preview</Label>
-            <AdPreview format={state.format} assetUrl={state.assetUrl} name={state.name} walletConnectCta={state.walletConnectCta} />
+            <AdPreview format={state.format} assetUrl={state.assetUrl} name={state.name} />
           </div>
         </CardContent>
       </Card>

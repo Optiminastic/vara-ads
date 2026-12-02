@@ -1,12 +1,13 @@
 import { cache } from "react"
 import { prisma } from "@/lib/prisma"
-import type {
-  Payout,
-  Placement,
-  PublisherEarning,
-  PublisherStatement,
-  PublisherWallet,
-} from "@prisma/client"
+import type { PublisherWallet } from "@prisma/client"
+import {
+  type EarningRow,
+  type PayoutRow,
+  type PublisherWalletView,
+  type StatementRow,
+  numberifyMicros,
+} from "@/components/ssp/payouts/types"
 
 export const getOrCreatePublisherWallet = cache(
   async (publisherId: string): Promise<PublisherWallet> => {
@@ -16,16 +17,14 @@ export const getOrCreatePublisherWallet = cache(
   },
 )
 
-export type EarningWithPlacement = PublisherEarning & {
-  placement: Pick<Placement, "id" | "name" | "format"> | null
-}
+export type EarningWithPlacement = EarningRow
 
 export interface PayoutPageData {
-  wallet: PublisherWallet
-  earnings: EarningWithPlacement[]
-  statements: PublisherStatement[]
-  payouts: Payout[]
-  earnings30d: { grossUsdcCents: number; netUsdcCents: number; impressions: number; clicks: number }
+  wallet: PublisherWalletView
+  earnings: EarningRow[]
+  statements: StatementRow[]
+  payouts: PayoutRow[]
+  earnings30d: { grossMicros: number; netMicros: number; impressions: number; clicks: number }
 }
 
 export async function loadPayoutPageData(publisherId: string): Promise<PayoutPageData> {
@@ -54,8 +53,8 @@ export async function loadPayoutPageData(publisherId: string): Promise<PayoutPag
     prisma.publisherEarning.aggregate({
       where: { publisherWalletId: wallet.id, date: { gte: since } },
       _sum: {
-        grossUsdcCents: true,
-        netUsdcCents: true,
+        grossMicros: true,
+        netMicros: true,
         impressions: true,
         clicks: true,
       },
@@ -63,13 +62,13 @@ export async function loadPayoutPageData(publisherId: string): Promise<PayoutPag
   ])
 
   return {
-    wallet,
-    earnings,
-    statements,
-    payouts,
+    wallet: numberifyMicros(wallet),
+    earnings: earnings.map(numberifyMicros),
+    statements: statements.map(numberifyMicros),
+    payouts: payouts.map(numberifyMicros),
     earnings30d: {
-      grossUsdcCents: agg._sum.grossUsdcCents ?? 0,
-      netUsdcCents: agg._sum.netUsdcCents ?? 0,
+      grossMicros: Number(agg._sum.grossMicros ?? 0),
+      netMicros: Number(agg._sum.netMicros ?? 0),
       impressions: agg._sum.impressions ?? 0,
       clicks: agg._sum.clicks ?? 0,
     },
@@ -77,19 +76,13 @@ export async function loadPayoutPageData(publisherId: string): Promise<PayoutPag
 }
 
 export interface RevShareSplit {
-  grossUsdcCents: number
-  feeUsdcCents: number
-  netUsdcCents: number
+  grossMicros: number
+  feeMicros: number
+  netMicros: number
 }
 
-export function applyRevShare(grossUsdcCents: number, revShareBps: number): RevShareSplit {
-  const netUsdcCents = Math.floor((grossUsdcCents * revShareBps) / 10_000)
-  const feeUsdcCents = grossUsdcCents - netUsdcCents
-  return { grossUsdcCents, feeUsdcCents, netUsdcCents }
-}
-
-export const PAYOUT_NETWORK_FEE_USDC_CENTS = 50
-
-export function maxWithdrawableCents(wallet: PublisherWallet): number {
-  return Math.max(0, wallet.availableUsdcCents - PAYOUT_NETWORK_FEE_USDC_CENTS)
+export function applyRevShare(grossMicros: number, revShareBps: number): RevShareSplit {
+  const netMicros = Math.floor((grossMicros * revShareBps) / 10_000)
+  const feeMicros = grossMicros - netMicros
+  return { grossMicros, feeMicros, netMicros }
 }

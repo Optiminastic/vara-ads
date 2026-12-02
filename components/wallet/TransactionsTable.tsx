@@ -1,4 +1,3 @@
-import type { WalletTransaction } from "@prisma/client"
 import { Card } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -7,27 +6,25 @@ import {
   HourglassStartIcon,
   CircleXmarkIcon,
 } from "@/icons"
+import { formatInr } from "@/lib/money"
+import type { WalletTxRow } from "./types"
 
 interface Props {
-  transactions: WalletTransaction[]
+  transactions: WalletTxRow[]
 }
 
-function formatAmount(cents: number, type: WalletTransaction["type"]): string {
-  const dollars = (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
+function formatAmount(micros: number, type: WalletTxRow["type"]): string {
   const sign = type === "DEPOSIT" || type === "REFUND" ? "+" : "−"
-  return `${sign}${dollars}`
+  return `${sign}${formatInr(Math.abs(micros))}`
 }
 
-function amountColor(type: WalletTransaction["type"]): string {
+function amountColor(type: WalletTxRow["type"]): string {
   if (type === "DEPOSIT" || type === "REFUND") return "text-[#15803D]"
   return "text-[#37322F]"
 }
 
-function dateLabel(d: Date): string {
-  return new Date(d).toLocaleDateString("en-US", {
+function dateLabel(d: string): string {
+  return new Date(d).toLocaleDateString("en-IN", {
     month: "short",
     day: "numeric",
     hour: "2-digit",
@@ -35,14 +32,14 @@ function dateLabel(d: Date): string {
   })
 }
 
-const TYPE_LABEL: Record<WalletTransaction["type"], string> = {
+const TYPE_LABEL: Record<WalletTxRow["type"], string> = {
   DEPOSIT: "Deposit",
   AD_SPEND: "Ad spend",
   REFUND: "Refund",
   WITHDRAWAL: "Withdrawal",
 }
 
-const TYPE_TINT: Record<WalletTransaction["type"], string> = {
+const TYPE_TINT: Record<WalletTxRow["type"], string> = {
   DEPOSIT: "bg-[#E8F5E9] text-[#15803D] border-[rgba(21,128,61,0.2)]",
   AD_SPEND: "bg-[#EAF1FF] text-[#1E40AF] border-[rgba(30,64,175,0.2)]",
   REFUND: "bg-[#F3E8FF] text-[#6B21A8] border-[rgba(107,33,168,0.2)]",
@@ -84,17 +81,10 @@ export function TransactionsTable({ transactions }: Props): React.JSX.Element {
                     <span>{tx.source}</span>
                     <span>·</span>
                     <span>{dateLabel(tx.occurredAt)}</span>
-                    {tx.txHash && (
+                    {tx.reference && (
                       <>
                         <span>·</span>
-                        <a
-                          href={`https://sepolia.etherscan.io/tx/${tx.txHash}`}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-mono underline hover:text-[#37322F]"
-                        >
-                          {tx.txHash.slice(0, 8)}…
-                        </a>
+                        <span className="font-mono">{tx.reference}</span>
                       </>
                     )}
                   </div>
@@ -103,9 +93,8 @@ export function TransactionsTable({ transactions }: Props): React.JSX.Element {
               <div className="flex items-center gap-2 shrink-0">
                 <StatusIcon status={tx.status} />
                 <div className={`text-[13px] font-medium tabular-nums ${amountColor(tx.type)}`}>
-                  {formatAmount(tx.amountUsdcCents, tx.type)}
+                  {formatAmount(tx.amountMicros, tx.type)}
                 </div>
-                <span className="text-[10px] text-muted-foreground tabular-nums">USDC</span>
               </div>
             </div>
           ))
@@ -115,7 +104,7 @@ export function TransactionsTable({ transactions }: Props): React.JSX.Element {
   )
 }
 
-function StatusIcon({ status }: { status: WalletTransaction["status"] }): React.JSX.Element {
+function StatusIcon({ status }: { status: WalletTxRow["status"] }): React.JSX.Element {
   if (status === "COMPLETED") {
     return <CircleCheckIcon className="size-3 text-[#15803D]" />
   }

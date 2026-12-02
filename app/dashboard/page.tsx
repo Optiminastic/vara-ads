@@ -3,10 +3,9 @@ import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
-import { chainName } from "@/lib/chains"
+import { formatInr, formatCompact } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { parseRange, rangeSinceDate, rangeShortLabel } from "@/lib/dateRange"
-import type { Chain } from "@prisma/client"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -38,14 +37,13 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
   const [agg, activeCount, recent] = await Promise.all([
     prisma.metricDaily.aggregate({
       where: { campaign: { advertiserId: advertiser.id }, date: { gte: since } },
-      _sum: { spendUsdCents: true, impressions: true, clicks: true, walletConnects: true },
+      _sum: { spendMicros: true, impressions: true, clicks: true, conversions: true },
     }),
     prisma.campaign.count({ where: { advertiserId: advertiser.id, status: "ACTIVE" } }),
     prisma.campaign.findMany({
       where: { advertiserId: advertiser.id },
       orderBy: { updatedAt: "desc" },
       take: 5,
-      include: { targeting: true },
     }),
   ])
 
@@ -55,7 +53,7 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
   const ctr = impressions > 0 ? (clicks / impressions) * 100 : 0
 
   const stats = [
-    { label: `Spend (${rangeShortLabel(rangeDays)})`, value: centsToUsd(sums.spendUsdCents ?? 0), icon: SpendIcon, tint: "bg-[#FFF3E8] text-[#C2410C]" },
+    { label: `Spend (${rangeShortLabel(rangeDays)})`, value: formatInr(Number(sums.spendMicros ?? 0), { compact: true }), icon: SpendIcon, tint: "bg-[#FFF3E8] text-[#C2410C]" },
     { label: "Impressions", value: formatCompact(impressions), icon: EyeScannerIcon, tint: "bg-[#EAF1FF] text-[#1E40AF]" },
     { label: "CTR", value: `${ctr.toFixed(2)}%`, icon: ClicksIcon, tint: "bg-[#F0E8FF] text-[#6D28D9]" },
     { label: "Active", value: String(activeCount), icon: GaugeIcon, tint: "bg-[#E8F5E9] text-[#15803D]" },
@@ -71,7 +69,7 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
               {session.user.name?.split(" ")[0] || "there"}
             </span>
           </h1>
-          <p className="text-[11px] text-muted-foreground mt-1.5">Live Web3 campaign performance.</p>
+          <p className="text-[11px] text-muted-foreground mt-1.5">Live campaign performance.</p>
         </div>
         <div className="flex items-center gap-2">
           <DateRangeSelector />
@@ -133,22 +131,10 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
                     </Link>
                     <div className="flex items-center gap-1.5 mt-1 text-[10px] text-muted-foreground">
                       <Badge variant="outline" className="h-3.5 px-1 text-[8px] uppercase tracking-widest bg-white/60 border-[rgba(55,50,47,0.16)]">
-                        {c.vertical.replace("_", " ")}
+                        {verticalLabel(c.vertical)}
                       </Badge>
                       <span>·</span>
-                      <span className="tabular-nums">{centsToUsd(c.budgetUsdCents)}</span>
-                      {c.targeting && c.targeting.chains.length > 0 && (
-                        <>
-                          <span>·</span>
-                          <div className="flex gap-1">
-                            {c.targeting.chains.slice(0, 3).map((ch: Chain) => (
-                              <span key={ch} className="rounded-full bg-[#F0ECE6] px-1.5 py-0.5 text-[9px] font-medium text-[#37322F]">
-                                {chainName(ch)}
-                              </span>
-                            ))}
-                          </div>
-                        </>
-                      )}
+                      <span className="tabular-nums">{formatInr(Number(c.budgetMicros), { compact: true })}</span>
                     </div>
                   </div>
                   <StatusBadge status={c.status} />

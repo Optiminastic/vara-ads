@@ -3,8 +3,7 @@ import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd } from "@/lib/money"
-import { chainName } from "@/lib/chains"
+import { formatInr } from "@/lib/money"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
@@ -57,7 +56,7 @@ export default async function AdGroupsPage(): Promise<React.JSX.Element> {
                 <TableRow className="h-7 hover:bg-transparent">
                   <TableHead className="h-7 text-[10px] uppercase tracking-wider">Name</TableHead>
                   <TableHead className="h-7 text-[10px] uppercase tracking-wider">Campaign</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Chains</TableHead>
+                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Geos</TableHead>
                   <TableHead className="h-7 text-[10px] uppercase tracking-wider">Bid</TableHead>
                   <TableHead className="h-7 text-[10px] uppercase tracking-wider">Pricing</TableHead>
                   <TableHead className="h-7 text-[10px] uppercase tracking-wider">Daily cap</TableHead>
@@ -76,12 +75,12 @@ export default async function AdGroupsPage(): Promise<React.JSX.Element> {
                       </Link>
                     </TableCell>
                     <TableCell className="py-1.5 text-xs text-muted-foreground">
-                      {ag.targeting?.chains.length ? ag.targeting.chains.map(chainName).join(", ") : "All"}
+                      {ag.targeting?.geos.length ? ag.targeting.geos.join(", ") : "All"}
                     </TableCell>
-                    <TableCell className="py-1.5 text-xs tabular-nums">{centsToUsd(ag.bidUsdCents)}</TableCell>
+                    <TableCell className="py-1.5 text-xs tabular-nums">{formatInr(Number(ag.bidMicros))}</TableCell>
                     <TableCell className="py-1.5 text-xs">{ag.pricingModel}</TableCell>
                     <TableCell className="py-1.5 text-xs tabular-nums">
-                      {ag.dailyCapUsdCents ? centsToUsd(ag.dailyCapUsdCents) : "—"}
+                      {ag.dailyCapMicros ? formatInr(Number(ag.dailyCapMicros)) : "—"}
                     </TableCell>
                     <TableCell className="py-1.5"><StatusBadge status={ag.status} /></TableCell>
                   </TableRow>

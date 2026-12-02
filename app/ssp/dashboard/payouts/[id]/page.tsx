@@ -9,22 +9,17 @@ import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { ChevronLeftIcon, FileCheckIcon, FileDownloadIcon } from "@/icons"
+import { formatInr } from "@/lib/money"
 import { EarningsTable } from "@/components/ssp/payouts/EarningsTable"
 import { PayoutsLedger } from "@/components/ssp/payouts/PayoutsLedger"
 import {
   STATEMENT_STATUS_LABELS,
   STATEMENT_STATUS_TINT,
+  numberifyMicros,
 } from "@/components/ssp/payouts/types"
 
 interface PageProps {
   params: Promise<{ id: string }>
-}
-
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
 }
 
 function dateLabel(d: Date): string {
@@ -44,10 +39,11 @@ export default async function StatementDetailPage({
   const wallet = await getOrCreatePublisherWallet(publisher.id)
   const { id } = await params
 
-  const statement = await prisma.publisherStatement.findFirst({
+  const row = await prisma.publisherStatement.findFirst({
     where: { id, publisherWalletId: wallet.id },
   })
-  if (!statement) notFound()
+  if (!row) notFound()
+  const statement = numberifyMicros(row)
 
   const [earnings, payouts] = await Promise.all([
     prisma.publisherEarning.findMany({
@@ -111,11 +107,11 @@ export default async function StatementDetailPage({
         <SummaryCard label="Clicks" value={statement.clicks.toLocaleString()} />
         <SummaryCard
           label="Gross"
-          value={`$${formatUsdc(statement.grossUsdcCents)}`}
+          value={formatInr(statement.grossMicros)}
         />
         <SummaryCard
           label="Net (your share)"
-          value={`$${formatUsdc(statement.netUsdcCents)}`}
+          value={formatInr(statement.netMicros)}
           accent
         />
       </div>
@@ -123,15 +119,15 @@ export default async function StatementDetailPage({
       <Card className="py-0 gap-0 overflow-hidden border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
         <CardContent className="p-4 grid grid-cols-2 gap-4 sm:grid-cols-4 text-[11px]">
           <Row label="Period" value={`${dateLabel(statement.periodStart)} – ${dateLabel(statement.periodEnd)}`} />
-          <Row label="Gross revenue" value={`$${formatUsdc(statement.grossUsdcCents)} USDC`} />
-          <Row label="Platform fee" value={`− $${formatUsdc(statement.feeUsdcCents)} USDC`} />
-          <Row label="Net to publisher" value={`$${formatUsdc(statement.netUsdcCents)} USDC`} accent />
+          <Row label="Gross revenue" value={formatInr(statement.grossMicros)} />
+          <Row label="Platform fee" value={`− ${formatInr(statement.feeMicros)}`} />
+          <Row label="Net to publisher" value={formatInr(statement.netMicros)} accent />
         </CardContent>
       </Card>
 
-      <EarningsTable earnings={earnings} />
+      <EarningsTable earnings={earnings.map(numberifyMicros)} />
 
-      {payouts.length > 0 && <PayoutsLedger payouts={payouts} />}
+      {payouts.length > 0 && <PayoutsLedger payouts={payouts.map(numberifyMicros)} />}
     </div>
   )
 }

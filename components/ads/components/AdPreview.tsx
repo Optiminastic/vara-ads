@@ -9,7 +9,6 @@ interface Props {
   format: CreativeFormat
   assetUrl: string
   name: string
-  walletConnectCta: boolean
   compact?: boolean
 }
 
@@ -26,7 +25,6 @@ export function AdPreview({
   format,
   assetUrl,
   name,
-  walletConnectCta,
   compact = false,
 }: Props): React.JSX.Element {
   const { width, height } = FORMAT_DIMS[format]
@@ -75,11 +73,6 @@ export function AdPreview({
               {valid ? "Asset failed to load" : "Asset preview"}
             </span>
           )}
-        </div>
-      )}
-      {walletConnectCta && showAsset && (
-        <div className="absolute bottom-1.5 right-1.5 rounded-full bg-[#37322F] px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm">
-          Connect Wallet
         </div>
       )}
       <div className="absolute top-1 left-1 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wider text-[#37322F] shadow-sm">

@@ -24,23 +24,23 @@ export default function TestimonialsSection() {
       quote:
         "Moving to a centralized, cache-first auction path cut decision latency dramatically while keeping attribution quality high.",
       name: "Arjun Patel",
-      company: "Head of Ad Ops, Vertex DSP",
+      company: "Head of Ad Ops (illustrative)",
       image:
         "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ChatGPT%20Image%20Sep%2011%2C%202025%2C%2011_35_19%20AM-z4zSRLsbOQDp7MJS1t8EXmGNB6Al9Z.png",
     },
     {
       quote:
-        "The phased build order helped us launch real ad serving first, then layer in wallet segments and fraud scoring without rework.",
+        "The phased build order helped us launch real ad serving first, then layer in audience targeting and fraud scoring without rework.",
       name: "Maya Thompson",
-      company: "VP Platform, Atlas Media",
+      company: "VP Platform (illustrative)",
       image:
         "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ChatGPT%20Image%20Sep%2011%2C%202025%2C%2010_54_18%20AM-nbiecp92QNdTudmCrHr97uekrIPzCP.png",
     },
     {
       quote:
-        "Batch USDC settlements plus append-only ledgers gave finance and publisher teams transparent payouts with clear audit trails.",
+        "Bank and UPI payouts plus append-only ledgers gave finance and publisher teams transparent payouts with clear audit trails.",
       name: "Elena Brooks",
-      company: "Finance Lead, Nova Exchange",
+      company: "Finance Lead (illustrative)",
       image:
         "https://hebbkx1anhila5yf.public.blob.vercel-storage.com/ChatGPT%20Image%20Sep%2011%2C%202025%2C%2011_01_05%20AM-TBOe92trRxKn4G5So1m9D2h7LRH4PG.png",
     },

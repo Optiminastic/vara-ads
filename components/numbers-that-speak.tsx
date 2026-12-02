@@ -273,7 +273,7 @@ const NumbersThatSpeak: React.FC<NumbersThatSpeakProps> = ({
                               whiteSpace: "pre",
                             }}
                           >
-                            $317,731.00
+                            ₹3,17,731.00
                           </div>
                         </div>
                       </div>

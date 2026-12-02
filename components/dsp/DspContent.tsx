@@ -16,9 +16,9 @@ interface StepItem {
 const FEATURES: FeatureItem[] = [
   {
     icon: <Target size={18} />,
-    title: 'Precision wallet targeting',
+    title: 'Precise audience targeting',
     description:
-      'Reach users by token holdings, DeFi activity, NFT ownership, and on-chain behaviour across every chain.',
+      'Reach people by state and city, device type, and site category across every connected website.',
   },
   {
     icon: <Zap size={18} />,
@@ -28,21 +28,21 @@ const FEATURES: FeatureItem[] = [
   },
   {
     icon: <Shield size={18} />,
-    title: 'On-chain attribution',
+    title: 'Conversion tracking',
     description:
-      'Every impression, click, and conversion verified on-chain — cryptographic proof, zero ad fraud.',
+      'Every impression, click, and conversion logged against your campaign, with invalid traffic filtered out.',
   },
   {
     icon: <Globe size={18} />,
-    title: 'Multi-chain reach',
+    title: 'Reach across India',
     description:
-      'Run unified campaigns across Ethereum, Solana, Base, Arbitrum, and 15+ chains from one console.',
+      'Run unified campaigns across news, entertainment, finance, shopping, and more site categories from one console.',
   },
   {
     icon: <BarChart3 size={18} />,
     title: 'Live analytics',
     description:
-      'Real-time spend, CPM, CTR, and wallet-level conversion attribution — verified on-chain.',
+      'Real-time spend in ₹, CPM, CTR, and conversions — per campaign, ad group, and ad.',
   },
   {
     icon: <TrendingUp size={18} />,
@@ -56,22 +56,22 @@ const STEPS: StepItem[] = [
   {
     num: '01',
     title: 'Connect & onboard',
-    description: 'Sign up, verify identity, and fund your ad account in under 10 minutes.',
+    description: 'Sign up, add your business details, and fund your ₹ wallet by UPI or card.',
   },
   {
     num: '02',
     title: 'Create a campaign',
-    description: 'Define your audience by chain, wallet behaviour, geography, and device.',
+    description: 'Define your audience by location, device, and site category.',
   },
   {
     num: '03',
     title: 'Set bids & budget',
-    description: 'Choose CPM targets and let our optimizer handle real-time bid shading.',
+    description: 'Choose CPM bids in ₹ and let our optimizer handle real-time bid shading.',
   },
   {
     num: '04',
     title: 'Launch & track',
-    description: 'Go live and monitor every impression on-chain with wallet-level attribution.',
+    description: 'Go live and monitor every impression, click, and rupee in real time.',
   },
 ]
 
@@ -88,7 +88,7 @@ function Explainer(): React.JSX.Element {
             A DSP lets advertisers automatically buy digital ad inventory across multiple exchanges
             through a single console. Instead of negotiating placements one-by-one, you bid on
             impressions in real time. Vara goes further — every bid, impression, and conversion is
-            recorded on-chain for cryptographic proof of delivery.
+            recorded in an auditable ledger and reported in ₹.
           </p>
         </div>
       </div>

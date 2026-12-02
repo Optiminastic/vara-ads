@@ -54,7 +54,7 @@ export function DashboardPreview() {
                   <div key={i} className="grid grid-cols-6 gap-4 p-4 border-b border-[#e0dedb] text-sm">
                     <div className="flex items-center gap-2">
                       <div className="w-6 h-6 bg-[#37322f] rounded-full"></div>
-                      <span>USDC Growth - Q2</span>
+                      <span>Festive Sale - Q4</span>
                     </div>
                     <div>
                       <span
@@ -70,7 +70,7 @@ export function DashboardPreview() {
                       </span>
                     </div>
                     <div className="text-[#605a57]">homepage_top_970x250</div>
-                    <div className="font-medium">$8,000.00</div>
+                    <div className="font-medium">₹8,000.00</div>
                     <div className="text-[#605a57]">1 Aug 2026</div>
                     <div className="text-[#605a57]">31 Aug 2026</div>
                   </div>

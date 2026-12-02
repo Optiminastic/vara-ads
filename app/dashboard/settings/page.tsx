@@ -4,12 +4,11 @@ import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
 import { loadWalletPageData } from "@/lib/wallet"
-import { chainName } from "@/lib/chains"
-import { env } from "@/lib/env"
 import { Badge } from "@/components/ui/badge"
 import { AccountOverview } from "@/components/settings/AccountOverview"
 import { WalletPanel } from "@/components/settings/WalletPanel"
 import { SettingsTabs } from "@/components/settings/SettingsTabs"
+import { businessTypeLabel } from "@/components/onboarding/types"
 
 export default async function SettingsPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
@@ -24,7 +23,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
     prisma.campaign.count({ where: { advertiserId: advertiser.id, status: "ACTIVE" } }),
     prisma.metricDaily.aggregate({
       where: { campaign: { advertiserId: advertiser.id }, date: { gte: since } },
-      _sum: { spendUsdCents: true },
+      _sum: { spendMicros: true },
     }),
     loadWalletPageData(advertiser.id),
   ])
@@ -38,7 +37,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
             <span className="font-instrument-serif italic font-normal text-[26px]">settings</span>
           </h1>
           <p className="text-[11px] text-muted-foreground mt-1.5">
-            Profile, workspace, on-chain configuration, and ad wallet.
+            Profile, workspace, and ad wallet.
           </p>
         </div>
         <Badge
@@ -64,21 +63,19 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
               id: advertiser.id,
               projectName: advertiser.projectName,
               websiteUrl: advertiser.websiteUrl,
-              chain: chainName(advertiser.chain),
-              contractAddrs: advertiser.contractAddrs,
+              businessType: businessTypeLabel(advertiser.businessType),
               createdAt: advertiser.createdAt,
               updatedAt: advertiser.updatedAt,
             }}
             totalCampaigns={totalCampaigns}
             activeCampaigns={activeCampaigns}
-            spendCents30d={spendAgg._sum.spendUsdCents ?? 0}
+            spendMicros30d={Number(spendAgg._sum.spendMicros ?? 0)}
           />
         }
         wallet={
           <WalletPanel
             wallet={walletData.wallet}
             transactions={walletData.transactions}
-            depositAddress={env.WALLET_DEPOSIT_RECEIVER_SEPOLIA ?? null}
           />
         }
       />

@@ -17,9 +17,6 @@ const nextConfig = {
     },
     // Tree-shake heavy barrel imports — speeds up dev compile and prod bundle.
     optimizePackageImports: [
-      "@rainbow-me/rainbowkit",
-      "wagmi",
-      "viem",
       "@tanstack/react-query",
       "react-hook-form",
       "date-fns",
@@ -38,23 +35,6 @@ const nextConfig = {
         },
       ],
     }
-  },
-  // MetaMask SDK and WalletConnect ship with optional React Native + node-only
-  // modules that webpack tries to resolve in a browser build and fails. These
-  // shims tell webpack "treat as empty in the browser bundle" — required for
-  // wagmi/RainbowKit to load without a runtime crash.
-  webpack: (config, { isServer }) => {
-    config.resolve.fallback = {
-      ...(config.resolve.fallback || {}),
-      '@react-native-async-storage/async-storage': false,
-      'pino-pretty': false,
-      lokijs: false,
-      encoding: false,
-    }
-    if (!isServer) {
-      config.externals = [...(config.externals || []), 'bufferutil', 'utf-8-validate']
-    }
-    return config
   },
 }
 

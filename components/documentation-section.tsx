@@ -27,12 +27,12 @@ export default function DocumentationSection() {
     },
     {
       title: "Execution latency discipline",
-      description: "No chain calls in bidding, no cold DB reads,\nprecomputed targeting and hot-state auctions.",
+      description: "No slow calls in bidding, no cold DB reads,\nprecomputed targeting and hot-state auctions.",
       image: "/analytics-dashboard.png",
     },
     {
       title: "Trust and attribution moat",
-      description: "Wallet graph segments, fraud scoring,\npost-bid settlement proofs and audit trails.",
+      description: "Location, device and site-category targeting,\nfraud scoring and audit trails.",
       image: "/team-collaboration-interface-with-shared-workspace.jpg",
     },
   ]
@@ -66,7 +66,7 @@ export default function DocumentationSection() {
             Build the exchange in winning order
           </div>
           <div className="self-stretch text-center text-[#605A57] text-base font-normal leading-7 font-sans">
-            Ship foundation, then auction speed, then wallet identity,
+            Ship foundation, then auction speed, then audience targeting,
             <br />
             then settlement rails and intelligence.
           </div>

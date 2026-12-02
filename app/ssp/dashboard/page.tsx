@@ -17,22 +17,19 @@ import {
   Image as ImageIcon,
   Layers,
   Smartphone,
-  Wallet,
   PlaySquare,
   CheckCircle2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 import type { AdFormat, Payout, Placement, PlacementStatus } from '@prisma/client'
-import { AD_FORMAT_LABELS, CHAIN_LABELS } from '@/components/ssp/inventory/types'
-import { chainName } from '@/lib/chains'
+import { AD_FORMAT_LABELS } from '@/components/ssp/inventory/types'
 import { getOrCreatePublisherWallet } from '@/lib/publisherWallet'
-import { centsToUsd, formatCompact } from '@/lib/money'
+import { formatCompact, formatInr } from '@/lib/money'
 
 const FORMAT_ICON: Record<AdFormat, LucideIcon> = {
   BANNER: ImageIcon,
   NATIVE: Layers,
   INTERSTITIAL: Smartphone,
-  WALLET_CONTEXTUAL: Wallet,
   VIDEO: PlaySquare,
 }
 
@@ -40,7 +37,6 @@ const FORMAT_TINT: Record<AdFormat, string> = {
   BANNER: 'bg-[#EAF1FF] text-[#1E40AF]',
   NATIVE: 'bg-[#F0E8FF] text-[#6D28D9]',
   INTERSTITIAL: 'bg-[#FFF3E8] text-[#C2410C]',
-  WALLET_CONTEXTUAL: 'bg-[#E8F5E9] text-[#15803D]',
   VIDEO: 'bg-[#FFF1F2] text-[#B91C1C]',
 }
 
@@ -48,11 +44,6 @@ const STATUS_TINT: Record<PlacementStatus, string> = {
   LIVE: 'bg-[#E8F5E9] text-[#15803D] border-[#15803D]/20',
   PAUSED: 'bg-[#FFF3E8] text-[#C2410C] border-[#C2410C]/20',
   DRAFT: 'bg-[#F0ECE6] text-muted-foreground border-[rgba(55,50,47,0.12)]',
-}
-
-function shortAddress(addr: string): string {
-  if (addr.length <= 14) return addr
-  return `${addr.slice(0, 6)}…${addr.slice(-4)}`
 }
 
 function timeAgo(d: Date): string {
@@ -95,21 +86,21 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
     }),
     prisma.publisherEarning.aggregate({
       where: { publisherWalletId: wallet.id, date: { gte: since } },
-      _sum: { netUsdcCents: true, impressions: true, clicks: true },
+      _sum: { netMicros: true, impressions: true, clicks: true },
     }),
   ])
 
-  const earnings30d = earningsAgg._sum.netUsdcCents ?? 0
+  const earnings30d = Number(earningsAgg._sum.netMicros ?? 0)
   const impressions30d = earningsAgg._sum.impressions ?? 0
   const clicks30d = earningsAgg._sum.clicks ?? 0
   const ctr = impressions30d > 0 ? (clicks30d / impressions30d) * 100 : 0
-  const avgEcpm =
-    impressions30d > 0 ? (earnings30d / 100) * (1000 / impressions30d) : 0
+  const avgEcpmMicros =
+    impressions30d > 0 ? earnings30d * (1000 / impressions30d) : 0
 
   const STATS: StatCard[] = [
     {
       label: 'Net earnings (30d)',
-      value: earnings30d > 0 ? centsToUsd(earnings30d) : '—',
+      value: earnings30d > 0 ? formatInr(earnings30d) : '—',
       icon: DollarSign,
       tint: 'bg-[#FFF3E8] text-[#C2410C]',
     },
@@ -127,7 +118,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
     },
     {
       label: 'Avg eCPM',
-      value: avgEcpm > 0 ? `$${avgEcpm.toFixed(2)}` : '—',
+      value: avgEcpmMicros > 0 ? formatInr(avgEcpmMicros) : '—',
       icon: TrendingUp,
       tint: 'bg-[#F0E8FF] text-[#6D28D9]',
     },
@@ -253,7 +244,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
                   href="/ssp/dashboard/payouts"
                   className="underline text-[#37322F] hover:no-underline"
                 >
-                  Set up your wallet
+                  Request a payout
                 </Link>
                 .
               </div>
@@ -265,7 +256,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
               </ul>
             )}
             <div className="px-3 py-2 border-t border-[rgba(55,50,47,0.12)] bg-[#FAF8F5]">
-              <span className="text-[10px] text-muted-foreground">USDC · verified on-chain</span>
+              <span className="text-[10px] text-muted-foreground">INR · paid to bank / UPI</span>
             </div>
           </CardContent>
         </Card>
@@ -297,17 +288,12 @@ function PlacementRow({ placement }: { placement: Placement }): React.JSX.Elemen
             </Badge>
           </div>
           <div className="flex items-center gap-1.5 mt-1 text-[10px] text-muted-foreground">
-            <span className="text-[#37322F]/40">chains:</span>
-            <div className="flex gap-1 flex-wrap">
-              {placement.chains.map(ch => (
-                <span
-                  key={ch}
-                  className="rounded-full bg-[#F0ECE6] px-1.5 py-0.5 text-[9px] font-medium text-[#37322F]"
-                >
-                  {CHAIN_LABELS[ch]}
-                </span>
-              ))}
-            </div>
+            <span className="text-[#37322F]/40">floor:</span>
+            <span className="tabular-nums">
+              {Number(placement.floorCpmMicros) > 0
+                ? `${formatInr(Number(placement.floorCpmMicros))} CPM`
+                : '—'}
+            </span>
           </div>
         </div>
         <div className="hidden md:grid grid-cols-3 gap-4 items-center text-right">
@@ -343,7 +329,7 @@ function PayoutRow({ payout }: { payout: Payout }): React.JSX.Element {
     <li className="px-3 py-2.5 flex items-center justify-between gap-3 hover:bg-[#FAF8F5] transition-colors">
       <div className="min-w-0 flex flex-col">
         <span className="text-xs font-mono text-[#37322F] truncate">
-          {shortAddress(payout.toAddress)}
+          {payout.reference ? `Ref ${payout.reference}` : 'Bank / UPI'}
         </span>
         <span className="text-[10px] text-muted-foreground mt-0.5 flex items-center gap-1">
           {isConfirmed ? (
@@ -351,11 +337,11 @@ function PayoutRow({ payout }: { payout: Payout }): React.JSX.Element {
           ) : (
             <span className="size-1.5 rounded-full bg-[#C2410C] animate-pulse" />
           )}
-          {chainName(payout.chain)} · {timeAgo(payout.initiatedAt)}
+          {payout.status.toLowerCase()} · {timeAgo(payout.initiatedAt)}
         </span>
       </div>
       <span className="text-xs font-mono font-medium tabular-nums text-[#37322F] shrink-0">
-        + {centsToUsd(payout.amountUsdcCents)}
+        + {formatInr(Number(payout.amountMicros))}
       </span>
     </li>
   )

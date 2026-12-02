@@ -1,14 +1,14 @@
 "use client"
 
 import { useQuery } from "@tanstack/react-query"
-import type { Wallet } from "@prisma/client"
+import type { WalletSummary } from "@/components/wallet/types"
 import { getWallet, type WalletApiResponse } from "@/services/wallet"
 
 const WALLET_QUERY_KEY = ["wallet"] as const
 const POLL_MS = 3_000
 
 interface UseWalletLiveResult {
-  wallet: Wallet
+  wallet: WalletSummary
   isRefreshing: boolean
 }
 
@@ -18,7 +18,7 @@ interface UseWalletLiveResult {
  * a manual refresh. Falls back to the SSR-provided wallet until the first
  * refetch lands.
  */
-export function useWalletLive(initial: Wallet): UseWalletLiveResult {
+export function useWalletLive(initial: WalletSummary): UseWalletLiveResult {
   const initialData: WalletApiResponse = { wallet: initial, transactions: [] }
   const { data, isFetching } = useQuery({
     queryKey: WALLET_QUERY_KEY,

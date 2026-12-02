@@ -3,21 +3,18 @@ import { redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { buildSearchTerms, type MatchType, type TermStatus } from "@/lib/searchTerms"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 
 const MATCH_STYLE: Record<MatchType, string> = {
-  "wallet behavior": "bg-[#F0E8FF] text-[#6D28D9] border-[rgba(109,40,217,0.2)]",
-  contract: "bg-[#E8F4F7] text-[#0E7490] border-[rgba(14,116,144,0.2)]",
-  chain: "bg-[#EAF1FF] text-[#1E40AF] border-[rgba(30,64,175,0.2)]",
+  device: "bg-[#EAF1FF] text-[#1E40AF] border-[rgba(30,64,175,0.2)]",
   geo: "bg-[#FFF7E0] text-[#A16207] border-[rgba(161,98,7,0.2)]",
 }
 
 const STATUS_STYLE: Record<TermStatus, string> = {
   added: "bg-[#F0F7E8] text-[#3F6212] border-[rgba(101,163,13,0.2)]",
-  suggested: "bg-[#FFF3E8] text-[#C2410C] border-[rgba(194,65,12,0.2)]",
   excluded: "bg-[rgba(55,50,47,0.06)] text-[#37322F]/60 border-[rgba(55,50,47,0.16)]",
 }
 
@@ -30,37 +27,33 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
   since.setDate(since.getDate() - 30)
   since.setHours(0, 0, 0, 0)
 
-  const [campaigns, segments] = await Promise.all([
-    prisma.campaign.findMany({
-      where: { advertiserId: advertiser.id },
-      select: {
-        id: true,
-        status: true,
-        targeting: true,
-        metrics: {
-          where: { date: { gte: since } },
-          select: { impressions: true, clicks: true, spendUsdCents: true, onChainConvs: true },
-        },
+  const campaigns = await prisma.campaign.findMany({
+    where: { advertiserId: advertiser.id },
+    select: {
+      id: true,
+      status: true,
+      targeting: true,
+      metrics: {
+        where: { date: { gte: since } },
+        select: { impressions: true, clicks: true, spendMicros: true, conversions: true },
       },
-    }),
-    prisma.walletSegment.findMany(),
-  ])
+    },
+  })
 
-  const segmentsById = new Map(segments.map((s) => [s.id, s]))
-  const rows = buildSearchTerms(campaigns, segmentsById)
+  const rows = buildSearchTerms(campaigns)
 
   const totals = rows.reduce(
     (acc, r) => ({
       impressions: acc.impressions + r.impressions,
       clicks: acc.clicks + r.clicks,
-      spend: acc.spend + r.spendUsdCents,
+      spend: acc.spend + r.spendMicros,
       conversions: acc.conversions + r.conversions,
     }),
     { impressions: 0, clicks: 0, spend: 0, conversions: 0 },
   )
   const counts = rows.reduce<Record<TermStatus, number>>(
     (acc, r) => ({ ...acc, [r.status]: acc[r.status] + 1 }),
-    { added: 0, suggested: 0, excluded: 0 },
+    { added: 0, excluded: 0 },
   )
 
   if (rows.length === 0) {
@@ -74,7 +67,7 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
           <span className="font-instrument-serif italic font-normal text-[26px]">Search terms</span>
         </h1>
         <p className="text-[11px] text-muted-foreground mt-1.5">
-          Wallet signals & on-chain queries that triggered your ads · Last 30 days · {counts.added} added · {counts.suggested} suggested · {counts.excluded} excluded
+          Targeting signals that triggered your ads · Last 30 days · {counts.added} added · {counts.excluded} excluded
         </p>
       </div>
 
@@ -85,11 +78,11 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
           value={formatCompact(totals.clicks)}
           sub={totals.impressions > 0 ? `${((totals.clicks / totals.impressions) * 100).toFixed(2)}% CTR` : undefined}
         />
-        <Kpi label="Spend" value={`$${centsToUsd(totals.spend)}`} />
+        <Kpi label="Spend" value={formatInr(totals.spend, { compact: true })} />
         <Kpi
           label="Conversions"
           value={formatCompact(totals.conversions)}
-          sub={totals.conversions > 0 ? `$${centsToUsd(Math.round(totals.spend / totals.conversions))} CPA` : undefined}
+          sub={totals.conversions > 0 ? `${formatInr(Math.round(totals.spend / totals.conversions))} CPA` : undefined}
         />
       </div>
 
@@ -116,7 +109,7 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
               <tbody className="divide-y divide-[rgba(55,50,47,0.05)]">
                 {rows.map((t) => {
                   const ctr = t.impressions > 0 ? (t.clicks / t.impressions) * 100 : 0
-                  const cpa = t.conversions > 0 ? t.spendUsdCents / t.conversions : 0
+                  const cpa = t.conversions > 0 ? t.spendMicros / t.conversions : 0
                   return (
                     <tr key={`${t.matchType}:${t.term}`} className="hover:bg-[rgba(55,50,47,0.02)]">
                       <Td><span className="font-medium">{t.term}</span></Td>
@@ -128,9 +121,9 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
                       <Td align="right" mono>{t.impressions === 0 ? "—" : formatCompact(t.impressions)}</Td>
                       <Td align="right" mono>{t.clicks === 0 ? "—" : formatCompact(t.clicks)}</Td>
                       <Td align="right" mono>{t.impressions === 0 ? "—" : `${ctr.toFixed(2)}%`}</Td>
-                      <Td align="right" mono>{t.spendUsdCents === 0 ? "—" : `$${centsToUsd(t.spendUsdCents)}`}</Td>
+                      <Td align="right" mono>{t.spendMicros === 0 ? "—" : formatInr(t.spendMicros)}</Td>
                       <Td align="right" mono>{t.conversions === 0 ? "—" : formatCompact(t.conversions)}</Td>
-                      <Td align="right" mono>{cpa > 0 ? `$${centsToUsd(Math.round(cpa))}` : "—"}</Td>
+                      <Td align="right" mono>{cpa > 0 ? formatInr(Math.round(cpa)) : "—"}</Td>
                       <Td>
                         <Badge variant="outline" className={`h-4 px-1.5 text-[9px] uppercase tracking-wider ${STATUS_STYLE[t.status]}`}>
                           {t.status}
@@ -146,9 +139,7 @@ export default async function SearchTermsPage(): Promise<React.JSX.Element> {
       </Card>
 
       <p className="text-[10px] text-muted-foreground italic px-1">
-        Delivery is split evenly across each campaign's targeting facets (chains, segments, geos, contracts). Once the indexer ingests per-impression wallet signals, this view will switch to per-event attribution.
-        {" "}
-        <Link href="/dashboard/segments" className="underline underline-offset-2 hover:text-[#37322F]">View audience segments →</Link>
+        Delivery is split evenly across each campaign's targeting facets (geos and devices). Once per-impression signals are available, this view will switch to per-event attribution.
       </p>
     </div>
   )
@@ -184,7 +175,7 @@ function EmptyState(): React.JSX.Element {
         <CardContent className="py-16 text-center">
           <p className="text-sm font-medium text-[#37322F]">No targeting facets yet</p>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Add chains, audience segments or contract holdings to a campaign and they'll appear here as triggered terms.
+            Add geo or device targeting to a campaign and it will appear here as triggered terms.
           </p>
           <Link href="/dashboard/campaigns/new" className="mt-4 inline-block text-[11px] font-medium text-[#37322F] underline underline-offset-2">
             Create a campaign →

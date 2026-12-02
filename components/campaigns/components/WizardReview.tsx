@@ -1,11 +1,10 @@
-import type { Chain } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { Card, CardContent } from "@/components/ui/card"
 import { FORMAT_LABELS } from "@/lib/creatives"
-import { ChainBadge } from "@/components/ChainBadge"
 import { DeviceBadge } from "@/components/DeviceBadge"
 import { GeoBadge } from "@/components/GeoBadge"
 import { SpendIcon, CalendarCheckIcon, AudiencesIcon } from "@/icons"
+import { formatInr, inrToMicros } from "@/lib/money"
 import { WizardReviewHero } from "./WizardReviewHero"
 
 interface Props {
@@ -88,7 +87,6 @@ export function WizardReview({ state }: Props): React.JSX.Element {
     .map((g) => g.trim().toUpperCase())
     .filter((g) => g.length === 2)
 
-  const chainList = state.chains as Chain[]
   const safetyCount = state.brandSafety
     ? state.brandSafety.split(",").filter((s) => s.trim()).length
     : 0
@@ -100,11 +98,11 @@ export function WizardReview({ state }: Props): React.JSX.Element {
 
         <div className="grid gap-3 lg:grid-cols-2">
           <Section title="Budget & bidding" icon={SpendIcon} tint="bg-[#FFF3E8] text-[#C2410C]">
-            <Row label="Total budget" value={`$${Number(state.budgetUsd).toLocaleString()}`} />
-            {state.dailyCapUsd && (
-              <Row label="Daily cap" value={`$${Number(state.dailyCapUsd).toLocaleString()}`} />
+            <Row label="Total budget" value={formatInr(inrToMicros(Number(state.budgetInr)))} />
+            {state.dailyCapInr && (
+              <Row label="Daily cap" value={formatInr(inrToMicros(Number(state.dailyCapInr)))} />
             )}
-            <Row label={`Bid (${state.pricingModel})`} value={`$${state.bidUsd}`} />
+            <Row label={`Bid (${state.pricingModel})`} value={formatInr(inrToMicros(Number(state.bidInr)))} />
             <Row
               label="Bid strategy"
               value={state.bidStrategy.replace(/_/g, " ").toLowerCase()}
@@ -114,11 +112,6 @@ export function WizardReview({ state }: Props): React.JSX.Element {
           </Section>
 
           <Section title="Targeting" icon={AudiencesIcon} tint="bg-[#FFE8F0] text-[#BE185D]">
-            <BadgeRow label="Chains" empty="All chains">
-              {chainList.map((c) => (
-                <ChainBadge key={c} chain={c} size="md" />
-              ))}
-            </BadgeRow>
             <BadgeRow label="Geos" empty="Worldwide">
               {geoList.map((g) => (
                 <GeoBadge key={g} code={g} size="md" />
@@ -131,7 +124,7 @@ export function WizardReview({ state }: Props): React.JSX.Element {
             </BadgeRow>
             <Row
               label="Frequency cap"
-              value={state.freqCap ? `${state.freqCap} per ${state.freqHours}h` : "None"}
+              value={state.freqCap ? `${state.freqCap} per user / ${state.freqHours}h` : "None"}
             />
             <Row
               label="Brand safety"

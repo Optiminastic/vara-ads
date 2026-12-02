@@ -6,6 +6,7 @@ import { getOrCreatePublisher } from "@/lib/publisher"
 import { Badge } from "@/components/ui/badge"
 import { InventoryTable } from "@/components/ssp/inventory/InventoryTable"
 import { InventoryHeader } from "@/components/ssp/inventory/InventoryHeader"
+import { numberifyMicros } from "@/components/ssp/payouts/types"
 
 export default async function InventoryPage(): Promise<React.JSX.Element> {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -40,7 +41,7 @@ export default async function InventoryPage(): Promise<React.JSX.Element> {
         </div>
       </div>
 
-      <InventoryTable placements={placements} />
+      <InventoryTable placements={placements.map(numberifyMicros)} />
     </div>
   )
 }

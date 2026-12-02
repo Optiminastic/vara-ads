@@ -59,7 +59,7 @@ export default function DspSignUpPage(): React.JSX.Element {
             Vara
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
-            Web3 DSP
+            Advertiser DSP
           </span>
         </Link>
       </div>
@@ -69,7 +69,7 @@ export default function DspSignUpPage(): React.JSX.Element {
           Create your advertiser account
         </h1>
         <p className="text-sm text-foreground/55 leading-relaxed">
-          Reach the right wallets across every chain.
+          Reach the right audience on every website.
         </p>
       </div>
 

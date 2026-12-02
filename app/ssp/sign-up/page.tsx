@@ -59,7 +59,7 @@ export default function SspSignUpPage(): React.JSX.Element {
             Vara
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
-            Web3 SSP
+            Publisher SSP
           </span>
         </Link>
       </div>
@@ -69,7 +69,7 @@ export default function SspSignUpPage(): React.JSX.Element {
           Create your publisher account
         </h1>
         <p className="text-sm text-foreground/55 leading-relaxed">
-          Monetize your Web3 traffic with premium demand.
+          Monetise your website with real-time ad demand.
         </p>
       </div>
 

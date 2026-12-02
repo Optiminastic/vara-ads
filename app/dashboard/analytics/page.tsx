@@ -3,7 +3,8 @@ import { redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { Card, CardContent } from "@/components/ui/card"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { InsightsKpis } from "@/components/insights/InsightsKpis"
@@ -11,19 +12,17 @@ import { InsightsTrendChart, type TrendPoint } from "@/components/insights/Insig
 import type { CampaignStatus, Vertical } from "@prisma/client"
 
 interface MetricSum {
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
   clicks: number
-  walletConnects: number
-  onChainConvs: number
+  conversions: number
 }
 
 const ZERO: MetricSum = {
-  spendUsdCents: 0,
+  spendMicros: 0,
   impressions: 0,
   clicks: 0,
-  walletConnects: 0,
-  onChainConvs: 0,
+  conversions: 0,
 }
 
 export default async function InsightsPage(): Promise<React.JSX.Element> {
@@ -54,7 +53,7 @@ export default async function InsightsPage(): Promise<React.JSX.Element> {
     prisma.metricDaily.groupBy({
       by: ["campaignId"],
       where: { campaignId: { in: campaignIds }, date: { gte: since } },
-      _sum: { spendUsdCents: true, impressions: true, clicks: true, onChainConvs: true },
+      _sum: { spendMicros: true, impressions: true, clicks: true, conversions: true },
     }),
     prisma.campaign.findMany({
       where: { id: { in: campaignIds } },
@@ -64,11 +63,10 @@ export default async function InsightsPage(): Promise<React.JSX.Element> {
 
   const totals = metrics.reduce<MetricSum>(
     (acc, m) => ({
-      spendUsdCents: acc.spendUsdCents + m.spendUsdCents,
+      spendMicros: acc.spendMicros + Number(m.spendMicros),
       impressions: acc.impressions + m.impressions,
       clicks: acc.clicks + m.clicks,
-      walletConnects: acc.walletConnects + m.walletConnects,
-      onChainConvs: acc.onChainConvs + m.onChainConvs,
+      conversions: acc.conversions + m.conversions,
     }),
     ZERO,
   )
@@ -127,7 +125,7 @@ export default async function InsightsPage(): Promise<React.JSX.Element> {
                       </div>
                     </div>
                     <div className="text-xs font-medium text-[#37322F] tabular-nums shrink-0">
-                      ${centsToUsd(c.spend)}
+                      {formatInr(c.spend, { compact: true })}
                     </div>
                   </Link>
                 ))}
@@ -148,8 +146,8 @@ export default async function InsightsPage(): Promise<React.JSX.Element> {
                 {verticalSpend.map((v) => (
                   <div key={v.vertical}>
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#37322F] capitalize">{v.vertical.replace(/_/g, " ").toLowerCase()}</span>
-                      <span className="font-medium text-[#37322F] tabular-nums">${centsToUsd(v.spend)}</span>
+                      <span className="text-[#37322F] capitalize">{verticalLabel(v.vertical)}</span>
+                      <span className="font-medium text-[#37322F] tabular-nums">{formatInr(v.spend, { compact: true })}</span>
                     </div>
                     <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[rgba(55,50,47,0.06)]">
                       <div className="h-full bg-[#37322F]" style={{ width: `${v.pct}%` }} />
@@ -165,23 +163,23 @@ export default async function InsightsPage(): Promise<React.JSX.Element> {
   )
 }
 
-function bucketByDay(metrics: { date: Date; spendUsdCents: number; impressions: number }[]): TrendPoint[] {
+function bucketByDay(metrics: { date: Date; spendMicros: bigint; impressions: number }[]): TrendPoint[] {
   const map = new Map<string, TrendPoint>()
   for (const m of metrics) {
     const key = m.date.toISOString().split("T")[0]!
     const existing = map.get(key)
     if (existing) {
-      existing.spendUsdCents += m.spendUsdCents
+      existing.spendMicros += Number(m.spendMicros)
       existing.impressions += m.impressions
     } else {
-      map.set(key, { date: key, spendUsdCents: m.spendUsdCents, impressions: m.impressions })
+      map.set(key, { date: key, spendMicros: Number(m.spendMicros), impressions: m.impressions })
     }
   }
   return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date))
 }
 
 function bucketByVertical(
-  perCampaign: { campaignId: string; _sum: { spendUsdCents: number | null } }[],
+  perCampaign: { campaignId: string; _sum: { spendMicros: bigint | null } }[],
   campaigns: { id: string; vertical: Vertical }[],
 ): { vertical: Vertical; spend: number; pct: number }[] {
   const byVert = new Map<Vertical, number>()
@@ -189,7 +187,7 @@ function bucketByVertical(
   for (const row of perCampaign) {
     const c = campaigns.find((x) => x.id === row.campaignId)
     if (!c) continue
-    const spend = row._sum.spendUsdCents ?? 0
+    const spend = Number(row._sum.spendMicros ?? 0)
     byVert.set(c.vertical, (byVert.get(c.vertical) ?? 0) + spend)
     total += spend
   }
@@ -200,7 +198,7 @@ function bucketByVertical(
 }
 
 function topByspend(
-  perCampaign: { campaignId: string; _sum: { spendUsdCents: number | null; impressions: number | null; clicks: number | null } }[],
+  perCampaign: { campaignId: string; _sum: { spendMicros: bigint | null; impressions: number | null; clicks: number | null } }[],
   campaigns: { id: string; name: string; status: CampaignStatus }[],
 ): { id: string; name: string; status: CampaignStatus; spend: number; impressions: number; clicks: number }[] {
   return perCampaign
@@ -211,7 +209,7 @@ function topByspend(
         id: c.id,
         name: c.name,
         status: c.status,
-        spend: row._sum.spendUsdCents ?? 0,
+        spend: Number(row._sum.spendMicros ?? 0),
         impressions: row._sum.impressions ?? 0,
         clicks: row._sum.clicks ?? 0,
       }

@@ -9,7 +9,7 @@ export default function FooterSection() {
             <div className="text-center text-[#49423D] text-xl font-semibold leading-4 font-sans">Varaads Exchange</div>
           </div>
           <div className="text-[rgba(73,66,61,0.90)] text-sm font-medium leading-[18px] font-sans">
-            Low-latency exchange, trust-native settlement
+            Low-latency exchange, transparent ₹ settlement
           </div>
 
           {/* Social Media Icons */}

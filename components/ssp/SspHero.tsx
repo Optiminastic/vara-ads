@@ -8,10 +8,10 @@ interface ProofItem {
 }
 
 const PROOF: ProofItem[] = [
-  { value: '94%', label: 'fill rate' },
-  { value: '+38%', label: 'eCPM lift' },
-  { value: '<60s', label: 'settlement' },
-  { value: '120+', label: 'DSP buyers' },
+  { value: '₹', label: 'floor prices' },
+  { value: 'RTB', label: 'every impression' },
+  { value: '₹500', label: 'minimum payout' },
+  { value: 'UPI', label: 'bank payouts' },
 ]
 
 export function SspHero(): React.JSX.Element {
@@ -27,13 +27,13 @@ export function SspHero(): React.JSX.Element {
       </div>
 
       <div className="w-full max-w-[937px] flex flex-col items-center gap-4 sm:gap-5 relative z-10">
-        <PageBadge icon={<DollarSign size={11} />} text="Supply-Side Platform · Web3 Native" />
+        <PageBadge icon={<DollarSign size={11} />} text="Supply-Side Platform · Made for India" />
         <h1 className="max-w-[820px] text-center text-foreground text-[34px] sm:text-[48px] md:text-[60px] lg:text-[72px] font-normal leading-[1.05] sm:leading-[1.05] lg:leading-[1.05] font-serif px-2 tracking-tight">
-          Monetize your traffic with Web3 demand
+          Monetise your website with real-time ad demand
         </h1>
         <p className="max-w-[540px] text-center text-foreground/65 text-[15px] sm:text-base leading-[1.55] font-sans px-2">
-          Connect your inventory to premium programmatic demand — with transparent on-chain payments
-          and no middlemen taking a cut.
+          Sell your ad slots to advertisers through real-time bidding — with floor prices in ₹,
+          transparent reporting, and payouts to your bank account or UPI ID.
         </p>
       </div>
 

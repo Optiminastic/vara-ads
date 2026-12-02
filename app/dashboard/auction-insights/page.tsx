@@ -13,8 +13,8 @@ interface CompetitorRow {
   outranked: boolean
 }
 
-interface ChainRow {
-  chain: string
+interface CategoryRow {
+  category: string
   yourSharePct: number
   marketSize: number
   topRivalSharePct: number
@@ -22,19 +22,19 @@ interface ChainRow {
 }
 
 const COMPETITORS: CompetitorRow[] = [
-  { name: "MetaBidder", impressionSharePct: 42.6, overlapRatePct: 71.0, avgPosition: 1.4, outranked: true },
-  { name: "ChainReach DSP", impressionSharePct: 18.3, overlapRatePct: 55.2, avgPosition: 2.1, outranked: false },
-  { name: "Wallet IQ", impressionSharePct: 12.8, overlapRatePct: 41.7, avgPosition: 2.5, outranked: false },
-  { name: "DeFi Audience Co", impressionSharePct: 7.4, overlapRatePct: 28.3, avgPosition: 3.0, outranked: false },
-  { name: "OnChainAds", impressionSharePct: 4.1, overlapRatePct: 12.6, avgPosition: 3.7, outranked: false },
+  { name: "Competitor A", impressionSharePct: 42.6, overlapRatePct: 71.0, avgPosition: 1.4, outranked: true },
+  { name: "Competitor B", impressionSharePct: 18.3, overlapRatePct: 55.2, avgPosition: 2.1, outranked: false },
+  { name: "Competitor C", impressionSharePct: 12.8, overlapRatePct: 41.7, avgPosition: 2.5, outranked: false },
+  { name: "Competitor D", impressionSharePct: 7.4, overlapRatePct: 28.3, avgPosition: 3.0, outranked: false },
+  { name: "Competitor E", impressionSharePct: 4.1, overlapRatePct: 12.6, avgPosition: 3.7, outranked: false },
 ]
 
-const BY_CHAIN: ChainRow[] = [
-  { chain: "Ethereum", yourSharePct: 24.5, marketSize: 4_120_000, topRivalSharePct: 38.2, trend: "up" },
-  { chain: "Base", yourSharePct: 41.7, marketSize: 1_870_000, topRivalSharePct: 22.4, trend: "up" },
-  { chain: "Polygon", yourSharePct: 18.0, marketSize: 2_240_000, topRivalSharePct: 41.0, trend: "down" },
-  { chain: "Arbitrum", yourSharePct: 28.9, marketSize: 1_510_000, topRivalSharePct: 25.6, trend: "flat" },
-  { chain: "Optimism", yourSharePct: 12.3, marketSize: 980_000, topRivalSharePct: 49.8, trend: "down" },
+const BY_CATEGORY: CategoryRow[] = [
+  { category: "News", yourSharePct: 24.5, marketSize: 4_120_000, topRivalSharePct: 38.2, trend: "up" },
+  { category: "Entertainment", yourSharePct: 41.7, marketSize: 1_870_000, topRivalSharePct: 22.4, trend: "up" },
+  { category: "Shopping", yourSharePct: 18.0, marketSize: 2_240_000, topRivalSharePct: 41.0, trend: "down" },
+  { category: "Gaming", yourSharePct: 28.9, marketSize: 1_510_000, topRivalSharePct: 25.6, trend: "flat" },
+  { category: "Finance", yourSharePct: 12.3, marketSize: 980_000, topRivalSharePct: 49.8, trend: "down" },
 ]
 
 const YOUR_SHARE_PCT = 23.4
@@ -115,7 +115,7 @@ export default async function AuctionInsightsPage(): Promise<React.JSX.Element> 
       <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
         <div className="border-b border-[rgba(55,50,47,0.12)] px-3.5 py-2">
           <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">
-            Share by chain
+            Share by inventory category
           </h3>
         </div>
         <CardContent className="p-0">
@@ -123,7 +123,7 @@ export default async function AuctionInsightsPage(): Promise<React.JSX.Element> 
             <table className="w-full text-xs">
               <thead>
                 <tr className="border-b border-[rgba(55,50,47,0.07)] text-[10px] uppercase tracking-widest text-muted-foreground">
-                  <Th>Chain</Th>
+                  <Th>Category</Th>
                   <Th align="right">Your share</Th>
                   <Th align="right">Market size</Th>
                   <Th align="right">Top rival</Th>
@@ -131,9 +131,9 @@ export default async function AuctionInsightsPage(): Promise<React.JSX.Element> 
                 </tr>
               </thead>
               <tbody className="divide-y divide-[rgba(55,50,47,0.05)]">
-                {BY_CHAIN.map((r) => (
-                  <tr key={r.chain} className="hover:bg-[rgba(55,50,47,0.02)]">
-                    <Td>{r.chain}</Td>
+                {BY_CATEGORY.map((r) => (
+                  <tr key={r.category} className="hover:bg-[rgba(55,50,47,0.02)]">
+                    <Td>{r.category}</Td>
                     <Td align="right" mono>
                       <ShareBar pct={r.yourSharePct} />
                     </Td>
