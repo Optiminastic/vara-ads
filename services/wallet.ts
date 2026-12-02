@@ -1,8 +1,14 @@
-import type { Wallet, WalletTransaction } from "@prisma/client"
+import type { WalletSummary, WalletTxRow } from "@/components/wallet/types"
 
 export interface WalletApiResponse {
-  wallet: Wallet
-  transactions: WalletTransaction[]
+  wallet: WalletSummary
+  transactions: WalletTxRow[]
+}
+
+export interface DemoTopUpResponse {
+  ok: true
+  addedMicros: number
+  balanceMicros: number
 }
 
 async function jsonOrThrow<T>(res: Response): Promise<T> {
@@ -19,13 +25,15 @@ export async function getWallet(): Promise<WalletApiResponse> {
   )
 }
 
-export async function submitDeposit(txHash: string): Promise<{ wallet: Wallet }> {
+// Dev-only: adds fake INR balance through the Next.js demo route. The route
+// refuses to run in production.
+export async function demoTopUp(amountMicros: number): Promise<DemoTopUpResponse> {
   return jsonOrThrow(
-    await fetch("/api/wallet/deposits", {
+    await fetch("/api/wallet/demo-topup", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ txHash, network: "SEPOLIA" }),
       credentials: "same-origin",
+      body: JSON.stringify({ amountMicros }),
     }),
   )
 }

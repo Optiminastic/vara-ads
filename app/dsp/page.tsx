@@ -1,14 +1,15 @@
-import type { JSX } from "react"
-import { SwissShell } from "@/components/landing/SwissShell"
+import type { JSX } from 'react'
+
+import { SwissShell } from '@/components/landing/SwissShell'
 import {
-  NAV,
+  FOOTER,
   HERO,
-  SUMMIT,
   HIGHLIGHTS,
   MODULES,
+  NAV,
   PRICING,
-  FOOTER,
-} from "@/components/landing/content/dsp"
+  SUMMIT,
+} from '@/components/landing/content/dsp'
 
 export default function DspPage(): JSX.Element {
   return (

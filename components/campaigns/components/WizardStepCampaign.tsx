@@ -7,6 +7,7 @@ import { QuickstartTemplates } from "./QuickstartTemplates"
 import { RecommendedBadge } from "./RecommendedBadge"
 import { WizardSection } from "./WizardSection"
 import { recommendationsFor } from "@/lib/campaignSmart"
+import { OBJECTIVE_OPTIONS, VERTICAL_OPTIONS } from "@/lib/campaignOptions"
 import { IdBadgeIcon, PlayIcon } from "@/icons"
 
 interface Props {
@@ -15,21 +16,6 @@ interface Props {
   applyTemplate: (id: string) => void
   update: (patch: Partial<WizardState>) => void
 }
-
-const OBJECTIVES: { value: Objective; label: string; desc: string }[] = [
-  { value: "AWARENESS", label: "Awareness", desc: "Optimize for reach & impressions" },
-  { value: "WALLET_CONNECTS", label: "Wallet Connects", desc: "Drive connect_wallet events" },
-  { value: "ON_CHAIN_CONVERSION", label: "On-chain Conversion", desc: "Drive mints, swaps, stakes" },
-  { value: "TOKEN_HOLDERS", label: "Token Holders", desc: "Acquire wallets holding the token" },
-]
-
-const VERTICALS: { value: Vertical; label: string; desc: string }[] = [
-  { value: "TOKEN_LAUNCH", label: "Token Launch", desc: "New token / TGE" },
-  { value: "NFT_DROP", label: "NFT Drop", desc: "Mint or collection launch" },
-  { value: "DEFI", label: "DeFi", desc: "Lending, DEX, vaults, perps" },
-  { value: "DAPP_GROWTH", label: "dApp Growth", desc: "User acquisition for existing dApp" },
-  { value: "OTHER", label: "Other", desc: "Anything else" },
-]
 
 type CampaignStatusDraft = "DRAFT" | "ACTIVE"
 
@@ -69,7 +55,7 @@ export function WizardStepCampaign({ state, templateId, applyTemplate, update }:
               label="Campaign name"
               value={state.name}
               onChange={(v) => update({ name: v })}
-              placeholder="Q4 Token Launch"
+              placeholder="Diwali Sale 2026"
               required
               span={2}
             />
@@ -77,13 +63,13 @@ export function WizardStepCampaign({ state, templateId, applyTemplate, update }:
               label="Objective"
               value={state.objective}
               onChange={(v) => update({ objective: v as Objective })}
-              options={OBJECTIVES}
+              options={OBJECTIVE_OPTIONS}
             />
             <SelectField
               label="Vertical"
               value={state.vertical}
               onChange={(v) => update({ vertical: v as Vertical })}
-              options={VERTICALS}
+              options={VERTICAL_OPTIONS}
             />
             <ObjectiveTip rationale={recs.rationale} />
             <TextareaField

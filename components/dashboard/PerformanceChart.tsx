@@ -2,10 +2,10 @@
 
 import { useMemo, useState } from "react"
 import type { DailyPoint } from "@/lib/dashboardMetrics"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { PerformanceChartCanvas } from "@/components/dashboard/PerformanceChartCanvas"
 
-type MetricKey = "spend" | "impressions" | "clicks" | "ctr" | "walletConnects"
+type MetricKey = "spend" | "impressions" | "clicks" | "ctr" | "conversions"
 
 interface MetricDef {
   key: MetricKey
@@ -15,11 +15,11 @@ interface MetricDef {
 }
 
 const METRICS: MetricDef[] = [
-  { key: "spend", label: "Spend", format: (n) => `${centsToUsd(n)}`, pick: (p) => p.spendUsdCents },
+  { key: "spend", label: "Spend", format: (n) => formatInr(n, { compact: true }), pick: (p) => p.spendMicros },
   { key: "impressions", label: "Impressions", format: (n) => formatCompact(n), pick: (p) => p.impressions },
   { key: "clicks", label: "Clicks", format: (n) => formatCompact(n), pick: (p) => p.clicks },
   { key: "ctr", label: "CTR", format: (n) => `${n.toFixed(2)}%`, pick: (p) => (p.impressions > 0 ? (p.clicks / p.impressions) * 100 : 0) },
-  { key: "walletConnects", label: "Wallet connects", format: (n) => formatCompact(n), pick: (p) => p.walletConnects },
+  { key: "conversions", label: "Conversions", format: (n) => formatCompact(n), pick: (p) => p.conversions },
 ]
 
 interface Props {

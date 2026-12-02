@@ -1,10 +1,12 @@
-"use client"
-import { useState } from "react"
-import Image from "next/image"
-import Link from "next/link"
-import { motion, AnimatePresence } from "framer-motion"
-import type { JSX } from "react"
-import { EASE } from "@/components/landing/AnimatedGrid"
+'use client'
+import Image from 'next/image'
+import Link from 'next/link'
+import { useState } from 'react'
+import type { JSX } from 'react'
+
+import { AnimatePresence, motion } from 'framer-motion'
+
+import { EASE } from '@/components/landing/AnimatedGrid'
 
 export interface SwissNavItem {
   label: string
@@ -25,26 +27,26 @@ export interface SwissNavProps {
   cta: SwissNavItem
 }
 
-const BRACKET_ORIGIN: Record<"tl" | "tr" | "bl" | "br", string> = {
-  tl: "top left",
-  tr: "top right",
-  bl: "bottom left",
-  br: "bottom right",
+const BRACKET_ORIGIN: Record<'tl' | 'tr' | 'bl' | 'br', string> = {
+  tl: 'top left',
+  tr: 'top right',
+  bl: 'bottom left',
+  br: 'bottom right',
 }
 
-const BRACKET_DELAY: Record<"tl" | "tr" | "bl" | "br", number> = {
+const BRACKET_DELAY: Record<'tl' | 'tr' | 'bl' | 'br', number> = {
   tl: 0.44,
   tr: 0.52,
-  br: 0.60,
+  br: 0.6,
   bl: 0.68,
 }
 
-function CornerBracket({ position }: { position: "tl" | "tr" | "bl" | "br" }): JSX.Element {
+function CornerBracket({ position }: { position: 'tl' | 'tr' | 'bl' | 'br' }): JSX.Element {
   const map: Record<typeof position, string> = {
-    tl: "top-0 left-0 border-t border-l",
-    tr: "top-0 right-0 border-t border-r",
-    bl: "bottom-0 left-0 border-b border-l",
-    br: "bottom-0 right-0 border-b border-r",
+    tl: 'top-0 left-0 border-t border-l',
+    tr: 'top-0 right-0 border-t border-r',
+    bl: 'bottom-0 left-0 border-b border-l',
+    br: 'bottom-0 right-0 border-b border-r',
   }
   return (
     <motion.span
@@ -60,19 +62,19 @@ function CornerBracket({ position }: { position: "tl" | "tr" | "bl" | "br" }): J
 
 function BurgerIcon({ open }: { open: boolean }): JSX.Element {
   return (
-    <div className="flex flex-col gap-[5px] w-5">
+    <div className="flex w-5 flex-col gap-[5px]">
       <motion.span
-        className="h-px bg-[#1f40cd] block"
+        className="block h-px bg-[#1f40cd]"
         animate={{ rotate: open ? 45 : 0, y: open ? 6 : 0 }}
         transition={{ duration: 0.2, ease: EASE }}
       />
       <motion.span
-        className="h-px bg-[#1f40cd] block"
+        className="block h-px bg-[#1f40cd]"
         animate={{ opacity: open ? 0 : 1 }}
         transition={{ duration: 0.15, ease: EASE }}
       />
       <motion.span
-        className="h-px bg-[#1f40cd] block"
+        className="block h-px bg-[#1f40cd]"
         animate={{ rotate: open ? -45 : 0, y: open ? -6 : 0 }}
         transition={{ duration: 0.2, ease: EASE }}
       />
@@ -86,7 +88,6 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
   return (
     <nav className="relative w-full pt-5 pb-3 sm:pt-8 sm:pb-4">
       <div className="flex items-center gap-4 sm:gap-6">
-
         <motion.div
           initial={{ x: -18, opacity: 0 }}
           animate={{ x: 0, opacity: 1 }}
@@ -104,10 +105,12 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
                   alt={brandLogo.alt}
                   width={brandLogo.width}
                   height={brandLogo.height}
-                  className="h-10 sm:h-12 lg:h-14 w-auto"
+                  className="h-10 w-auto sm:h-12 lg:h-14"
                   priority
                 />
-                <div className="text-lg sm:text-2xl">Vara<span className="text-gray-500">Ads</span></div>
+                <div className="text-lg sm:text-2xl">
+                  Vara<span className="text-gray-500">Ads</span>
+                </div>
               </>
             ) : (
               brand.label
@@ -115,7 +118,7 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
           </Link>
         </motion.div>
 
-        <ul className="hidden lg:flex flex-1 items-center justify-end gap-4 xl:gap-8 text-xs font-medium tracking-[0.08em] text-[#1f40cd]">
+        <ul className="hidden flex-1 items-center justify-end gap-4 text-xs font-medium tracking-[0.08em] text-[#1f40cd] lg:flex xl:gap-8">
           {items.map((item, i) => (
             <motion.li
               key={item.label}
@@ -123,14 +126,14 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
               animate={{ y: 0, opacity: 1 }}
               transition={{ duration: 0.45, delay: 0.08 + i * 0.07, ease: EASE }}
             >
-              <Link href={item.href} className="hover:opacity-70 transition-opacity">
+              <Link href={item.href} className="transition-opacity hover:opacity-70">
                 {item.label}
               </Link>
             </motion.li>
           ))}
         </ul>
 
-        <div className="ml-auto lg:ml-0 flex items-center gap-2 sm:gap-3">
+        <div className="ml-auto flex items-center gap-2 sm:gap-3 lg:ml-0">
           <motion.div
             initial={{ x: 18, opacity: 0 }}
             animate={{ x: 0, opacity: 1 }}
@@ -138,7 +141,7 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
           >
             <Link
               href={cta.href}
-              className="relative px-3 sm:px-5 py-2 text-xs font-medium tracking-[0.08em] text-white bg-[#1f40cd]"
+              className="relative bg-[#1f40cd] px-3 py-2 text-xs font-medium tracking-[0.08em] text-white sm:px-5"
             >
               <CornerBracket position="tl" />
               <CornerBracket position="tr" />
@@ -149,9 +152,9 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
           </motion.div>
 
           <button
-            className="lg:hidden p-1.5 -mr-1"
-            onClick={() => setMenuOpen((v) => !v)}
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            className="-mr-1 p-1.5 lg:hidden"
+            onClick={() => setMenuOpen(v => !v)}
+            aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
           >
             <BurgerIcon open={menuOpen} />
@@ -162,18 +165,18 @@ export function SwissNav({ brand, brandLogo, items, cta }: SwissNavProps): JSX.E
       <AnimatePresence>
         {menuOpen && (
           <motion.div
-            className="lg:hidden overflow-hidden"
+            className="overflow-hidden lg:hidden"
             initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
+            animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.25, ease: EASE }}
           >
-            <ul className="mt-3 pt-3 pb-2 border-t border-[#37322F]/10">
-              {items.map((item) => (
+            <ul className="mt-3 border-t border-[#37322F]/10 pt-3 pb-2">
+              {items.map(item => (
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="block py-3 text-xs font-medium tracking-[0.08em] text-[#1f40cd] border-b border-[#37322F]/8 hover:opacity-70 transition-opacity"
+                    className="block border-b border-[#37322F]/8 py-3 text-xs font-medium tracking-[0.08em] text-[#1f40cd] transition-opacity hover:opacity-70"
                     onClick={() => setMenuOpen(false)}
                   >
                     {item.label}

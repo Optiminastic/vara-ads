@@ -1,26 +1,26 @@
-import { Button } from "@/components/ui/button"
+import { Button } from '@/components/ui/button'
 
-export function HeroSection() {
+export function HeroSection(): React.JSX.Element {
   return (
     <section className="relative pt-[216px] pb-16">
-      <div className="max-w-[1060px] mx-auto px-4">
+      <div className="mx-auto max-w-[1060px] px-4">
         <div className="flex flex-col items-center gap-12">
           {/* Hero Content */}
-          <div className="max-w-[937px] flex flex-col items-center gap-3">
+          <div className="flex max-w-[937px] flex-col items-center gap-3">
             <div className="flex flex-col items-center gap-6">
-              <h1 className="max-w-[748px] text-center text-[#37322f] text-5xl md:text-[80px] font-normal leading-tight md:leading-[96px] font-serif">
-                Centralized crypto ad exchange with trust-native settlement
+              <h1 className="max-w-[748px] text-center font-serif text-5xl leading-tight font-normal text-[#37322f] md:text-[80px] md:leading-[96px]">
+                Website advertising for India, bought in real time
               </h1>
-              <p className="max-w-[506px] text-center text-[#37322f]/80 text-lg font-medium leading-7">
-                Keep exchange execution centralized for speed, then add crypto where it improves attribution,
-                settlement, and auditability.
+              <p className="max-w-[506px] text-center text-lg leading-7 font-medium text-[#37322f]/80">
+                Advertisers run display campaigns targeted by location, device, and site category.
+                Publishers monetise their ad slots. Everything is priced and reported in ₹.
               </p>
             </div>
           </div>
 
           {/* CTA Button */}
           <div className="flex justify-center">
-            <Button className="h-10 px-12 bg-[#37322f] hover:bg-[#37322f]/90 text-white rounded-full font-medium text-sm shadow-[0px_0px_0px_2.5px_rgba(255,255,255,0.08)_inset]">
+            <Button className="h-10 rounded-full bg-[#37322f] px-12 text-sm font-medium text-white shadow-[0px_0px_0px_2.5px_rgba(255,255,255,0.08)_inset] hover:bg-[#37322f]/90">
               View build roadmap
             </Button>
           </div>

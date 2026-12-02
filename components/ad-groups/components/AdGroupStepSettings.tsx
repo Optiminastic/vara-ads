@@ -1,10 +1,9 @@
 "use client"
 
-import type { BidStrategy, Chain, DeviceType, PricingModel } from "@prisma/client"
+import type { BidStrategy, DeviceType, PricingModel } from "@prisma/client"
 import type { AdGroupFormState } from "@/hooks/useAdGroupForm"
 import { Card, CardContent } from "@/components/ui/card"
 import { TextField, SelectField, DatePickerField } from "@/components/campaigns/components/form-fields"
-import { CHAINS } from "@/lib/chains"
 
 interface Props {
   state: AdGroupFormState
@@ -14,7 +13,7 @@ interface Props {
 const PRICING_MODELS = [
   { value: "CPM" as PricingModel, label: "CPM", desc: "Pay per 1,000 impressions" },
   { value: "CPC" as PricingModel, label: "CPC", desc: "Pay per click" },
-  { value: "CPA" as PricingModel, label: "CPA", desc: "Pay per on-chain conversion" },
+  { value: "CPA" as PricingModel, label: "CPA", desc: "Pay per conversion" },
 ]
 
 const BID_STRATEGIES = [
@@ -68,25 +67,26 @@ export function AdGroupStepSettings({ state, update }: Props): React.JSX.Element
           <div className="grid grid-cols-2 gap-3">
             <TextField
               label="Bid"
-              value={state.bidUsd}
-              onChange={(v) => update({ bidUsd: v })}
-              type="number"
-              min={0.1}
-              step="0.01"
-              required
-              prefix="$"
-              suffix={state.pricingModel}
-              hint="Min $0.10"
-            />
-            <TextField
-              label="Daily cap"
-              value={state.dailyCapUsd}
-              onChange={(v) => update({ dailyCapUsd: v })}
+              value={state.bidInr}
+              onChange={(v) => update({ bidInr: v })}
               type="number"
               min={1}
               step="0.01"
+              required
+              prefix="₹"
+              suffix={state.pricingModel}
+              hint="Min ₹1"
+            />
+            <TextField
+              label="Daily cap"
+              value={state.dailyCapInr}
+              onChange={(v) => update({ dailyCapInr: v })}
+              type="number"
+              min={100}
+              step="1"
               placeholder="Optional"
-              prefix="$"
+              prefix="₹"
+              hint="Min ₹100"
             />
             <SelectField
               label="Pricing model"
@@ -110,22 +110,9 @@ export function AdGroupStepSettings({ state, update }: Props): React.JSX.Element
           </div>
         </Section>
 
-        <Section title="Chains" desc="Target wallets on specific blockchains. Empty = all chains.">
-          <div className="flex flex-wrap gap-1.5">
-            {CHAINS.map((c) => (
-              <Pill
-                key={c.id}
-                label={c.name}
-                active={state.chains.includes(c.id as Chain)}
-                onClick={() => update({ chains: toggle(state.chains, c.id as Chain) })}
-              />
-            ))}
-          </div>
-        </Section>
-
         <Section title="Geo + Devices" desc="ISO country codes, comma-separated. Empty = worldwide.">
           <div className="grid grid-cols-2 gap-3">
-            <TextField label="Geos" value={state.geos} onChange={(v) => update({ geos: v })} placeholder="US, GB, DE" hint="2-letter country codes" />
+            <TextField label="Geos" value={state.geos} onChange={(v) => update({ geos: v })} placeholder="IN, AE, SG" hint="2-letter country codes" />
             <div className="space-y-1">
               <div className="text-[10px] uppercase tracking-widest text-muted-foreground mb-1.5">Devices</div>
               <div className="flex gap-2">

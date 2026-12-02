@@ -1,15 +1,16 @@
-import type { JSX } from "react"
-import { SwissShell } from "@/components/landing/SwissShell"
+import type { JSX } from 'react'
+
+import { SwissShell } from '@/components/landing/SwissShell'
 import {
-  NAV,
+  FOOTER,
   HERO,
-  SUMMIT,
   HIGHLIGHTS,
   MODULES,
-  SCHEDULE,
+  NAV,
   PRICING,
-  FOOTER,
-} from "@/components/landing/content/landing"
+  SCHEDULE,
+  SUMMIT,
+} from '@/components/landing/content/landing'
 
 export default function LandingPage(): JSX.Element {
   return (

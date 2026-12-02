@@ -1,11 +1,12 @@
-"use client"
+'use client'
 
-import Link from "next/link"
-import { useState } from "react"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { useForm } from "react-hook-form"
-import { z } from "zod"
-import { SwissAuthShell } from "@/components/landing/SwissAuthShell"
+import Link from 'next/link'
+import { useState } from 'react'
+import { useForm } from 'react-hook-form'
+
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+
 import {
   SwissAuthHeader,
   SwissError,
@@ -13,11 +14,12 @@ import {
   SwissInput,
   SwissSubmit,
   SwissTextarea,
-} from "@/components/landing/SwissAuthForm"
+} from '@/components/landing/SwissAuthForm'
+import { SwissAuthShell } from '@/components/landing/SwissAuthShell'
 
 const formSchema = z.object({
-  name: z.string().min(1, "Name is required").max(200),
-  email: z.string().email("Enter a valid email"),
+  name: z.string().min(1, 'Name is required').max(200),
+  email: z.string().email('Enter a valid email'),
   company: z.string().max(200).optional(),
   message: z.string().max(2000).optional(),
 })
@@ -30,14 +32,14 @@ export default function EarlyAccessPage(): React.JSX.Element {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: { name: "", email: "", company: "", message: "" },
+    defaultValues: { name: '', email: '', company: '', message: '' },
   })
 
   async function onSubmit(values: FormValues): Promise<void> {
     setServerError(null)
-    const res = await fetch("/api/early-access", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    const res = await fetch('/api/early-access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         name: values.name.trim(),
         email: values.email.trim(),
@@ -47,7 +49,7 @@ export default function EarlyAccessPage(): React.JSX.Element {
     })
     const data = (await res.json().catch(() => ({}))) as { error?: string }
     if (!res.ok) {
-      setServerError(data.error ?? "Something went wrong. Try again.")
+      setServerError(data.error ?? 'Something went wrong. Try again.')
       return
     }
     setSubmitted(true)
@@ -71,7 +73,7 @@ export default function EarlyAccessPage(): React.JSX.Element {
           />
           <Link
             href="/"
-            className="inline-flex h-12 items-center px-6 bg-[#1f40cd] text-white text-xs font-medium tracking-[0.14em]"
+            className="inline-flex h-12 items-center bg-[#1f40cd] px-6 text-xs font-medium tracking-[0.14em] text-white"
           >
             RETURN HOME
           </Link>
@@ -86,35 +88,39 @@ export default function EarlyAccessPage(): React.JSX.Element {
 
           <SwissError message={serverError} />
 
-          <form onSubmit={form.handleSubmit(onSubmit)}>
+          <form onSubmit={e => void form.handleSubmit(onSubmit)(e)}>
             <SwissField label="Name">
               <SwissInput
-                {...form.register("name")}
+                {...form.register('name')}
                 placeholder="Jane Doe"
                 autoComplete="name"
                 invalid={!!form.formState.errors.name}
               />
               {form.formState.errors.name && (
-                <p className="text-[11px] text-[#c2410c] mt-1">{form.formState.errors.name.message}</p>
+                <p className="mt-1 text-[11px] text-[#c2410c]">
+                  {form.formState.errors.name.message}
+                </p>
               )}
             </SwissField>
 
             <SwissField label="Work email">
               <SwissInput
-                {...form.register("email")}
+                {...form.register('email')}
                 type="email"
                 placeholder="you@company.com"
                 autoComplete="email"
                 invalid={!!form.formState.errors.email}
               />
               {form.formState.errors.email && (
-                <p className="text-[11px] text-[#c2410c] mt-1">{form.formState.errors.email.message}</p>
+                <p className="mt-1 text-[11px] text-[#c2410c]">
+                  {form.formState.errors.email.message}
+                </p>
               )}
             </SwissField>
 
             <SwissField label="Company" hint={<>Optional</>}>
               <SwissInput
-                {...form.register("company")}
+                {...form.register('company')}
                 placeholder="Acme"
                 autoComplete="organization"
               />
@@ -122,7 +128,7 @@ export default function EarlyAccessPage(): React.JSX.Element {
 
             <SwissField label="Anything we should know?" hint={<>Optional</>}>
               <SwissTextarea
-                {...form.register("message")}
+                {...form.register('message')}
                 placeholder="Use case, volume, timeline…"
                 rows={4}
               />
@@ -136,11 +142,11 @@ export default function EarlyAccessPage(): React.JSX.Element {
           </form>
 
           <p className="mt-6 text-[11px] tracking-[0.04em] text-[#37322F]/45">
-            By submitting you agree to our{" "}
+            By submitting you agree to our{' '}
             <Link href="/terms" className="underline underline-offset-4">
               Terms
-            </Link>{" "}
-            &{" "}
+            </Link>{' '}
+            &{' '}
             <Link href="/privacy" className="underline underline-offset-4">
               Privacy
             </Link>

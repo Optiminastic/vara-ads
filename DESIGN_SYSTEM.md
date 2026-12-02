@@ -33,7 +33,7 @@ Single source of truth for visual styling. All dashboard surfaces must follow th
 - Headings, body text, table cell values, KPI numbers (use Ink)
 - KPI tile backgrounds (use Card white)
 - Status badges as solid fill (use cream + blue text)
-- Chain / category / vertical pills (neutral white + dark text)
+- Category / vertical / device pills (neutral white + dark text)
 - Section dividers, table borders, hover backgrounds
 - Icons that aren't part of an active control
 
@@ -65,7 +65,7 @@ A page must have exactly **one** primary blue CTA above the fold. If there are t
 - Active states: `bg-[#ECEAE2] text-[#1F40CD]`
 - Neutral states: `bg-[#ECEAE2] text-[#0A0A0A]`
 
-### Chain / vertical / category pill
+### Vertical / category pill
 - `bg-white border border-[rgba(10,10,10,0.12)] text-[#0A0A0A] rounded-full px-2 h-6 text-[11px]`
 - Never blue fill, never blue text
 

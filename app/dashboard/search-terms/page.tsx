@@ -3,7 +3,7 @@ import { redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { buildSearchTerms, type MatchType, type TermStatus } from "@/lib/searchTerms"
 import { fetchAdvertiserDailySeries } from "@/lib/dashboardMetrics"
 import { parseUniversalFilters, fetchFilterScope, campaignWhere } from "@/lib/universalFilter"
@@ -14,20 +14,17 @@ import { UniversalFilterBar } from "@/components/dashboard/UniversalFilterBar"
 import { CampaignDetailCard } from "@/components/dashboard/CampaignDetailCard"
 import { Kpis, StatusPill, Th, Td } from "./parts"
 
-const VALID_STATUS = new Set<TermStatus>(["added", "suggested", "excluded"])
+const VALID_STATUS = new Set<TermStatus>(["added", "excluded"])
 
 const FILTERS: { value: "all" | TermStatus; label: string }[] = [
   { value: "all", label: "All" },
   { value: "added", label: "Added" },
-  { value: "suggested", label: "Suggested" },
   { value: "excluded", label: "Excluded" },
 ]
 
 const MATCH_LABEL: Record<MatchType, string> = {
-  "wallet behavior": "wallet",
-  contract: "contract",
-  chain: "chain",
   geo: "geo",
+  device: "device",
 }
 
 interface PageProps {
@@ -51,7 +48,7 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
   since.setDate(since.getDate() - 30)
   since.setHours(0, 0, 0, 0)
 
-  const [campaigns, segments, dailySeries, scope, campaignDetail] = await Promise.all([
+  const [campaigns, dailySeries, scope, campaignDetail] = await Promise.all([
     prisma.campaign.findMany({
       where: campaignWhere(universalFilters, advertiser.id),
       select: {
@@ -60,11 +57,10 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
         targeting: true,
         metrics: {
           where: { date: { gte: since } },
-          select: { impressions: true, clicks: true, spendUsdCents: true, onChainConvs: true },
+          select: { impressions: true, clicks: true, spendMicros: true, conversions: true },
         },
       },
     }),
-    prisma.walletSegment.findMany(),
     fetchAdvertiserDailySeries(advertiser.id, since),
     fetchFilterScope(advertiser.id, universalFilters.campaignId),
     universalFilters.campaignId
@@ -72,11 +68,10 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
       : Promise.resolve(null),
   ])
 
-  const segmentsById = new Map(segments.map((s) => [s.id, s]))
-  const allRows = buildSearchTerms(campaigns, segmentsById)
+  const allRows = buildSearchTerms(campaigns)
   const counts = allRows.reduce<Record<TermStatus, number>>(
     (acc, r) => ({ ...acc, [r.status]: acc[r.status] + 1 }),
-    { added: 0, suggested: 0, excluded: 0 },
+    { added: 0, excluded: 0 },
   )
   const rows = activeFilter === "all" ? allRows : allRows.filter((r) => r.status === activeFilter)
 
@@ -84,7 +79,7 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
     (acc, r) => ({
       impressions: acc.impressions + r.impressions,
       clicks: acc.clicks + r.clicks,
-      spend: acc.spend + r.spendUsdCents,
+      spend: acc.spend + r.spendMicros,
       conversions: acc.conversions + r.conversions,
     }),
     { impressions: 0, clicks: 0, spend: 0, conversions: 0 },
@@ -172,7 +167,7 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
                 <tbody className="divide-y divide-dashed divide-[rgba(10,10,10,0.08)]">
                   {rows.map((t) => {
                     const ctr = t.impressions > 0 ? (t.clicks / t.impressions) * 100 : 0
-                    const cpa = t.conversions > 0 ? t.spendUsdCents / t.conversions : 0
+                    const cpa = t.conversions > 0 ? t.spendMicros / t.conversions : 0
                     return (
                       <tr key={`${t.matchType}:${t.term}`} className="hover:bg-[#0A0A0A]/2 transition-colors">
                         <Td><span className="font-medium text-[#0A0A0A]">{t.term}</span></Td>
@@ -180,9 +175,9 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
                         <Td align="right" mono>{t.impressions === 0 ? "—" : formatCompact(t.impressions)}</Td>
                         <Td align="right" mono>{t.clicks === 0 ? "—" : formatCompact(t.clicks)}</Td>
                         <Td align="right" mono>{t.impressions === 0 ? "—" : `${ctr.toFixed(2)}%`}</Td>
-                        <Td align="right" mono>{t.spendUsdCents === 0 ? "—" : centsToUsd(t.spendUsdCents)}</Td>
+                        <Td align="right" mono>{t.spendMicros === 0 ? "—" : formatInr(t.spendMicros)}</Td>
                         <Td align="right" mono>{t.conversions === 0 ? "—" : formatCompact(t.conversions)}</Td>
-                        <Td align="right" mono>{cpa > 0 ? centsToUsd(Math.round(cpa)) : "—"}</Td>
+                        <Td align="right" mono>{cpa > 0 ? formatInr(Math.round(cpa)) : "—"}</Td>
                         <Td><StatusPill status={t.status} /></Td>
                       </tr>
                     )
@@ -194,8 +189,7 @@ export default async function SearchTermsPage({ searchParams }: PageProps): Prom
         )}
 
       <p className="text-[10px] text-muted-foreground italic px-1">
-        Delivery is split evenly across each campaign's targeting facets (chains, segments, geos, contracts). Once the indexer ingests per-impression wallet signals, this view will switch to per-event attribution.{" "}
-        <Link href="/dashboard/segments" className="underline underline-offset-2 hover:text-[#0A0A0A]">View audience segments →</Link>
+        Delivery is split evenly across each campaign&apos;s targeting facets (geos and devices). Once per-impression signals are available, this view will switch to per-event attribution.
       </p>
     </DashedGridShell>
   )
@@ -208,7 +202,7 @@ function EmptyState(): React.JSX.Element {
       <div className="bg-white py-16 text-center">
         <p className="text-[13px] font-medium text-[#0A0A0A]">No targeting facets yet</p>
         <p className="mt-1 text-[11px] text-muted-foreground max-w-sm mx-auto">
-          Add chains, audience segments or contract holdings to a campaign and they'll appear here as triggered terms.
+          Add geo or device targeting to a campaign and it will appear here as triggered terms.
         </p>
         <Link
           href="/dashboard/campaigns/new"

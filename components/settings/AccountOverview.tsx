@@ -1,9 +1,9 @@
 import { Card, CardContent } from "@/components/ui/card"
 import { ProfileCard } from "@/components/settings/ProfileCard"
 import { WorkspaceCard } from "@/components/settings/WorkspaceCard"
-import { ContractsCard } from "@/components/settings/ContractsCard"
 import { CampaignsIcon, GaugeIcon, SpendIcon } from "@/icons"
-import { centsToUsd } from "@/lib/money"
+import { formatInr } from "@/lib/money"
+import { businessTypeLabel } from "@/components/onboarding/types"
 
 interface Stat {
   label: string
@@ -24,14 +24,13 @@ interface Props {
     id: string
     projectName: string
     websiteUrl: string | null
-    chain: string
-    contractAddrs: string[]
+    businessType: string | null
     createdAt: Date | string
     updatedAt: Date | string
   }
   totalCampaigns: number
   activeCampaigns: number
-  spendCents30d: number
+  spendMicros30d: number
 }
 
 export function AccountOverview({
@@ -39,12 +38,12 @@ export function AccountOverview({
   advertiser,
   totalCampaigns,
   activeCampaigns,
-  spendCents30d,
+  spendMicros30d,
 }: Props): React.JSX.Element {
   const stats: Stat[] = [
     { label: "Campaigns", value: String(totalCampaigns), icon: CampaignsIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
     { label: "Active", value: String(activeCampaigns), icon: GaugeIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
-    { label: "Spend (30d)", value: centsToUsd(spendCents30d), icon: SpendIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
+    { label: "Spend (30d)", value: formatInr(spendMicros30d), icon: SpendIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
   ]
 
   return (
@@ -87,14 +86,12 @@ export function AccountOverview({
             advertiserId={advertiser.id}
             projectName={advertiser.projectName}
             websiteUrl={advertiser.websiteUrl}
-            primaryChain={advertiser.chain}
+            businessType={businessTypeLabel(advertiser.businessType)}
             createdAt={advertiser.createdAt}
             updatedAt={advertiser.updatedAt}
           />
         </div>
       </div>
-
-      <ContractsCard contracts={advertiser.contractAddrs} primaryChain={advertiser.chain} />
     </div>
   )
 }

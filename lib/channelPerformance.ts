@@ -10,7 +10,7 @@ export interface ChannelRow {
   impressions: number
   clicks: number
   ctrPct: number
-  grossUsdcCents: number
+  grossMicros: number
 }
 
 export async function fetchChannelPerformance(sinceDate: Date): Promise<ChannelRow[]> {
@@ -20,7 +20,7 @@ export async function fetchChannelPerformance(sinceDate: Date): Promise<ChannelR
         include: {
           earnings: {
             where: { date: { gte: sinceDate } },
-            select: { impressions: true, clicks: true, grossUsdcCents: true },
+            select: { impressions: true, clicks: true, grossMicros: true },
           },
         },
       },
@@ -32,7 +32,7 @@ export async function fetchChannelPerformance(sinceDate: Date): Promise<ChannelR
     const earnings = p.wallet?.earnings ?? []
     const impressions = earnings.reduce((a, e) => a + e.impressions, 0)
     const clicks = earnings.reduce((a, e) => a + e.clicks, 0)
-    const grossUsdcCents = earnings.reduce((a, e) => a + e.grossUsdcCents, 0)
+    const grossMicros = earnings.reduce((a, e) => a + Number(e.grossMicros), 0)
     return {
       publisherId: p.id,
       siteName: p.siteName,
@@ -42,9 +42,9 @@ export async function fetchChannelPerformance(sinceDate: Date): Promise<ChannelR
       impressions,
       clicks,
       ctrPct: impressions > 0 ? (clicks / impressions) * 100 : 0,
-      grossUsdcCents,
+      grossMicros,
     }
   })
 
-  return rows.sort((a, b) => b.grossUsdcCents - a.grossUsdcCents)
+  return rows.sort((a, b) => b.grossMicros - a.grossMicros)
 }

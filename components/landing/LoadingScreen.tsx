@@ -1,12 +1,13 @@
-"use client"
-import { motion } from "framer-motion"
-import type { JSX } from "react"
+'use client'
+import type { JSX } from 'react'
+
+import { motion } from 'framer-motion'
 
 // 5 rounded squares matching VaraAd.png — 4-col × 3-row grid
 // black at (0,0), blue at (2,0), black at (1,1), (3,1), (2,2)
 const BOXES = [
   { col: 0, row: 0, blue: false, delay: 0.0 },
-  { col: 2, row: 0, blue: true,  delay: 0.5 },
+  { col: 2, row: 0, blue: true, delay: 0.5 },
   { col: 1, row: 1, blue: false, delay: 0.15 },
   { col: 3, row: 1, blue: false, delay: 0.3 },
   { col: 2, row: 2, blue: false, delay: 0.45 },
@@ -27,13 +28,13 @@ export function LoadingLogo(): JSX.Element {
         <motion.div
           key={i}
           style={{
-            position: "absolute",
+            position: 'absolute',
             left: box.col * (SIZE + GAP),
             top: box.row * (SIZE + GAP),
             width: SIZE,
             height: SIZE,
-            borderRadius: SIZE * 0.010,
-            backgroundColor: box.blue ? "var(--brand)" : "var(--ink)",
+            borderRadius: SIZE * 0.01,
+            backgroundColor: box.blue ? 'var(--brand)' : 'var(--ink)',
           }}
           initial={{ opacity: 0.18, scale: 0.7 }}
           animate={{
@@ -55,7 +56,7 @@ export function LoadingLogo(): JSX.Element {
 
 export function LoadingScreen(): JSX.Element {
   return (
-    <div className="fixed inset-0 z-50 w-full h-full bg-background flex items-center justify-center">
+    <div className="bg-background fixed inset-0 z-50 flex h-full w-full items-center justify-center">
       <LoadingLogo />
     </div>
   )
@@ -63,7 +64,7 @@ export function LoadingScreen(): JSX.Element {
 
 export function LoadingInline(): JSX.Element {
   return (
-    <div className="flex items-center justify-center min-h-[60vh] w-full">
+    <div className="flex min-h-[60vh] w-full items-center justify-center">
       <LoadingLogo />
     </div>
   )

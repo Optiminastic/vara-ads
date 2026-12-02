@@ -24,15 +24,15 @@ export function sampleDailySeries(days: number): DailyPoint[] {
     const impressions = Math.round((1800 + wave * 5200 + jitter * 1400) * ramp)
     const ctr = 0.008 + jitter * 0.012
     const clicks = Math.round(impressions * ctr)
-    const walletConnects = Math.round(clicks * (0.08 + noise(13, i) * 0.06))
-    const spendUsdCents = Math.round(impressions * (0.18 + jitter * 0.12))
+    const conversions = Math.round(clicks * (0.08 + noise(13, i) * 0.06))
+    const spendMicros = Math.round(impressions * (80_000 + jitter * 60_000))
 
     out.push({
       date: d.toISOString().slice(0, 10),
       impressions,
       clicks,
-      walletConnects,
-      spendUsdCents,
+      conversions,
+      spendMicros,
     })
   }
   return out

@@ -1,30 +1,32 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import type { Placement, PlacementStatus } from "@prisma/client"
-import { Checkbox } from "@/components/ui/checkbox"
-import { ChevronLeftIcon } from "@/icons"
-import { ChainBadge } from "@/components/ChainBadge"
-import { centsToUsd } from "@/lib/money"
-import { AD_FORMAT_LABELS } from "@/components/ssp/inventory/types"
-import { deletePlacement, updatePlacementStatus } from "@/services/ssp"
-import { PlacementStatusBadge } from "./PlacementStatusBadge"
-import { PlacementToggle } from "./PlacementToggle"
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+import type { PlacementStatus } from '@prisma/client'
+
+import { AD_FORMAT_LABELS, type PlacementRow } from '@/components/ssp/inventory/types'
+import { Checkbox } from '@/components/ui/checkbox'
+import { ChevronLeftIcon } from '@/icons'
+import { formatInr } from '@/lib/money'
+import { deletePlacement, updatePlacementStatus } from '@/services/ssp'
+
+import { PlacementStatusBadge } from './PlacementStatusBadge'
+import { PlacementToggle } from './PlacementToggle'
 
 interface Props {
-  rows: Placement[]
+  rows: PlacementRow[]
   hideFooter?: boolean
 }
 
 const HEADER_CELL =
-  "px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0A0A0A]/55 align-middle"
-const BODY_CELL = "px-2.5 py-1.5 text-[12px] text-[#0A0A0A] align-middle"
+  'px-2.5 py-1.5 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#0A0A0A]/55 align-middle'
+const BODY_CELL = 'px-2.5 py-1.5 text-[12px] text-[#0A0A0A] align-middle'
 
-function HeaderLabel({ label, align }: { label: string; align?: "right" }): React.JSX.Element {
+function HeaderLabel({ label, align }: { label: string; align?: 'right' }): React.JSX.Element {
   return (
     <span
-      className={`inline-flex items-center gap-1 ${align === "right" ? "justify-end w-full" : ""}`}
+      className={`inline-flex items-center gap-1 ${align === 'right' ? 'w-full justify-end' : ''}`}
     >
       {label}
       <ChevronLeftIcon className="size-3 -rotate-90 text-[#0A0A0A]/35" />
@@ -32,15 +34,15 @@ function HeaderLabel({ label, align }: { label: string; align?: "right" }): Reac
   )
 }
 
-function sizeLabel(p: Placement): string {
-  if (p.format !== "BANNER") return "—"
-  if (!p.width || !p.height) return "—"
+function sizeLabel(p: PlacementRow): string {
+  if (p.format !== 'BANNER') return '—'
+  if (!p.width || !p.height) return '—'
   return `${p.width}×${p.height}`
 }
 
-function floorLabel(cents: number): string {
-  if (cents === 0) return "—"
-  return centsToUsd(cents)
+function floorLabel(micros: number): string {
+  if (micros === 0) return '—'
+  return formatInr(micros)
 }
 
 export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element {
@@ -50,7 +52,7 @@ export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element 
   const someSelected = selected.size > 0 && !allSelected
 
   const toggleOne = (id: string): void => {
-    setSelected((prev) => {
+    setSelected(prev => {
       const next = new Set(prev)
       if (next.has(id)) next.delete(id)
       else next.add(id)
@@ -59,7 +61,7 @@ export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element 
   }
 
   const toggleAll = (): void => {
-    setSelected(allSelected ? new Set() : new Set(rows.map((r) => r.id)))
+    setSelected(allSelected ? new Set() : new Set(rows.map(r => r.id)))
   }
 
   const handleStatus = async (id: string, status: PlacementStatus): Promise<void> => {
@@ -77,36 +79,49 @@ export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element 
     <div className="overflow-x-auto">
       <table
         className="w-full text-left"
-        style={{ borderCollapse: "separate", borderSpacing: "0 2px" }}
+        style={{ borderCollapse: 'separate', borderSpacing: '0 2px' }}
       >
         <thead className="bg-white">
           <tr>
             <th className={`${HEADER_CELL} w-8`}>
               <Checkbox
-                checked={allSelected ? true : someSelected ? "indeterminate" : false}
+                checked={allSelected ? true : someSelected ? 'indeterminate' : false}
                 onCheckedChange={toggleAll}
                 aria-label="Select all placements"
               />
             </th>
             <th className={`${HEADER_CELL} w-12`}>Off/On</th>
-            <th className={HEADER_CELL}><HeaderLabel label="Placement" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Format" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Size" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Chains" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Status" /></th>
-            <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Floor" align="right" /></th>
-            <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Impr." align="right" /></th>
-            <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="eCPM" align="right" /></th>
+            <th className={HEADER_CELL}>
+              <HeaderLabel label="Placement" />
+            </th>
+            <th className={HEADER_CELL}>
+              <HeaderLabel label="Format" />
+            </th>
+            <th className={HEADER_CELL}>
+              <HeaderLabel label="Size" />
+            </th>
+            <th className={HEADER_CELL}>
+              <HeaderLabel label="Status" />
+            </th>
+            <th className={`${HEADER_CELL} text-right`}>
+              <HeaderLabel label="Floor CPM" align="right" />
+            </th>
+            <th className={`${HEADER_CELL} text-right`}>
+              <HeaderLabel label="Impr." align="right" />
+            </th>
+            <th className={`${HEADER_CELL} text-right`}>
+              <HeaderLabel label="eCPM" align="right" />
+            </th>
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => {
+          {rows.map(row => {
             const isSelected = selected.has(row.id)
             return (
               <tr
                 key={row.id}
                 className={`transition-colors ${
-                  isSelected ? "bg-[#B45309]/5" : "bg-white hover:bg-[#0A0A0A]/2.5"
+                  isSelected ? 'bg-[#B45309]/5' : 'bg-white hover:bg-[#0A0A0A]/2.5'
                 }`}
               >
                 <td className={BODY_CELL}>
@@ -127,40 +142,24 @@ export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element 
                 </td>
                 <td className={`${BODY_CELL} min-w-44`}>
                   <div className="flex flex-col leading-tight">
-                    <span className="text-[9.5px] font-semibold uppercase tracking-widest text-[#0A0A0A]/45">
+                    <span className="text-[9.5px] font-semibold tracking-widest text-[#0A0A0A]/45 uppercase">
                       {AD_FORMAT_LABELS[row.format]}
                     </span>
-                    <span className="text-[12.5px] font-medium text-[#B45309] truncate mt-0.5 font-mono">
+                    <span className="mt-0.5 truncate font-mono text-[12.5px] font-medium text-[#B45309]">
                       {row.name}
                     </span>
                   </div>
                 </td>
-                <td className={`${BODY_CELL} text-[#0A0A0A]/75`}>
-                  {AD_FORMAT_LABELS[row.format]}
-                </td>
-                <td className={`${BODY_CELL} tabular-nums text-[#0A0A0A]/75`}>
-                  {sizeLabel(row)}
-                </td>
-                <td className={BODY_CELL}>
-                  {row.chains.length === 0 ? (
-                    <span className="text-[11px] text-[#0A0A0A]/45">—</span>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <ChainBadge chain={row.chains[0]!} size="sm" />
-                      {row.chains.length > 1 && (
-                        <span className="text-[10px] font-medium text-[#0A0A0A]/55 tabular-nums">
-                          +{row.chains.length - 1}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </td>
+                <td className={`${BODY_CELL} text-[#0A0A0A]/75`}>{AD_FORMAT_LABELS[row.format]}</td>
+                <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>{sizeLabel(row)}</td>
                 <td className={BODY_CELL}>
                   <PlacementStatusBadge status={row.status} />
                 </td>
-                <td className={`${BODY_CELL} text-right tabular-nums`}>{floorLabel(row.floorPriceUsdcCents)}</td>
-                <td className={`${BODY_CELL} text-right tabular-nums text-[#0A0A0A]/45`}>—</td>
-                <td className={`${BODY_CELL} text-right tabular-nums text-[#0A0A0A]/45`}>—</td>
+                <td className={`${BODY_CELL} text-right tabular-nums`}>
+                  {floorLabel(row.floorCpmMicros)}
+                </td>
+                <td className={`${BODY_CELL} text-right text-[#0A0A0A]/45 tabular-nums`}>—</td>
+                <td className={`${BODY_CELL} text-right text-[#0A0A0A]/45 tabular-nums`}>—</td>
               </tr>
             )
           })}
@@ -168,10 +167,13 @@ export function PlacementsTable({ rows, hideFooter }: Props): React.JSX.Element 
         {!hideFooter && rows.length > 0 && (
           <tfoot>
             <tr>
-              <td className="px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#0A0A0A]/45" colSpan={10}>
+              <td
+                className="px-2.5 py-1 text-[9px] tracking-widest text-[#0A0A0A]/45 uppercase"
+                colSpan={9}
+              >
                 Excludes deleted items
                 {selected.size > 0 && (
-                  <span className="ml-2 text-[#B45309] normal-case tracking-normal">
+                  <span className="ml-2 tracking-normal text-[#B45309] normal-case">
                     · {selected.size} selected
                   </span>
                 )}

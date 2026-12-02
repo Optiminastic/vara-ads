@@ -91,14 +91,13 @@ export const NAV_SECTIONS: NavSection[] = [
     id: "audiences",
     label: "Audiences & products",
     icon: AudiencesIcon,
-    cta: { label: "New audience", href: "/dashboard/segments" },
     groups: [
       {
         label: "Audiences",
         items: [
-          { label: "Audiences", href: "/dashboard/segments", icon: NavAudiencesItemIcon },
+          { label: "Audiences", href: "#", icon: NavAudiencesItemIcon },
           { label: "Keywords", href: "#", icon: NavKeywordsIcon },
-          { label: "Content / Placements", href: "/dashboard/chains", icon: NavPlacementsIcon },
+          { label: "Content / Placements", href: "/dashboard/channels", icon: NavPlacementsIcon },
         ],
       },
       {

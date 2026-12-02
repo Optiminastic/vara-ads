@@ -1,9 +1,10 @@
-import { auth } from '@/lib/auth'
 import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
+
+import SspDashboardShell from '@/components/ssp/SspDashboardShell'
+import { auth } from '@/lib/auth'
 import { getOrCreatePublisher } from '@/lib/publisher'
 import { getOrCreatePublisherWallet } from '@/lib/publisherWallet'
-import SspDashboardShell from '@/components/ssp/SspDashboardShell'
 
 export default async function SspDashboardLayout({
   children,
@@ -15,7 +16,7 @@ export default async function SspDashboardLayout({
   const publisher = await getOrCreatePublisher(session.user.id, session.user.name)
   const wallet = await getOrCreatePublisherWallet(publisher.id)
   return (
-    <SspDashboardShell user={session.user} availableUsdcCents={wallet.availableUsdcCents}>
+    <SspDashboardShell user={session.user} availableMicros={Number(wallet.availableMicros)}>
       {children}
     </SspDashboardShell>
   )

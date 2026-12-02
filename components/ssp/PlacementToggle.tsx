@@ -1,9 +1,11 @@
-"use client"
+'use client'
 
-import { useState, useTransition } from "react"
-import type { PlacementStatus } from "@prisma/client"
-import { PlayIcon, PauseIcon, TrashIcon } from "@/icons"
-import { Button } from "@/components/ui/button"
+import { useState, useTransition } from 'react'
+
+import type { PlacementStatus } from '@prisma/client'
+
+import { Button } from '@/components/ui/button'
+import { PauseIcon, PlayIcon, TrashIcon } from '@/icons'
 
 interface Props {
   placementId: string
@@ -28,7 +30,7 @@ export function PlacementToggle({
   const handleToggle = (): void => {
     if (busy) return
     setBusy(true)
-    const next: PlacementStatus = status === "LIVE" ? "PAUSED" : "LIVE"
+    const next: PlacementStatus = status === 'LIVE' ? 'PAUSED' : 'LIVE'
     startTransition(async () => {
       await onStatus(placementId, next)
       setBusy(false)
@@ -44,7 +46,7 @@ export function PlacementToggle({
     })
   }
 
-  const isLive = status === "LIVE"
+  const isLive = status === 'LIVE'
   return (
     <div className="flex items-center gap-0.5">
       <Button
@@ -53,7 +55,7 @@ export function PlacementToggle({
         className="h-6 w-6 hover:bg-[#B45309]/10"
         onClick={handleToggle}
         disabled={pending || busy}
-        title={isLive ? "Pause" : "Resume"}
+        title={isLive ? 'Pause' : 'Resume'}
       >
         {isLive ? (
           <PauseIcon className="size-3 text-[#0A0A0A]" />

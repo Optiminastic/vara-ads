@@ -61,7 +61,7 @@ export function AdGroupStepBasics({ state, update, campaigns }: Props): React.JS
               label="Ad group name"
               value={state.name}
               onChange={(v) => update({ name: v })}
-              placeholder="e.g. Polygon — Mobile — DeFi"
+              placeholder="e.g. India — Mobile — Shoppers"
               required
               span={2}
             />

@@ -1,21 +1,23 @@
 'use client'
 
-import { useState } from 'react'
 import { useRouter } from 'next/navigation'
-import type { Placement } from '@prisma/client'
-import {
-  SspOnboardingStep1Schema,
-  SspOnboardingStep2Schema,
-  type SspOnboardingStep1Input,
-  type SspOnboardingStep2Input,
-} from './types'
-import { StepSite } from './StepSite'
-import { StepInventory } from './StepInventory'
-import { StepIntegration } from './StepIntegration'
-import { Stepper, type StepNum } from './Stepper'
-import { FooterButtons } from './FooterButtons'
+import { useState } from 'react'
 
-type SerializedPlacement = Pick<Placement, 'id' | 'width' | 'height' | 'format'>
+import { type OnboardingPlacement, submitSspOnboarding } from '@/services/ssp'
+
+import { FooterButtons } from './FooterButtons'
+import { StepIntegration } from './StepIntegration'
+import { StepInventory } from './StepInventory'
+import { StepSite } from './StepSite'
+import { type StepNum, Stepper } from './Stepper'
+import {
+  type SspOnboardingStep1Input,
+  SspOnboardingStep1Schema,
+  type SspOnboardingStep2Input,
+  SspOnboardingStep2Schema,
+} from './types'
+
+type SerializedPlacement = OnboardingPlacement
 
 interface Props {
   initial: {
@@ -30,19 +32,13 @@ interface Props {
 
 type Errors = Record<string, string>
 
-interface SubmitResponse {
-  placement: SerializedPlacement
-}
-
 export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JSX.Element {
   const router = useRouter()
   const [step, setStep] = useState<StepNum>(resumePlacement ? 3 : 1)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState('')
   const [errors, setErrors] = useState<Errors>({})
-  const [placement, setPlacement] = useState<SerializedPlacement | null>(
-    resumePlacement ?? null,
-  )
+  const [placement, setPlacement] = useState<SerializedPlacement | null>(resumePlacement ?? null)
 
   const [s1, setS1] = useState<SspOnboardingStep1Input>({
     siteName: initial.siteName,
@@ -50,13 +46,10 @@ export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JS
     contactEmail: undefined,
     telegramHandle: undefined,
     discordHandle: undefined,
-    inventoryCategory: 'DEFI',
+    inventoryCategory: 'NEWS',
   })
 
   const [s2, setS2] = useState<SspOnboardingStep2Input>({
-    payoutWalletAddress: '',
-    payoutChain: 'BASE',
-    audienceChains: ['ETHEREUM'],
     adFormats: ['BANNER'],
     monthlyImpressions: '_100K_1M',
   })
@@ -81,23 +74,12 @@ export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JS
     setSubmitting(true)
     setError('')
     try {
-      const res = await fetch('/api/ssp/onboarding', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...s1, ...s2 }),
-      })
-      if (!res.ok) {
-        const body = (await res.json().catch(() => null)) as { error?: string } | null
-        setError(body?.error ?? 'Failed to save. Please try again.')
-        setSubmitting(false)
-        return
-      }
-      const body = (await res.json()) as SubmitResponse
+      const body = await submitSspOnboarding({ ...s1, ...result.data })
       setPlacement(body.placement)
       setSubmitting(false)
       setStep(3)
-    } catch {
-      setError('Network error. Please try again.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to save. Please try again.')
       setSubmitting(false)
     }
   }
@@ -112,7 +94,7 @@ export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JS
       <Stepper step={step} />
 
       {error && (
-        <div className="bg-[rgba(239,68,68,0.07)] border border-[rgba(239,68,68,0.18)] rounded-lg px-4 py-3 text-sm text-red-600">
+        <div className="rounded-lg border border-[rgba(239,68,68,0.18)] bg-[rgba(239,68,68,0.07)] px-4 py-3 text-sm text-red-600">
           {error}
         </div>
       )}
@@ -136,7 +118,7 @@ export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JS
       )}
       {step === 3 && !placement && (
         <div className="rounded-md border border-[#E0DEDB] bg-white px-4 py-3 text-sm text-[rgba(55,50,47,0.7)]">
-          We couldn't find your placement. Go back to step 1 and resubmit to regenerate the SDK
+          We couldn&apos;t find your placement. Go back to step 1 and resubmit to regenerate the SDK
           snippet.
         </div>
       )}
@@ -146,10 +128,10 @@ export function SspOnboardingFlow({ initial, resumePlacement }: Props): React.JS
         submitting={submitting}
         onBack={() => {
           setErrors({})
-          setStep((prev) => (prev > 1 ? ((prev - 1) as StepNum) : prev))
+          setStep(prev => (prev > 1 ? ((prev - 1) as StepNum) : prev))
         }}
         onNext={handleNext}
-        onPersist={persistAndAdvance}
+        onPersist={() => void persistAndAdvance()}
         onFinish={handleFinish}
       />
     </div>

@@ -17,7 +17,7 @@ interface Props {
 const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = [
   { value: "CPM", label: "CPM", desc: "Pay per 1,000 impressions" },
   { value: "CPC", label: "CPC", desc: "Pay per click" },
-  { value: "CPA", label: "CPA", desc: "Pay per on-chain conversion" },
+  { value: "CPA", label: "CPA", desc: "Pay per conversion" },
 ]
 
 const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = [
@@ -107,25 +107,25 @@ export function WizardStepBudget({ state, update }: Props): React.JSX.Element {
           <div className="grid grid-cols-2 gap-3">
             <TextField
               label="Total budget"
-              value={state.budgetUsd}
-              onChange={(v) => update({ budgetUsd: v })}
+              value={state.budgetInr}
+              onChange={(v) => update({ budgetInr: v })}
               type="number"
-              min={10}
-              step="0.01"
+              min={500}
+              step="1"
               required
-              prefix="$"
-              hint="Minimum $10"
+              prefix="₹"
+              hint="Minimum ₹500"
             />
             <TextField
               label="Daily cap"
-              value={state.dailyCapUsd}
-              onChange={(v) => update({ dailyCapUsd: v })}
+              value={state.dailyCapInr}
+              onChange={(v) => update({ dailyCapInr: v })}
               type="number"
-              min={1}
-              step="0.01"
+              min={100}
+              step="1"
               placeholder="Optional"
-              prefix="$"
-              hint="Leave blank for no daily limit"
+              prefix="₹"
+              hint="Min ₹100 · leave blank for no daily limit"
             />
           </div>
         </WizardSection>
@@ -147,15 +147,15 @@ export function WizardStepBudget({ state, update }: Props): React.JSX.Element {
             />
             <TextField
               label="Bid"
-              value={state.bidUsd}
-              onChange={(v) => update({ bidUsd: v })}
+              value={state.bidInr}
+              onChange={(v) => update({ bidInr: v })}
               type="number"
-              min={0.1}
+              min={1}
               step="0.01"
               required
-              prefix="$"
+              prefix="₹"
               suffix={state.pricingModel}
-              hint="Min $0.10"
+              hint="Min ₹1"
             />
             <SelectField
               label="Bid strategy"

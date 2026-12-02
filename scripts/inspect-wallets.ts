@@ -1,4 +1,4 @@
-// One-off diagnostic: dump all advertisers, wallets, deposits — independent
+// One-off diagnostic: dump all advertisers and wallets — independent
 // of which user they're attached to, so orphaned rows show up.
 //
 //   pnpm exec dotenv -e .env.local -- tsx scripts/inspect-wallets.ts
@@ -6,6 +6,7 @@
 //   set -a && source .env.local && set +a && npx tsx scripts/inspect-wallets.ts
 
 import { prisma } from "@/lib/prisma"
+import { formatInr } from "@/lib/money"
 
 async function main(): Promise<void> {
   const users = await prisma.user.findMany({
@@ -38,8 +39,8 @@ async function main(): Promise<void> {
     select: {
       id: true,
       advertiserId: true,
-      balanceUsdcCents: true,
-      totalDepositedUsdcCents: true,
+      balanceMicros: true,
+      totalDepositedMicros: true,
     },
   })
   const advById = new Map(advertisers.map((a) => [a.id, a]))
@@ -54,31 +55,8 @@ async function main(): Promise<void> {
         advById.get(w.advertiserId)
           ? userById.get(advById.get(w.advertiserId)!.userId) ?? "(orphan adv)"
           : "(no advertiser row)",
-      balanceUsdc: (w.balanceUsdcCents / 100).toFixed(2),
-      totalDepositedUsdc: (w.totalDepositedUsdcCents / 100).toFixed(2),
-    })),
-  )
-
-  const deposits = await prisma.deposit.findMany({
-    select: {
-      id: true,
-      walletId: true,
-      amountUsdcCents: true,
-      txHash: true,
-      confirmedAt: true,
-    },
-    orderBy: { confirmedAt: "asc" },
-  })
-  // eslint-disable-next-line no-console
-  console.log("\n=== DEPOSITS ===")
-  // eslint-disable-next-line no-console
-  console.table(
-    deposits.map((d) => ({
-      id: d.id.slice(0, 12),
-      walletId: d.walletId,
-      amountUsdc: (d.amountUsdcCents / 100).toFixed(2),
-      txHash: `${d.txHash.slice(0, 10)}…${d.txHash.slice(-6)}`,
-      confirmedAt: d.confirmedAt?.toISOString() ?? "—",
+      balance: formatInr(Number(w.balanceMicros)),
+      totalDeposited: formatInr(Number(w.totalDepositedMicros)),
     })),
   )
 }

@@ -1,7 +1,7 @@
-import type { Chain } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { FORMAT_LABELS } from "@/lib/creatives"
-import { ChainBadge } from "@/components/ChainBadge"
+import { formatInr, inrToMicros } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { DeviceBadge } from "@/components/DeviceBadge"
 import { GeoChips } from "@/components/campaigns/GeoChips"
 
@@ -76,7 +76,6 @@ function AnalyticsPreview(): React.JSX.Element {
 }
 
 export function WizardReview({ state }: Props): React.JSX.Element {
-  const chainList = state.chains as Chain[]
   const isActive = state.status === "ACTIVE"
 
   return (
@@ -96,21 +95,18 @@ export function WizardReview({ state }: Props): React.JSX.Element {
         <Section title="Campaign">
           <Row label="Name" value={state.name || "—"} />
           <Row label="Objective" value={state.objective.replace(/_/g, " ").toLowerCase()} />
-          <Row label="Vertical" value={state.vertical.replace(/_/g, " ").toLowerCase()} />
+          <Row label="Vertical" value={verticalLabel(state.vertical)} />
         </Section>
 
         <Section title="Budget & Bidding">
-          <Row label="Total budget" value={`$${Number(state.budgetUsd).toLocaleString()}`} />
-          {state.dailyCapUsd && <Row label="Daily cap" value={`$${Number(state.dailyCapUsd).toLocaleString()}`} />}
-          <Row label={`Bid (${state.pricingModel})`} value={`$${state.bidUsd}`} />
+          <Row label="Total budget" value={formatInr(inrToMicros(Number(state.budgetInr)))} />
+          {state.dailyCapInr && <Row label="Daily cap" value={formatInr(inrToMicros(Number(state.dailyCapInr)))} />}
+          <Row label={`Bid (${state.pricingModel})`} value={formatInr(inrToMicros(Number(state.bidInr)))} />
           <Row label="Bid strategy" value={state.bidStrategy.replace(/_/g, " ").toLowerCase()} />
           <Row label="Schedule" value={state.endDate ? `${state.startDate} → ${state.endDate}` : `${state.startDate} (open-ended)`} />
         </Section>
 
         <Section title="Ad Group · Targeting">
-          <BadgeRow label="Chains" empty="All chains">
-            {chainList.map((c) => <ChainBadge key={c} chain={c} size="md" />)}
-          </BadgeRow>
           <div className="flex items-start justify-between gap-3 py-1">
             <span className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground pt-1">Geos</span>
             <div className="flex-1 flex justify-end">

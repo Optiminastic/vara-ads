@@ -1,8 +1,11 @@
-"use client"
+'use client'
 
-import { useState } from "react"
-import { useRouter } from "next/navigation"
-import type { AdFormat, Chain } from "@prisma/client"
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+import type { AdFormat } from '@prisma/client'
+
+import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -10,18 +13,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { TriangleWarningIcon } from "@/icons"
-import { createPlacement } from "@/services/ssp"
-import {
-  AD_FORMAT_LABELS,
-  ALL_CHAINS,
-  ALL_FORMATS,
-  CHAIN_LABELS,
-  CreatePlacementSchema,
-} from "./types"
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { TriangleWarningIcon } from '@/icons'
+import { createPlacement } from '@/services/ssp'
+
+import { AD_FORMAT_LABELS, ALL_FORMATS, CreatePlacementSchema } from './types'
 
 interface Props {
   open: boolean
@@ -30,22 +27,20 @@ interface Props {
 
 export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Element {
   const router = useRouter()
-  const [name, setName] = useState("")
-  const [format, setFormat] = useState<AdFormat>("BANNER")
-  const [chains, setChains] = useState<Chain[]>(["BASE"])
-  const [width, setWidth] = useState<string>("970")
-  const [height, setHeight] = useState<string>("250")
-  const [floorUsd, setFloorUsd] = useState<string>("0.50")
+  const [name, setName] = useState('')
+  const [format, setFormat] = useState<AdFormat>('BANNER')
+  const [width, setWidth] = useState<string>('970')
+  const [height, setHeight] = useState<string>('250')
+  const [floorInr, setFloorInr] = useState<string>('40')
   const [error, setError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   const reset = (): void => {
-    setName("")
-    setFormat("BANNER")
-    setChains(["BASE"])
-    setWidth("970")
-    setHeight("250")
-    setFloorUsd("0.50")
+    setName('')
+    setFormat('BANNER')
+    setWidth('970')
+    setHeight('250')
+    setFloorInr('40')
     setError(null)
   }
 
@@ -54,25 +49,20 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
     onOpenChange(next)
   }
 
-  const toggleChain = (c: Chain): void => {
-    setChains((prev) => (prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]))
-  }
-
   const handleSubmit = async (): Promise<void> => {
     if (submitting) return
     setError(null)
 
-    const requiresSize = format === "BANNER"
+    const requiresSize = format === 'BANNER'
     const parsed = CreatePlacementSchema.safeParse({
       name: name.trim(),
       format,
-      chains,
       width: requiresSize && width ? Number(width) : undefined,
       height: requiresSize && height ? Number(height) : undefined,
-      floorPriceUsdcCents: Math.round(Number(floorUsd || "0") * 100),
+      floorCpmInr: Number(floorInr || '0'),
     })
     if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "Invalid input")
+      setError(parsed.error.issues[0]?.message ?? 'Invalid input')
       return
     }
 
@@ -82,7 +72,7 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
       router.refresh()
       handleClose(false)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create placement")
+      setError(err instanceof Error ? err.message : 'Failed to create placement')
     } finally {
       setSubmitting(false)
     }
@@ -90,38 +80,38 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[560px] gap-0 p-0 overflow-hidden">
-        <DialogHeader className="border-b border-[rgba(55,50,47,0.12)] px-5 py-3.5 bg-[#FFFFFF]">
+      <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[560px]">
+        <DialogHeader className="border-b border-[rgba(55,50,47,0.12)] bg-[#FFFFFF] px-5 py-3.5">
           <DialogTitle className="text-[13px] font-medium tracking-tight text-[#37322F]">
             New placement
           </DialogTitle>
-          <DialogDescription className="text-[11px] text-muted-foreground">
+          <DialogDescription className="text-muted-foreground text-[11px]">
             Configure where ads will be served. You can change status later.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4 p-5">
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="text-muted-foreground text-[10px] tracking-widest uppercase">
               Slot name
             </label>
             <Input
               placeholder="homepage_top_970x250"
               value={name}
-              onChange={(e) => setName(e.target.value)}
-              className="h-8 text-xs font-mono"
+              onChange={e => setName(e.target.value)}
+              className="h-8 font-mono text-xs"
             />
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-muted-foreground text-[10px]">
               Letters, numbers, hyphens or underscores only. Used in your ad-tag.
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+            <label className="text-muted-foreground text-[10px] tracking-widest uppercase">
               Format
             </label>
-            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-5">
-              {ALL_FORMATS.map((f) => {
+            <div className="grid grid-cols-3 gap-1.5 sm:grid-cols-4">
+              {ALL_FORMATS.map(f => {
                 const active = format === f
                 return (
                   <button
@@ -130,8 +120,8 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
                     onClick={() => setFormat(f)}
                     className={`h-8 rounded-md border text-[11px] font-medium transition-colors ${
                       active
-                        ? "bg-[#37322F] text-white border-[#37322F]"
-                        : "bg-white text-[#37322F] border-[rgba(55,50,47,0.12)] hover:border-[rgba(55,50,47,0.32)]"
+                        ? 'border-[#37322F] bg-[#37322F] text-white'
+                        : 'border-[rgba(55,50,47,0.12)] bg-white text-[#37322F] hover:border-[rgba(55,50,47,0.32)]'
                     }`}
                   >
                     {AD_FORMAT_LABELS[f]}
@@ -141,29 +131,29 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
             </div>
           </div>
 
-          {format === "BANNER" && (
+          {format === 'BANNER' && (
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                <label className="text-muted-foreground text-[10px] tracking-widest uppercase">
                   Width (px)
                 </label>
                 <Input
                   type="number"
                   inputMode="numeric"
                   value={width}
-                  onChange={(e) => setWidth(e.target.value)}
+                  onChange={e => setWidth(e.target.value)}
                   className="h-8 text-xs tabular-nums"
                 />
               </div>
               <div className="space-y-1.5">
-                <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
+                <label className="text-muted-foreground text-[10px] tracking-widest uppercase">
                   Height (px)
                 </label>
                 <Input
                   type="number"
                   inputMode="numeric"
                   value={height}
-                  onChange={(e) => setHeight(e.target.value)}
+                  onChange={e => setHeight(e.target.value)}
                   className="h-8 text-xs tabular-nums"
                 />
               </div>
@@ -171,72 +161,47 @@ export function NewPlacementDialog({ open, onOpenChange }: Props): React.JSX.Ele
           )}
 
           <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Chains
-            </label>
-            <div className="grid grid-cols-4 gap-1.5">
-              {ALL_CHAINS.map((c) => {
-                const active = chains.includes(c)
-                return (
-                  <button
-                    key={c}
-                    type="button"
-                    onClick={() => toggleChain(c)}
-                    className={`h-8 rounded-md border text-[11px] font-medium transition-colors ${
-                      active
-                        ? "bg-[#37322F] text-white border-[#37322F]"
-                        : "bg-white text-[#37322F] border-[rgba(55,50,47,0.12)] hover:border-[rgba(55,50,47,0.32)]"
-                    }`}
-                  >
-                    {CHAIN_LABELS[c]}
-                  </button>
-                )
-              })}
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-[10px] uppercase tracking-widest text-muted-foreground">
-              Floor price (USDC per 1k impressions)
+            <label className="text-muted-foreground text-[10px] tracking-widest uppercase">
+              Floor price (₹ per 1,000 impressions)
             </label>
             <div className="relative">
-              <span className="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">
-                $
+              <span className="text-muted-foreground absolute top-1/2 left-2.5 -translate-y-1/2 text-xs">
+                ₹
               </span>
               <Input
                 type="number"
                 inputMode="decimal"
-                step="0.01"
+                step="1"
                 min="0"
-                value={floorUsd}
-                onChange={(e) => setFloorUsd(e.target.value)}
+                value={floorInr}
+                onChange={e => setFloorInr(e.target.value)}
                 className="h-8 pl-5 text-xs tabular-nums"
               />
             </div>
-            <p className="text-[10px] text-muted-foreground">
+            <p className="text-muted-foreground text-[10px]">
               Bids below this floor will not be shown. Set 0 to accept any bid.
             </p>
           </div>
 
           {error && (
             <div className="flex items-start gap-2 rounded-md border border-[#B91C1C]/30 bg-[#FEF2F2] p-2 text-[11px] text-[#991B1B]">
-              <TriangleWarningIcon className="size-3.5 shrink-0 mt-0.5" />
+              <TriangleWarningIcon className="mt-0.5 size-3.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
         </div>
 
-        <DialogFooter className="border-t border-[rgba(55,50,47,0.12)] px-5 py-3 bg-[#FFFFFF]">
+        <DialogFooter className="border-t border-[rgba(55,50,47,0.12)] bg-[#FFFFFF] px-5 py-3">
           <Button variant="ghost" className="h-7 text-xs" onClick={() => handleClose(false)}>
             Cancel
           </Button>
           <Button
             type="button"
-            onClick={handleSubmit}
+            onClick={() => void handleSubmit()}
             disabled={submitting}
-            className="h-7 text-xs bg-[#37322F] hover:bg-[#37322F]/90 text-white"
+            className="h-7 bg-[#37322F] text-xs text-white hover:bg-[#37322F]/90"
           >
-            {submitting ? "Creating…" : "Create placement"}
+            {submitting ? 'Creating…' : 'Create placement'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -42,7 +42,7 @@ export default async function RecommendationsPage({ searchParams }: PageProps): 
       creatives: true,
       metrics: {
         where: { date: { gte: since } },
-        select: { spendUsdCents: true, impressions: true, clicks: true, date: true },
+        select: { spendMicros: true, impressions: true, clicks: true, date: true },
       },
     },
     orderBy: { createdAt: "desc" },

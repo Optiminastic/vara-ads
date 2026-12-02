@@ -2,7 +2,7 @@ import Link from "next/link"
 import { redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { fetchLandingPagePerformance } from "@/lib/landingPages"
 import { fetchAdvertiserDailySeries } from "@/lib/dashboardMetrics"
 import { parseUniversalFilters, fetchFilterScope } from "@/lib/universalFilter"
@@ -41,8 +41,8 @@ export default async function LandingPagesPage({ searchParams }: PageProps): Pro
     (acc, r) => ({
       urls: acc.urls + 1,
       clicks: acc.clicks + r.clicks,
-      spend: acc.spend + r.spendUsdcCents,
-      conversions: acc.conversions + r.walletConnects + r.onChainConvs,
+      spend: acc.spend + r.spendMicros,
+      conversions: acc.conversions + r.conversions,
     }),
     { urls: 0, clicks: 0, spend: 0, conversions: 0 },
   )
@@ -132,7 +132,7 @@ export default async function LandingPagesPage({ searchParams }: PageProps): Pro
                   <Td align="right" mono>{r.impressions === 0 ? "—" : formatCompact(r.impressions)}</Td>
                   <Td align="right" mono>{r.clicks === 0 ? "—" : formatCompact(r.clicks)}</Td>
                   <Td align="right" mono>{r.impressions === 0 ? "—" : `${r.ctrPct.toFixed(2)}%`}</Td>
-                  <Td align="right" mono>{r.spendUsdcCents === 0 ? "—" : centsToUsd(r.spendUsdcCents)}</Td>
+                  <Td align="right" mono>{r.spendMicros === 0 ? "—" : formatInr(r.spendMicros)}</Td>
                   <Td align="right" mono>{r.clicks === 0 ? "—" : `${r.cvrPct.toFixed(2)}%`}</Td>
                 </tr>
               ))}
@@ -142,7 +142,7 @@ export default async function LandingPagesPage({ searchParams }: PageProps): Pro
       </div>
 
       <p className="text-[10px] text-muted-foreground italic px-1">
-        Conversion rate combines wallet connects and on-chain conversions. To improve a low-CVR page, test alternate copy, faster load times, or wallet-connect prompts above the fold.
+        Conversion rate is conversions divided by clicks. To improve a low-CVR page, test alternate copy, faster load times, or a clearer call to action above the fold.
       </p>
     </DashedGridShell>
   )
@@ -153,12 +153,12 @@ interface KpisProps {
 }
 
 function Kpis({ totals }: KpisProps): React.JSX.Element {
-  const avgCpc = totals.clicks > 0 ? centsToUsd(Math.round(totals.spend / totals.clicks)) : null
+  const avgCpc = totals.clicks > 0 ? formatInr(Math.round(totals.spend / totals.clicks)) : null
   const cvr = totals.clicks > 0 ? ((totals.conversions / totals.clicks) * 100).toFixed(2) : null
   const items: { label: string; value: string; sub?: string }[] = [
     { label: "Destinations", value: String(totals.urls), sub: "Unique URLs" },
-    { label: "Clicks", value: formatCompact(totals.clicks), ...(avgCpc ? { sub: `$${avgCpc} avg CPC` } : {}) },
-    { label: "Spend", value: centsToUsd(totals.spend) },
+    { label: "Clicks", value: formatCompact(totals.clicks), ...(avgCpc ? { sub: `${avgCpc} avg CPC` } : {}) },
+    { label: "Spend", value: formatInr(totals.spend) },
     { label: "Conversions", value: formatCompact(totals.conversions), ...(cvr ? { sub: `${cvr}% CVR` } : {}) },
   ]
   return (

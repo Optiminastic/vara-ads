@@ -16,7 +16,7 @@ export default async function AdGroupsPage(): Promise<React.JSX.Element> {
   const adGroups = await prisma.adGroup.findMany({
     where: { campaign: { advertiserId: advertiser.id } },
     orderBy: { createdAt: "desc" },
-    include: { campaign: { select: { id: true, name: true } }, targeting: true },
+    include: { campaign: { select: { id: true, name: true } } },
   })
 
   const rows: AdGroupRow[] = adGroups.map((ag) => ({
@@ -27,11 +27,10 @@ export default async function AdGroupsPage(): Promise<React.JSX.Element> {
     campaignName: ag.campaign.name,
     pricingModel: ag.pricingModel,
     bidStrategy: ag.bidStrategy,
-    bidUsdCents: ag.bidUsdCents,
-    dailyCapUsdCents: ag.dailyCapUsdCents,
+    bidMicros: Number(ag.bidMicros),
+    dailyCapMicros: ag.dailyCapMicros === null ? null : Number(ag.dailyCapMicros),
     startDate: ag.startDate ? ag.startDate.toISOString() : null,
     endDate: ag.endDate ? ag.endDate.toISOString() : null,
-    chains: ag.targeting?.chains ?? [],
   }))
 
   return (

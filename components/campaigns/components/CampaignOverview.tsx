@@ -1,21 +1,18 @@
-import type { Campaign, Targeting, Creative, WalletSegment } from "@prisma/client"
-import { centsToUsd, formatCompact } from "@/lib/money"
-import { ChainRow, DeviceRow, GeoRow, ChipRow } from "./TargetingRows"
+import type { Campaign, Targeting, Creative } from "@prisma/client"
+import { formatInr, formatCompact } from "@/lib/money"
+import { DeviceRow, GeoRow } from "./TargetingRows"
 import {
   KpiStrip,
   PacingCard,
   SectionCard,
-  MetaRow,
   Field,
   dateLabel,
-  truncate,
 } from "./CampaignOverviewParts"
 import {
   SpendIcon,
   EyeScannerIcon,
   ClicksIcon,
-  WalletIcon,
-  OnChainIcon,
+  GoalsIcon,
   CalendarCheckIcon,
   CampaignsIcon,
   GearIcon,
@@ -24,23 +21,21 @@ import {
 type CampaignWithRel = Campaign & { targeting: Targeting | null; creatives: Creative[] }
 
 interface MetricsSum {
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
   clicks: number
-  walletConnects: number
-  onChainConvs: number
+  conversions: number
 }
 
 interface Props {
   campaign: CampaignWithRel
   metrics: MetricsSum
-  segments: WalletSegment[]
   rangeDays?: number
 }
 
-export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }: Props): React.JSX.Element {
-  const spent = metrics.spendUsdCents
-  const budget = campaign.budgetUsdCents
+export function CampaignOverview({ campaign, metrics, rangeDays = 30 }: Props): React.JSX.Element {
+  const spent = metrics.spendMicros
+  const budget = Number(campaign.budgetMicros)
   const spentPct = Math.min(100, Math.round((spent / Math.max(1, budget)) * 100))
   const remaining = Math.max(0, budget - spent)
 
@@ -56,17 +51,11 @@ export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }
   const ctr = metrics.impressions > 0 ? (metrics.clicks / metrics.impressions) * 100 : 0
   const cpm = metrics.impressions > 0 ? (spent / metrics.impressions) * 1000 : 0
 
-  const segmentMap = new Map(segments.map((s) => [s.id, s.name]))
-  const selectedSegments = (campaign.targeting?.segmentIds ?? [])
-    .map((id) => segmentMap.get(id))
-    .filter(Boolean) as string[]
-
   const KPIS = [
-    { label: "Spend", value: centsToUsd(spent), icon: SpendIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
+    { label: "Spend", value: formatInr(spent), icon: SpendIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
     { label: "Impressions", value: formatCompact(metrics.impressions), icon: EyeScannerIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
     { label: "Clicks", value: formatCompact(metrics.clicks), icon: ClicksIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
-    { label: "Wallet Conn.", value: formatCompact(metrics.walletConnects), icon: WalletIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
-    { label: "On-chain Conv.", value: formatCompact(metrics.onChainConvs), icon: OnChainIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
+    { label: "Conversions", value: formatCompact(metrics.conversions), icon: GoalsIcon, tint: "bg-[#ECEAE2] text-[#1F40CD]" },
   ]
 
   return (
@@ -77,12 +66,12 @@ export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }
         <PacingCard
           icon={SpendIcon}
           label="Budget pacing"
-          primary={`${centsToUsd(spent)} of ${centsToUsd(budget)}`}
-          sub={`${centsToUsd(remaining)} remaining · ${spentPct}% spent`}
+          primary={`${formatInr(spent)} of ${formatInr(budget)}`}
+          sub={`${formatInr(remaining)} remaining · ${spentPct}% spent`}
           pct={spentPct}
           warn={spentPct >= 90}
           rightLabel="CPM realized"
-          rightValue={cpm > 0 ? centsToUsd(Math.round(cpm)) : "—"}
+          rightValue={cpm > 0 ? formatInr(Math.round(cpm)) : "—"}
         />
         <PacingCard
           icon={CalendarCheckIcon}
@@ -101,18 +90,8 @@ export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }
           <p className="text-[11px] text-muted-foreground">No targeting configured yet.</p>
         ) : (
           <div className="grid gap-2.5 lg:grid-cols-2">
-            <ChainRow label="Chains" chains={campaign.targeting.chains ?? []} empty="Any" />
             <DeviceRow label="Devices" devices={campaign.targeting.deviceTypes ?? []} empty="Any" />
             <GeoRow label="Geos" codes={campaign.targeting.geos ?? []} empty="Worldwide" />
-            <ChipRow label="Segments" items={selectedSegments} empty="None" />
-            <MetaRow label="Min wallet age" value={campaign.targeting.minWalletAgeDays != null ? `${campaign.targeting.minWalletAgeDays} days` : "—"} />
-            <MetaRow label="Min portfolio" value={campaign.targeting.minPortfolioUsdCents != null ? centsToUsd(campaign.targeting.minPortfolioUsdCents) : "—"} />
-            {campaign.targeting.holdsAnyContract.length > 0 && (
-              <MetaRow label="Holds any of" value={`${campaign.targeting.holdsAnyContract.length} contract${campaign.targeting.holdsAnyContract.length > 1 ? "s" : ""}`} />
-            )}
-            {campaign.targeting.excludesContracts.length > 0 && (
-              <MetaRow label="Excludes" value={`${campaign.targeting.excludesContracts.length} contract${campaign.targeting.excludesContracts.length > 1 ? "s" : ""}`} />
-            )}
           </div>
         )}
       </SectionCard>
@@ -123,19 +102,17 @@ export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }
           <Field label="Pricing" value={campaign.pricingModel} />
           <Field label="Bid strategy" value={campaign.bidStrategy.replace(/_/g, " ").toLowerCase()} capitalize />
           <Field label="Pacing" value={campaign.pacing.toLowerCase()} capitalize />
-          <Field label="Budget" value={centsToUsd(budget)} />
-          <Field label="Daily cap" value={campaign.dailyCapUsdCents ? centsToUsd(campaign.dailyCapUsdCents) : "—"} />
-          <Field label={`Bid (${campaign.pricingModel})`} value={centsToUsd(campaign.bidUsdCents)} />
+          <Field label="Budget" value={formatInr(budget)} />
+          <Field label="Daily cap" value={campaign.dailyCapMicros ? formatInr(Number(campaign.dailyCapMicros)) : "—"} />
+          <Field label={`Bid (${campaign.pricingModel})`} value={formatInr(Number(campaign.bidMicros))} />
           <Field
             label="Frequency cap"
             value={
-              campaign.frequencyCapPerWallet
-                ? `${campaign.frequencyCapPerWallet}/${campaign.frequencyCapHours ?? 24}h`
+              campaign.frequencyCapPerUser
+                ? `${campaign.frequencyCapPerUser}/${campaign.frequencyCapHours ?? 24}h`
                 : "—"
             }
           />
-          <Field label="Conversion contract" value={truncate(campaign.conversionContract) ?? "—"} mono />
-          <Field label="Conversion event" value={campaign.conversionEvent ?? "—"} mono />
           <Field
             label="Attribution window"
             value={campaign.conversionWindowDays ? `${campaign.conversionWindowDays} days` : "—"}
@@ -159,14 +136,5 @@ export function CampaignOverview({ campaign, metrics, segments, rangeDays = 30 }
 }
 
 function isEmpty(t: Targeting): boolean {
-  return (
-    t.chains.length === 0 &&
-    t.deviceTypes.length === 0 &&
-    t.geos.length === 0 &&
-    t.segmentIds.length === 0 &&
-    t.holdsAnyContract.length === 0 &&
-    t.excludesContracts.length === 0 &&
-    t.minWalletAgeDays == null &&
-    t.minPortfolioUsdCents == null
-  )
+  return t.deviceTypes.length === 0 && t.geos.length === 0
 }

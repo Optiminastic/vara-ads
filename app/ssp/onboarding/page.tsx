@@ -1,9 +1,10 @@
 import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
+import { redirect } from 'next/navigation'
+
+import { SspOnboardingFlow } from '@/components/ssp/onboarding/SspOnboardingFlow'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { SspOnboardingFlow } from '@/components/ssp/onboarding/SspOnboardingFlow'
 
 export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
   const session = await auth.api.getSession({ headers: await headers() })
@@ -26,31 +27,31 @@ export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
     publisher?.primaryUrl && publisher.placements[0] ? publisher.placements[0] : null
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] font-sans relative">
-      <div className="relative z-10 max-w-[640px] mx-auto px-4 py-10 sm:py-14">
-        <Link href="/" className="flex items-center gap-2 group w-fit mb-10">
-          <span className="text-xl font-medium text-[#2F3037] tracking-tight group-hover:opacity-70 transition-opacity">
+    <div className="relative min-h-screen bg-[#FBF9F6] font-sans">
+      <div className="relative z-10 mx-auto max-w-[640px] px-4 py-10 sm:py-14">
+        <Link href="/" className="group mb-10 flex w-fit items-center gap-2">
+          <span className="text-xl font-medium tracking-tight text-[#2F3037] transition-opacity group-hover:opacity-70">
             Varaads
           </span>
-          <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white">
-            Web3 SSP
+          <span className="text-foreground/55 border-foreground/15 rounded-full border bg-white px-2 py-0.5 text-[10px] font-medium tracking-[0.12em] uppercase">
+            Publisher
           </span>
         </Link>
 
         <header className="mb-10 flex items-start gap-5">
-          <div className="hidden sm:flex shrink-0 size-12 items-center justify-center rounded-xl bg-white border border-foreground/[0.08] shadow-[0_2px_6px_-1px_rgba(55,50,47,0.06)]">
+          <div className="border-foreground/[0.08] hidden size-12 shrink-0 items-center justify-center rounded-xl border bg-white shadow-[0_2px_6px_-1px_rgba(55,50,47,0.06)] sm:flex">
             <span className="text-[18px]">💸</span>
           </div>
           <div>
-            <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-foreground/50">
+            <span className="text-foreground/50 font-mono text-[10px] tracking-[0.2em] uppercase">
               Publisher onboarding
             </span>
-            <h1 className="text-[32px] sm:text-[36px] font-normal font-serif text-foreground tracking-tight leading-[1.1] mt-1.5 mb-2">
+            <h1 className="text-foreground mt-1.5 mb-2 font-serif text-[32px] leading-[1.1] font-normal tracking-tight sm:text-[36px]">
               List your inventory
             </h1>
-            <p className="text-sm text-foreground/60 leading-relaxed max-w-[480px]">
-              A couple of details so we can match Web3 demand to your placements, route on-chain
-              payouts, and drop the SDK into your site.
+            <p className="text-foreground/60 max-w-[480px] text-sm leading-relaxed">
+              A couple of details so we can match advertiser demand to your ad slots, set up your ₹
+              earnings, and drop the SDK into your site.
             </p>
           </div>
         </header>

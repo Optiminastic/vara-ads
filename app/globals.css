@@ -147,11 +147,3 @@
 .backdrop-blur-custom {
   backdrop-filter: blur(8.25px);
 }
-
-/* ─── RAINBOWKIT × RADIX DIALOG FIX ──────────────────────
-   Radix Dialog (modal={true}) sets pointer-events:none on <body> while
-   open. RainbowKit renders its wallet-picker modal into its own body-level
-   portal; pointer-events is an inherited property, so the picker would
-   inherit `none` and refuse clicks. Force `auto` on RainbowKit's tree so
-   the modal stays interactive when opened from inside a Radix Dialog. */
-[data-rk] { pointer-events: auto; }

@@ -2,10 +2,10 @@ import { prisma } from "@/lib/prisma"
 
 export interface DailyPoint {
   date: string
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
   clicks: number
-  walletConnects: number
+  conversions: number
 }
 
 function isoDate(d: Date): string {
@@ -24,10 +24,10 @@ function fillRange(rawRows: DailyPoint[], from: Date, to: Date): DailyPoint[] {
     out.push(
       map.get(key) ?? {
         date: key,
-        spendUsdCents: 0,
+        spendMicros: 0,
         impressions: 0,
         clicks: 0,
-        walletConnects: 0,
+        conversions: 0,
       },
     )
     cursor.setUTCDate(cursor.getUTCDate() + 1)
@@ -43,19 +43,19 @@ export async function fetchAdvertiserDailySeries(
     by: ["date"],
     where: { campaign: { advertiserId }, date: { gte: since } },
     _sum: {
-      spendUsdCents: true,
+      spendMicros: true,
       impressions: true,
       clicks: true,
-      walletConnects: true,
+      conversions: true,
     },
     orderBy: { date: "asc" },
   })
   const rows: DailyPoint[] = grouped.map((g) => ({
     date: isoDate(g.date),
-    spendUsdCents: g._sum.spendUsdCents ?? 0,
-    impressions: g._sum.impressions ?? 0,
-    clicks: g._sum.clicks ?? 0,
-    walletConnects: g._sum.walletConnects ?? 0,
+    spendMicros: Number(g._sum?.spendMicros ?? 0),
+    impressions: g._sum?.impressions ?? 0,
+    clicks: g._sum?.clicks ?? 0,
+    conversions: g._sum?.conversions ?? 0,
   }))
   return fillRange(rows, since, new Date())
 }

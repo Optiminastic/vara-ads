@@ -49,7 +49,6 @@ export default async function AdsPage({ searchParams }: PageProps): Promise<Reac
     width: cr.width,
     height: cr.height,
     assetUrl: cr.assetUrl,
-    walletConnectCta: cr.walletConnectCta,
     campaignId: cr.campaign.id,
     campaignName: cr.campaign.name,
     campaignStatus: cr.campaign.status,

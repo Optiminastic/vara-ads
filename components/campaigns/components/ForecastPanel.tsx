@@ -4,6 +4,7 @@ import { useMemo } from "react"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { forecast } from "@/lib/campaignSmart"
 import { geoCount } from "@/lib/campaignWizard"
+import { formatInr, inrToMicros } from "@/lib/money"
 import { GaugeIcon } from "@/icons"
 
 interface Props {
@@ -43,10 +44,9 @@ export function ForecastPanel({ state }: Props): React.JSX.Element {
   const f = useMemo(
     () =>
       forecast({
-        budgetUsd: Number(state.budgetUsd) || 0,
-        bidUsd: Number(state.bidUsd) || 0,
+        budgetInr: Number(state.budgetInr) || 0,
+        bidInr: Number(state.bidInr) || 0,
         pricingModel: state.pricingModel,
-        chainsCount: state.chains.length,
         geosCount: geoCount(state.geos),
         deviceCount: state.deviceTypes.length,
         freqCap: Number(state.freqCap) || 0,
@@ -75,9 +75,9 @@ export function ForecastPanel({ state }: Props): React.JSX.Element {
           <>
             <div className="grid grid-cols-2 border border-dashed border-[rgba(10,10,10,0.12)]">
               <Stat label="Impressions" value={fmtNum(f.impressions)} hint="Per week" border="" />
-              <Stat label="Reach" value={fmtNum(f.reach)} hint="Unique wallets" border="border-l border-dashed border-[rgba(10,10,10,0.12)]" />
+              <Stat label="Reach" value={fmtNum(f.reach)} hint="Unique users" border="border-l border-dashed border-[rgba(10,10,10,0.12)]" />
               <Stat label="Clicks" value={fmtNum(f.clicks)} hint={`${f.ctrPct.toFixed(2)}% CTR`} border="border-t border-dashed border-[rgba(10,10,10,0.12)]" />
-              <Stat label="Conversions" value={fmtNum(f.conversions)} hint={f.cpa > 0 ? `~$${f.cpa.toFixed(2)} CPA` : ""} border="border-l border-t border-dashed border-[rgba(10,10,10,0.12)]" />
+              <Stat label="Conversions" value={fmtNum(f.conversions)} hint={f.cpa > 0 ? `~${formatInr(inrToMicros(f.cpa))} CPA` : ""} border="border-l border-t border-dashed border-[rgba(10,10,10,0.12)]" />
             </div>
             <p className="text-[9px] text-muted-foreground/70 italic leading-tight px-1">
               Vara averages — actuals vary by creative.

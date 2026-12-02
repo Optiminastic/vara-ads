@@ -3,8 +3,7 @@ import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd } from "@/lib/money"
-import { chainName } from "@/lib/chains"
+import { formatInr } from "@/lib/money"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
@@ -28,7 +27,7 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
           id: true,
           name: true,
           creatives: {
-            select: { id: true, name: true, format: true, assetUrl: true, walletConnectCta: true, width: true, height: true },
+            select: { id: true, name: true, format: true, assetUrl: true, width: true, height: true },
             orderBy: { createdAt: "desc" },
           },
         },
@@ -58,7 +57,7 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
               <Link href={`/dashboard/campaigns/${adGroup.campaign.id}`} className="hover:underline text-[#0A0A0A] font-medium">
                 {adGroup.campaign.name}
               </Link>
-              {" · "}{centsToUsd(adGroup.bidUsdCents)} {adGroup.pricingModel}
+              {" · "}{formatInr(Number(adGroup.bidMicros))} {adGroup.pricingModel}
               {" · "}{adGroup.bidStrategy.replace(/_/g, " ").toLowerCase()}
             </p>
           </div>
@@ -72,10 +71,10 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
             <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Configuration</h3>
           </div>
           <CardContent className="p-3.5 grid grid-cols-2 gap-x-6 gap-y-3">
-            <Field label="Bid" value={centsToUsd(adGroup.bidUsdCents)} />
+            <Field label="Bid" value={formatInr(Number(adGroup.bidMicros))} />
             <Field label="Pricing model" value={adGroup.pricingModel} />
             <Field label="Bid strategy" value={adGroup.bidStrategy.replace(/_/g, " ").toLowerCase()} capitalize />
-            <Field label="Daily cap" value={adGroup.dailyCapUsdCents ? centsToUsd(adGroup.dailyCapUsdCents) : "—"} />
+            <Field label="Daily cap" value={adGroup.dailyCapMicros ? formatInr(Number(adGroup.dailyCapMicros)) : "—"} />
             <Field label="Start date" value={adGroup.startDate ? dateLabel(adGroup.startDate) : "Inherits campaign"} />
             <Field label="End date" value={adGroup.endDate ? dateLabel(adGroup.endDate) : "Inherits campaign"} />
           </CardContent>
@@ -86,7 +85,6 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
             <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Targeting</h3>
           </div>
           <CardContent className="p-3.5 space-y-3">
-            <ChipRow label="Chains" items={(t?.chains ?? []).map(chainName)} empty="All chains" />
             <ChipRow label="Geos" items={t?.geos ?? []} empty="Worldwide" />
             <ChipRow label="Devices" items={(t?.deviceTypes ?? []).map((d) => d.toLowerCase())} empty="All devices" capitalize />
           </CardContent>

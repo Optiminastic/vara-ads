@@ -1,8 +1,8 @@
 "use client"
 
-import type { Chain } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
-import { chainName } from "@/lib/chains"
+import { formatInr, inrToMicros } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import {
   CampaignsIcon,
   SpendIcon,
@@ -72,7 +72,7 @@ function Section({ icon: Icon, title, active, done, children }: SectionProps): R
 function fmtMoney(v: string): string {
   const n = Number(v)
   if (!v || Number.isNaN(n)) return "—"
-  return `$${n.toLocaleString()}`
+  return formatInr(inrToMicros(n))
 }
 
 function readable(v: string): string {
@@ -80,7 +80,6 @@ function readable(v: string): string {
 }
 
 export function WizardSummary({ state, step, score, savedLabel }: Props): React.JSX.Element {
-  const chainList = state.chains.map((c) => chainName(c as Chain))
   const geoCount = state.geos.regions.length + state.geos.countries.length + state.geos.states.length
 
   return (
@@ -100,13 +99,13 @@ export function WizardSummary({ state, step, score, savedLabel }: Props): React.
       <Section icon={CampaignsIcon} title="Campaign" active={step === 1} done={step > 1}>
         <Row label="Name" value={state.name || "Untitled"} muted={!state.name} />
         <Row label="Objective" value={readable(state.objective)} />
-        <Row label="Vertical" value={readable(state.vertical)} />
+        <Row label="Vertical" value={verticalLabel(state.vertical)} />
       </Section>
 
       <Section icon={SpendIcon} title="Budget" active={step === 2} done={step > 2}>
-        <Row label="Total" value={fmtMoney(state.budgetUsd)} muted={!state.budgetUsd} />
-        <Row label={`Bid · ${state.pricingModel}`} value={fmtMoney(state.bidUsd)} muted={!state.bidUsd} />
-        {state.dailyCapUsd && <Row label="Daily cap" value={fmtMoney(state.dailyCapUsd)} />}
+        <Row label="Total" value={fmtMoney(state.budgetInr)} muted={!state.budgetInr} />
+        <Row label={`Bid · ${state.pricingModel}`} value={fmtMoney(state.bidInr)} muted={!state.bidInr} />
+        {state.dailyCapInr && <Row label="Daily cap" value={fmtMoney(state.dailyCapInr)} />}
       </Section>
 
       <Section icon={CalendarCheckIcon} title="Schedule" active={step === 2} done={step > 2}>
@@ -119,7 +118,6 @@ export function WizardSummary({ state, step, score, savedLabel }: Props): React.
       </Section>
 
       <Section icon={GaugeIcon} title="Ad Group" active={step === 3} done={step > 3}>
-        <Row label="Chains" value={chainList.length ? `${chainList.length} selected` : "All"} muted={chainList.length === 0} />
         <Row label="Geos" value={geoCount ? `${geoCount} countries` : "Worldwide"} muted={geoCount === 0} />
         <Row label="Devices" value={state.deviceTypes.length ? `${state.deviceTypes.length} type(s)` : "All"} muted={state.deviceTypes.length === 0} />
         <Row label="Frequency" value={state.freqCap ? `${state.freqCap}/${state.freqHours}h` : "—"} muted={!state.freqCap} />

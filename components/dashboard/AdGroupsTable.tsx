@@ -2,13 +2,12 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { centsToUsd } from "@/lib/money"
-import { ChainBadge } from "@/components/ChainBadge"
+import { formatInr } from "@/lib/money"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronLeftIcon } from "@/icons"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { RowStatusToggle } from "@/components/dashboard/RowStatusToggle"
-import type { CampaignStatus, Chain, PricingModel, BidStrategy } from "@prisma/client"
+import type { CampaignStatus, PricingModel, BidStrategy } from "@prisma/client"
 
 export interface AdGroupRow {
   id: string
@@ -18,11 +17,10 @@ export interface AdGroupRow {
   campaignName: string
   pricingModel: PricingModel
   bidStrategy: BidStrategy
-  bidUsdCents: number
-  dailyCapUsdCents: number | null
+  bidMicros: number
+  dailyCapMicros: number | null
   startDate: string | null
   endDate: string | null
-  chains: Chain[]
 }
 
 interface Props {
@@ -55,7 +53,7 @@ export function AdGroupsTable({ rows, hideFooter }: Props): React.JSX.Element {
 
   const totals = rows.reduce(
     (acc, r) => {
-      acc.bid += r.bidUsdCents
+      acc.bid += r.bidMicros
       return acc
     },
     { bid: 0 },
@@ -92,7 +90,7 @@ export function AdGroupsTable({ rows, hideFooter }: Props): React.JSX.Element {
             <th className={HEADER_CELL}><HeaderLabel label="Ad group" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Campaign" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Status" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Chains" /></th>
+            <th className={HEADER_CELL}><HeaderLabel label="Strategy" /></th>
             <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Bid" align="right" /></th>
             <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Daily cap" align="right" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Starts" /></th>
@@ -145,22 +143,11 @@ export function AdGroupsTable({ rows, hideFooter }: Props): React.JSX.Element {
                 </td>
                 <td className={BODY_CELL}><StatusBadge status={row.status} /></td>
                 <td className={BODY_CELL}>
-                  {row.chains.length === 0 ? (
-                    <span className="text-[11px] text-[#0A0A0A]/45">—</span>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <ChainBadge chain={row.chains[0] as Chain} size="sm" />
-                      {row.chains.length > 1 && (
-                        <span className="text-[10px] font-medium text-[#0A0A0A]/55 tabular-nums">
-                          +{row.chains.length - 1}
-                        </span>
-                      )}
-                    </div>
-                  )}
+                  <span className="text-[11px] text-[#0A0A0A]/75 capitalize">{row.bidStrategy.replace(/_/g, " ").toLowerCase()}</span>
                 </td>
-                <td className={`${BODY_CELL} text-right tabular-nums`}>{centsToUsd(row.bidUsdCents)}</td>
+                <td className={`${BODY_CELL} text-right tabular-nums`}>{formatInr(row.bidMicros)}</td>
                 <td className={`${BODY_CELL} text-right tabular-nums`}>
-                  {row.dailyCapUsdCents ? centsToUsd(row.dailyCapUsdCents) : <span className="text-[#0A0A0A]/45">—</span>}
+                  {row.dailyCapMicros ? formatInr(row.dailyCapMicros) : <span className="text-[#0A0A0A]/45">—</span>}
                 </td>
                 <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>{fmtDate(row.startDate)}</td>
                 <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>{fmtDate(row.endDate)}</td>
@@ -180,7 +167,7 @@ export function AdGroupsTable({ rows, hideFooter }: Props): React.JSX.Element {
                   </span>
                 )}
               </td>
-              <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>{centsToUsd(totals.bid)}</td>
+              <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>{formatInr(totals.bid)}</td>
               <td className={BODY_CELL} colSpan={3} />
             </tr>
             <tr>

@@ -1,11 +1,11 @@
-"use client"
+'use client'
 
-import Link from "next/link"
-import { useRouter } from "next/navigation"
-import { useState } from "react"
-import { Eye, EyeOff, Check } from "lucide-react"
-import { signIn, signUp } from "@/lib/auth-client"
-import { SwissAuthShell } from "@/components/landing/SwissAuthShell"
+import Link from 'next/link'
+import { useRouter } from 'next/navigation'
+import { useState } from 'react'
+
+import { Check, Eye, EyeOff } from 'lucide-react'
+
 import {
   SwissAuthHeader,
   SwissDivider,
@@ -14,14 +14,16 @@ import {
   SwissGoogleButton,
   SwissInput,
   SwissSubmit,
-} from "@/components/landing/SwissAuthForm"
+} from '@/components/landing/SwissAuthForm'
+import { SwissAuthShell } from '@/components/landing/SwissAuthShell'
+import { signIn, signUp } from '@/lib/auth-client'
 
 export default function DspSignUpPage(): React.JSX.Element {
   const router = useRouter()
 
-  const [name, setName] = useState("")
-  const [email, setEmail] = useState("")
-  const [password, setPassword] = useState("")
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
@@ -34,13 +36,13 @@ export default function DspSignUpPage(): React.JSX.Element {
     try {
       const result = await signUp.email({ name, email, password })
       if (result.error) {
-        setError(result.error.message || "Failed to create account. Please try again.")
+        setError(result.error.message || 'Failed to create account. Please try again.')
       } else {
-        router.push("/onboarding")
+        router.push('/onboarding')
         router.refresh()
       }
     } catch {
-      setError("Something went wrong. Please try again.")
+      setError('Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -51,12 +53,12 @@ export default function DspSignUpPage(): React.JSX.Element {
     setGoogleLoading(true)
     try {
       await signIn.social({
-        provider: "google",
-        callbackURL: "/dashboard",
-        newUserCallbackURL: "/onboarding",
+        provider: 'google',
+        callbackURL: '/dashboard',
+        newUserCallbackURL: '/onboarding',
       })
     } catch {
-      setError("Google sign-up failed. Please try again.")
+      setError('Google sign-up failed. Please try again.')
       setGoogleLoading(false)
     }
   }
@@ -68,7 +70,7 @@ export default function DspSignUpPage(): React.JSX.Element {
     <SwissAuthShell
       eyebrow="DEMAND-SIDE · BUYER CONSOLE"
       panelHeading="Spend with precision, settle with proof"
-      panelBody="Run real-time bids, target wallets that convert, and keep a receipt for every settled dollar."
+      panelBody="Run real-time bids, target the audiences that convert, and keep a receipt for every rupee spent."
       panelMeta="VARA · DSP · LIVE 2026"
       backHref="/dsp"
       backLabel="Back to DSP"
@@ -76,13 +78,13 @@ export default function DspSignUpPage(): React.JSX.Element {
       <SwissAuthHeader
         eyebrow="DSP · CREATE ACCOUNT"
         title="Create your advertiser account"
-        body="Reach the right wallets across every chain."
+        body="Reach the right audiences across Indian websites."
       />
 
       <SwissError message={error} />
 
       <SwissGoogleButton
-        onClick={handleGoogle}
+        onClick={() => void handleGoogle()}
         loading={googleLoading}
         disabled={disabled}
         label="Continue with Google"
@@ -90,12 +92,12 @@ export default function DspSignUpPage(): React.JSX.Element {
 
       <SwissDivider label="OR SIGN UP WITH EMAIL" />
 
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={e => void handleSubmit(e)}>
         <SwissField label="Full name">
           <SwissInput
             type="text"
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={e => setName(e.target.value)}
             placeholder="Jane Doe"
             autoComplete="name"
             required
@@ -107,7 +109,7 @@ export default function DspSignUpPage(): React.JSX.Element {
           <SwissInput
             type="email"
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={e => setEmail(e.target.value)}
             placeholder="you@company.com"
             autoComplete="email"
             required
@@ -129,9 +131,9 @@ export default function DspSignUpPage(): React.JSX.Element {
         >
           <div className="relative">
             <SwissInput
-              type={showPassword ? "text" : "password"}
+              type={showPassword ? 'text' : 'password'}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={e => setPassword(e.target.value)}
               placeholder="••••••••"
               autoComplete="new-password"
               required
@@ -142,7 +144,7 @@ export default function DspSignUpPage(): React.JSX.Element {
               type="button"
               tabIndex={-1}
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-2 top-1/2 -translate-y-1/2 text-[#37322F]/55 hover:text-[#1f40cd]"
+              className="absolute top-1/2 right-2 -translate-y-1/2 text-[#37322F]/55 hover:text-[#1f40cd]"
             >
               {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
             </button>
@@ -158,25 +160,25 @@ export default function DspSignUpPage(): React.JSX.Element {
       </form>
 
       <p className="mt-6 text-[12px] text-[#37322F]/65">
-        Already have an account?{" "}
-        <Link href="/dsp/sign-in" className="text-[#1f40cd] hover:underline underline-offset-4">
+        Already have an account?{' '}
+        <Link href="/dsp/sign-in" className="text-[#1f40cd] underline-offset-4 hover:underline">
           Sign in
         </Link>
       </p>
 
       <p className="mt-3 text-[12px] text-[#37322F]/55">
-        Looking for the publisher console?{" "}
-        <Link href="/ssp/sign-up" className="text-[#1f40cd] hover:underline underline-offset-4">
+        Looking for the publisher console?{' '}
+        <Link href="/ssp/sign-up" className="text-[#1f40cd] underline-offset-4 hover:underline">
           SSP sign up
         </Link>
       </p>
 
       <p className="mt-6 text-[11px] tracking-[0.04em] text-[#37322F]/45">
-        By creating an account you agree to our{" "}
+        By creating an account you agree to our{' '}
         <Link href="/terms" className="underline underline-offset-4">
           Terms
-        </Link>{" "}
-        &{" "}
+        </Link>{' '}
+        &{' '}
         <Link href="/privacy" className="underline underline-offset-4">
           Privacy
         </Link>

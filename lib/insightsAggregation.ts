@@ -2,17 +2,17 @@ import type { CampaignStatus, Vertical } from "@prisma/client"
 import type { TrendPoint } from "@/components/insights/InsightsTrendChart"
 
 export function bucketByDay(
-  metrics: { date: Date; spendUsdCents: number; impressions: number }[],
+  metrics: { date: Date; spendMicros: number; impressions: number }[],
 ): TrendPoint[] {
   const map = new Map<string, TrendPoint>()
   for (const m of metrics) {
     const key = m.date.toISOString().split("T")[0]!
     const existing = map.get(key)
     if (existing) {
-      existing.spendUsdCents += m.spendUsdCents
+      existing.spendMicros += m.spendMicros
       existing.impressions += m.impressions
     } else {
-      map.set(key, { date: key, spendUsdCents: m.spendUsdCents, impressions: m.impressions })
+      map.set(key, { date: key, spendMicros: m.spendMicros, impressions: m.impressions })
     }
   }
   return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date))
@@ -25,7 +25,7 @@ export interface VerticalSpendRow {
 }
 
 export function bucketByVertical(
-  perCampaign: { campaignId: string; _sum: { spendUsdCents: number | null } }[],
+  perCampaign: { campaignId: string; _sum: { spendMicros: number | null } }[],
   campaigns: { id: string; vertical: Vertical }[],
 ): VerticalSpendRow[] {
   const byVert = new Map<Vertical, number>()
@@ -33,7 +33,7 @@ export function bucketByVertical(
   for (const row of perCampaign) {
     const c = campaigns.find((x) => x.id === row.campaignId)
     if (!c) continue
-    const spend = row._sum.spendUsdCents ?? 0
+    const spend = row._sum.spendMicros ?? 0
     byVert.set(c.vertical, (byVert.get(c.vertical) ?? 0) + spend)
     total += spend
   }
@@ -55,7 +55,7 @@ export interface TopCampaignRow {
 export function topBySpend(
   perCampaign: {
     campaignId: string
-    _sum: { spendUsdCents: number | null; impressions: number | null; clicks: number | null }
+    _sum: { spendMicros: number | null; impressions: number | null; clicks: number | null }
   }[],
   campaigns: { id: string; name: string; status: CampaignStatus }[],
 ): TopCampaignRow[] {
@@ -67,7 +67,7 @@ export function topBySpend(
         id: c.id,
         name: c.name,
         status: c.status,
-        spend: row._sum.spendUsdCents ?? 0,
+        spend: row._sum.spendMicros ?? 0,
         impressions: row._sum.impressions ?? 0,
         clicks: row._sum.clicks ?? 0,
       }

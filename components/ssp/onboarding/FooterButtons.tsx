@@ -1,6 +1,7 @@
 'use client'
 
-import { ArrowRight, ArrowLeft, Loader2, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Loader2 } from 'lucide-react'
+
 import type { StepNum } from './Stepper'
 
 interface Props {
@@ -30,7 +31,7 @@ export function FooterButtons({
           type="button"
           onClick={onBack}
           disabled={submitting}
-          className="h-11 px-5 rounded-full border border-[#E0DEDB] bg-white text-sm font-medium text-[#37322F] hover:bg-[#FAFAF9] inline-flex items-center gap-2 disabled:opacity-50"
+          className="inline-flex h-11 items-center gap-2 rounded-full border border-[#E0DEDB] bg-white px-5 text-sm font-medium text-[#37322F] hover:bg-[#FAFAF9] disabled:opacity-50"
         >
           <ArrowLeft size={14} /> Back
         </button>

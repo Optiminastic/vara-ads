@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { ImageSparkleIcon, BoxPlusIcon } from "@/icons"
 
 interface Props {
-  creatives: Pick<Creative, "id" | "name" | "format" | "assetUrl" | "walletConnectCta" | "width" | "height">[]
+  creatives: Pick<Creative, "id" | "name" | "format" | "assetUrl" | "width" | "height">[]
   newAdHref: string
   emptyTitle?: string
 }
@@ -44,7 +44,6 @@ export function CreativeGallery({ creatives, newAdHref, emptyTitle = "No ads yet
               format={cr.format}
               assetUrl={cr.assetUrl}
               name={cr.name}
-              walletConnectCta={cr.walletConnectCta}
               compact
             />
           </div>

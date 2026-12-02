@@ -96,8 +96,3 @@ export function Field({ label, value, mono, capitalize }: { label: string; value
 export function dateLabel(d: Date): string {
   return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
 }
-
-export function truncate(s: string | null): string | null {
-  if (!s) return null
-  return s.length > 14 ? `${s.slice(0, 6)}…${s.slice(-4)}` : s
-}

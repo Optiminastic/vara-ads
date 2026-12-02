@@ -1,4 +1,4 @@
-import type React from "react"
+import type React from 'react'
 
 interface EffortlessIntegrationProps {
   /** Fixed width from Figma: 482px */
@@ -13,7 +13,11 @@ interface EffortlessIntegrationProps {
  * Effortless Integration – Service integration constellation
  * Three concentric rings with logos positioned on ring axes
  */
-const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 482, height = 300, className = "" }) => {
+const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({
+  width = 482,
+  height = 300,
+  className = '',
+}) => {
   const centerX = 250
   const centerY = 179
   const rings = [
@@ -33,22 +37,24 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
       style={{
         width,
         height,
-        position: "relative",
-        overflow: "hidden",
-        maskImage: "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
-        WebkitMaskImage: "linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)",
+        position: 'relative',
+        overflow: 'hidden',
+        maskImage:
+          'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
+        WebkitMaskImage:
+          'linear-gradient(to bottom, transparent 0%, black 15%, black 85%, transparent 100%)',
       }}
     >
       <div
         style={{
-          position: "absolute",
+          position: 'absolute',
           top: 0,
           left: 0,
           right: 0,
           bottom: 0,
           background:
-            "linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, transparent 20%, transparent 80%, rgba(255,255,255,0.1) 100%)",
-          pointerEvents: "none",
+            'linear-gradient(to bottom, rgba(255,255,255,0.1) 0%, transparent 20%, transparent 80%, rgba(255,255,255,0.1) 100%)',
+          pointerEvents: 'none',
           zIndex: 10,
         }}
       />
@@ -56,42 +62,42 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
       {/* Outer ring */}
       <div
         style={{
-          position: "absolute",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          width: "320px",
-          height: "320px",
-          borderRadius: "50%",
-          border: "1px solid rgba(55, 50, 47, 0.2)",
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '320px',
+          height: '320px',
+          borderRadius: '50%',
+          border: '1px solid rgba(55, 50, 47, 0.2)',
           opacity: 0.8,
         }}
       />
       {/* Middle ring */}
       <div
         style={{
-          position: "absolute",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          width: "240px",
-          height: "240px",
-          borderRadius: "50%",
-          border: "1px solid rgba(55, 50, 47, 0.25)",
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '240px',
+          height: '240px',
+          borderRadius: '50%',
+          border: '1px solid rgba(55, 50, 47, 0.25)',
           opacity: 0.7,
         }}
       />
       {/* Inner ring */}
       <div
         style={{
-          position: "absolute",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          width: "160px",
-          height: "160px",
-          borderRadius: "50%",
-          border: "1px solid rgba(55, 50, 47, 0.3)",
+          position: 'absolute',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          width: '160px',
+          height: '160px',
+          borderRadius: '50%',
+          border: '1px solid rgba(55, 50, 47, 0.3)',
           opacity: 0.6,
         }}
       />
@@ -99,32 +105,32 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
       {/* Company logos positioned systematically on ring axes */}
       <div
         style={{
-          width: "500px",
-          height: "358px",
-          left: "50%",
-          top: "50%",
-          transform: "translate(-50%, -50%)",
-          position: "absolute",
+          width: '500px',
+          height: '358px',
+          left: '50%',
+          top: '50%',
+          transform: 'translate(-50%, -50%)',
+          position: 'absolute',
         }}
       >
         {/* Central hub */}
         <div
           style={{
-            width: "72px",
-            height: "72px",
+            width: '72px',
+            height: '72px',
             left: `${centerX - 36}px`,
             top: `${centerY - 36}px`,
-            position: "absolute",
-            background: "#37322f",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "99px",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#37322f',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '99px',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
             fontFamily: "'Inter', sans-serif",
             fontWeight: 700,
-            fontSize: "32px",
-            color: "#ffffff",
+            fontSize: '32px',
+            color: '#ffffff',
           }}
         >
           b
@@ -133,26 +139,26 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* GitHub - 180° (left) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(80, Math.PI).x - 16}px`,
             top: `${getPositionOnRing(80, Math.PI).y - 16}px`,
-            position: "absolute",
-            background: "#000000",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#000000',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/github.svg"
             alt="GitHub"
             style={{
-              width: "18px",
-              height: "18px",
-              filter: "brightness(0) invert(1)",
+              width: '18px',
+              height: '18px',
+              filter: 'brightness(0) invert(1)',
             }}
           />
         </div>
@@ -160,25 +166,25 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Slack - 0° (right) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(80, 0).x - 16}px`,
             top: `${getPositionOnRing(80, 0).y - 16}px`,
-            position: "absolute",
-            background: "#ffffff",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#ffffff',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/slack.svg"
             alt="Slack"
             style={{
-              width: "18px",
-              height: "18px",
+              width: '18px',
+              height: '18px',
             }}
           />
         </div>
@@ -186,25 +192,25 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Figma - 315° (top-right) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(120, -Math.PI / 4).x - 16}px`,
             top: `${getPositionOnRing(120, -Math.PI / 4).y - 16}px`,
-            position: "absolute",
-            background: "#EEEFE8",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#EEEFE8',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/figma.svg"
             alt="Figma"
             style={{
-              width: "16px",
-              height: "16px",
+              width: '16px',
+              height: '16px',
             }}
           />
         </div>
@@ -212,26 +218,26 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Discord - 135° (bottom-left) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(120, (3 * Math.PI) / 4).x - 16}px`,
             top: `${getPositionOnRing(120, (3 * Math.PI) / 4).y - 16}px`,
-            position: "absolute",
-            background: "#5865F2",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#5865F2',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/discord.svg"
             alt="Discord"
             style={{
-              width: "18px",
-              height: "18px",
-              filter: "brightness(0) invert(1)",
+              width: '18px',
+              height: '18px',
+              filter: 'brightness(0) invert(1)',
             }}
           />
         </div>
@@ -239,25 +245,25 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Notion - 225° (bottom-left diagonal) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(120, (5 * Math.PI) / 4).x - 16}px`,
             top: `${getPositionOnRing(120, (5 * Math.PI) / 4).y - 16}px`,
-            position: "absolute",
-            background: "#ffffff",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#ffffff',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/notion.svg"
             alt="Notion"
             style={{
-              width: "18px",
-              height: "18px",
+              width: '18px',
+              height: '18px',
             }}
           />
         </div>
@@ -265,26 +271,26 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Stripe - 180° (left) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(160, Math.PI).x - 16}px`,
             top: `${getPositionOnRing(160, Math.PI).y - 16}px`,
-            position: "absolute",
-            background: "#635BFF",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#635BFF',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/stripe.svg"
             alt="Stripe"
             style={{
-              width: "18px",
-              height: "18px",
-              filter: "brightness(0) invert(1)",
+              width: '18px',
+              height: '18px',
+              filter: 'brightness(0) invert(1)',
             }}
           />
         </div>
@@ -292,37 +298,37 @@ const EffortlessIntegration: React.FC<EffortlessIntegrationProps> = ({ width = 4
         {/* Framer - 0° (right) */}
         <div
           style={{
-            width: "32px",
-            height: "32px",
+            width: '32px',
+            height: '32px',
             left: `${getPositionOnRing(160, 0).x - 16}px`,
             top: `${getPositionOnRing(160, 0).y - 16}px`,
-            position: "absolute",
-            background: "#000000",
-            boxShadow: "0px 4px 12px rgba(0, 0, 0, 0.15)",
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
+            position: 'absolute',
+            background: '#000000',
+            boxShadow: '0px 4px 12px rgba(0, 0, 0, 0.15)',
+            borderRadius: '50%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
           }}
         >
           <img
             src="https://cdn.jsdelivr.net/npm/simple-icons@v9/icons/framer.svg"
             alt="Framer"
             style={{
-              width: "16px",
-              height: "16px",
-              filter: "brightness(0) invert(1)",
+              width: '16px',
+              height: '16px',
+              filter: 'brightness(0) invert(1)',
             }}
           />
         </div>
 
         <svg
           style={{
-            position: "absolute",
+            position: 'absolute',
             inset: 0,
-            width: "100%",
-            height: "100%",
-            pointerEvents: "none",
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
           }}
         >
           <defs>

@@ -1,6 +1,6 @@
-import Image from "next/image"
-import Link from "next/link"
-import type { JSX, ReactNode } from "react"
+import Image from 'next/image'
+import Link from 'next/link'
+import type { JSX, ReactNode } from 'react'
 
 export interface SwissAuthShellProps {
   children: ReactNode
@@ -22,9 +22,9 @@ export function SwissAuthShell({
   backLabel,
 }: SwissAuthShellProps): JSX.Element {
   return (
-    <div className="min-h-screen w-full bg-background grid lg:grid-cols-[1fr_1fr]">
-      <aside className="relative hidden lg:flex flex-col justify-between bg-[#1f40cd] text-white px-12 xl:px-16 py-10 overflow-hidden">
-        <Link href="/" className="relative z-10 inline-flex items-center gap-3 w-fit">
+    <div className="bg-background grid min-h-screen w-full lg:grid-cols-[1fr_1fr]">
+      <aside className="relative hidden flex-col justify-between overflow-hidden bg-[#1f40cd] px-12 py-10 text-white lg:flex xl:px-16">
+        <Link href="/" className="relative z-10 inline-flex w-fit items-center gap-3">
           <Image
             src="/VaraAd.png"
             alt="Vara"
@@ -39,8 +39,8 @@ export function SwissAuthShell({
         </Link>
 
         <div className="relative z-10 max-w-[440px]">
-          <div className="text-[11px] tracking-[0.18em] opacity-80 mb-5">{eyebrow}</div>
-          <h2 className="uppercase tracking-[-0.01em] leading-[0.95] text-3xl xl:text-4xl font-medium">
+          <div className="mb-5 text-[11px] tracking-[0.18em] opacity-80">{eyebrow}</div>
+          <h2 className="text-3xl leading-[0.95] font-medium tracking-[-0.01em] uppercase xl:text-4xl">
             {panelHeading}
           </h2>
           <p className="mt-5 text-[14px] leading-[1.55] opacity-90">{panelBody}</p>
@@ -50,32 +50,23 @@ export function SwissAuthShell({
         <StepBlocks />
       </aside>
 
-      <section className="relative flex flex-col px-6 sm:px-10 lg:px-16 py-8 lg:py-12">
+      <section className="relative flex flex-col px-6 py-8 sm:px-10 lg:px-16 lg:py-12">
         <div className="flex items-center justify-between">
-          <Link
-            href="/"
-            className="lg:hidden inline-flex items-center gap-2 text-[#1f40cd]"
-          >
-            <Image
-              src="/VaraAd.png"
-              alt="Vara"
-              width={1080}
-              height={1080}
-              className="h-8 w-auto"
-            />
+          <Link href="/" className="inline-flex items-center gap-2 text-[#1f40cd] lg:hidden">
+            <Image src="/VaraAd.png" alt="Vara" width={1080} height={1080} className="h-8 w-auto" />
             <span className="text-base font-medium">
               Vara <span className="text-[#37322F]/55">Ads</span>
             </span>
           </Link>
           <Link
             href={backHref}
-            className="ml-auto text-[11px] tracking-[0.14em] text-[#1f40cd] hover:opacity-70 transition-opacity"
+            className="ml-auto text-[11px] tracking-[0.14em] text-[#1f40cd] transition-opacity hover:opacity-70"
           >
             ← {backLabel.toUpperCase()}
           </Link>
         </div>
 
-        <div className="flex-1 flex items-center justify-center">
+        <div className="flex flex-1 items-center justify-center">
           <div className="w-full max-w-[420px] py-10">{children}</div>
         </div>
       </section>
@@ -90,7 +81,7 @@ function StepBlocks(): JSX.Element {
       <div className="absolute bottom-0 left-[22%] h-20 w-[14%] bg-white/15" />
       <div className="absolute bottom-0 left-[40%] h-8 w-[10%] bg-white/15" />
       <div className="absolute bottom-0 left-[54%] h-24 w-[16%] bg-white/15" />
-      <div className="absolute bottom-0 right-0 h-14 w-[18%] bg-white/15" />
+      <div className="absolute right-0 bottom-0 h-14 w-[18%] bg-white/15" />
     </div>
   )
 }

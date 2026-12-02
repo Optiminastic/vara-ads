@@ -17,10 +17,10 @@ interface PageProps {
 
 interface DailyPoint {
   date: string
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
   clicks: number
-  walletConnects: number
+  conversions: number
 }
 
 interface RecentCampaign {
@@ -33,13 +33,13 @@ interface RecentCampaign {
   pricingModel: CampaignRow["pricingModel"]
   bidStrategy: CampaignRow["bidStrategy"]
   pacing: CampaignRow["pacing"]
-  budgetUsdCents: number
-  dailyCapUsdCents: number | null
-  bidUsdCents: number | null
+  budgetMicros: number
+  dailyCapMicros: number | null
+  bidMicros: number | null
   startDate: string
   endDate: string | null
-  targeting: { chains: CampaignRow["chains"] } | null
-  _count: { creatives: number }
+  // The backend dashboard payload doesn't include counts today; treat as optional.
+  _count?: { creatives: number }
 }
 
 interface DashboardData {
@@ -59,7 +59,7 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
   const dailySeriesRaw = data?.dailySeries ?? []
 
   const hasRealSeries = dailySeriesRaw.some(
-    (p) => p.impressions > 0 || p.spendUsdCents > 0 || p.clicks > 0,
+    (p) => p.impressions > 0 || p.spendMicros > 0 || p.clicks > 0,
   )
   const dailySeries = hasRealSeries ? dailySeriesRaw : sampleDailySeries(rangeDays)
 
@@ -73,16 +73,15 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
     pricingModel: c.pricingModel,
     bidStrategy: c.bidStrategy,
     pacing: c.pacing,
-    budgetUsdCents: c.budgetUsdCents,
-    dailyCapUsdCents: c.dailyCapUsdCents,
-    bidUsdCents: c.bidUsdCents,
+    budgetMicros: c.budgetMicros,
+    dailyCapMicros: c.dailyCapMicros,
+    bidMicros: c.bidMicros,
     startDate: c.startDate,
     endDate: c.endDate,
-    chains: c.targeting?.chains ?? [],
-    creativesCount: c._count.creatives,
+    creativesCount: c._count?.creatives ?? 0,
     impressions: 0,
     clicks: 0,
-    spendUsdCents: 0,
+    spendMicros: 0,
   }))
 
   return (
@@ -94,7 +93,6 @@ export default async function DashboardPage({ searchParams }: PageProps): Promis
             <span className="font-instrument-serif italic font-normal text-[26px] text-[#1F40CD]">Good day, </span>
             {session.user.name?.split(" ")[0] || "there"}
           </h1>
-          {/* <p className="mt-1.5 text-[11px] text-muted-foreground">Live Web3 campaign performance.</p> */}
         </div>
         <div className="flex items-center gap-2">
           <DateRangeSelector />

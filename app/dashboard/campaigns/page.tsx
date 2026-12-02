@@ -3,7 +3,8 @@ import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd } from "@/lib/money"
+import { formatInr } from "@/lib/money"
+import { isVertical } from "@/lib/campaignOptions"
 import type { CampaignStatus, Vertical, Prisma } from "@prisma/client"
 import { Button } from "@/components/ui/button"
 import { CampaignsToolbar } from "@/components/campaigns/components/CampaignsToolbar"
@@ -13,13 +14,12 @@ import type { CampaignRow } from "@/components/campaigns/components/CampaignsTab
 import { BoxPlusIcon } from "@/icons"
 
 const VALID_STATUSES = new Set(["DRAFT", "ACTIVE", "PAUSED", "ENDED"])
-const VALID_VERTICALS = new Set(["TOKEN_LAUNCH", "NFT_DROP", "DEFI", "DAPP_GROWTH", "OTHER"])
 
 function buildOrderBy(sort: string): Prisma.CampaignOrderByWithRelationInput {
   switch (sort) {
     case "oldest": return { createdAt: "asc" }
-    case "budget_desc": return { budgetUsdCents: "desc" }
-    case "budget_asc": return { budgetUsdCents: "asc" }
+    case "budget_desc": return { budgetMicros: "desc" }
+    case "budget_asc": return { budgetMicros: "asc" }
     case "name_asc": return { name: "asc" }
     default: return { createdAt: "desc" }
   }
@@ -41,7 +41,7 @@ export default async function CampaignsListPage({ searchParams }: PageProps): Pr
   const sort = params["sort"] ?? "newest"
 
   const statusFilter = VALID_STATUSES.has(statusParam) ? (statusParam as CampaignStatus) : undefined
-  const verticalFilter = VALID_VERTICALS.has(verticalParam) ? (verticalParam as Vertical) : undefined
+  const verticalFilter: Vertical | undefined = isVertical(verticalParam) ? verticalParam : undefined
 
   const where: Prisma.CampaignWhereInput = {
     advertiserId: advertiser.id,
@@ -54,7 +54,7 @@ export default async function CampaignsListPage({ searchParams }: PageProps): Pr
     prisma.campaign.findMany({
       where,
       orderBy: buildOrderBy(sort),
-      include: { targeting: true, _count: { select: { creatives: true } } },
+      include: { _count: { select: { creatives: true } } },
     }),
     prisma.campaign.count({ where: { advertiserId: advertiser.id } }),
   ])
@@ -65,7 +65,7 @@ export default async function CampaignsListPage({ searchParams }: PageProps): Pr
     ? await prisma.metricDaily.groupBy({
         by: ["campaignId"],
         where: { campaignId: { in: campaigns.map((c) => c.id) }, date: { gte: since } },
-        _sum: { impressions: true, clicks: true, spendUsdCents: true },
+        _sum: { impressions: true, clicks: true, spendMicros: true },
       })
     : []
   const metricsMap = new Map(metrics.map((m) => [m.campaignId, m._sum]))
@@ -76,9 +76,9 @@ export default async function CampaignsListPage({ searchParams }: PageProps): Pr
     name: c.name,
     status: c.status,
     vertical: c.vertical,
-    budget: centsToUsd(c.budgetUsdCents),
-    bid: centsToUsd(c.bidUsdCents),
-    dailyCap: c.dailyCapUsdCents ? centsToUsd(c.dailyCapUsdCents) : "",
+    budget: formatInr(Number(c.budgetMicros)),
+    bid: formatInr(Number(c.bidMicros)),
+    dailyCap: c.dailyCapMicros ? formatInr(Number(c.dailyCapMicros)) : "",
     pricingModel: c.pricingModel,
     bidStrategy: c.bidStrategy,
     pacing: c.pacing,
@@ -100,16 +100,15 @@ export default async function CampaignsListPage({ searchParams }: PageProps): Pr
       pricingModel: c.pricingModel,
       bidStrategy: c.bidStrategy,
       pacing: c.pacing,
-      budgetUsdCents: c.budgetUsdCents,
-      dailyCapUsdCents: c.dailyCapUsdCents,
-      bidUsdCents: c.bidUsdCents,
+      budgetMicros: Number(c.budgetMicros),
+      dailyCapMicros: c.dailyCapMicros === null ? null : Number(c.dailyCapMicros),
+      bidMicros: Number(c.bidMicros),
       startDate: c.startDate.toISOString(),
       endDate: c.endDate ? c.endDate.toISOString() : null,
-      chains: c.targeting?.chains ?? [],
       creativesCount: c._count.creatives,
       impressions: m?.impressions ?? 0,
       clicks: m?.clicks ?? 0,
-      spendUsdCents: m?.spendUsdCents ?? 0,
+      spendMicros: Number(m?.spendMicros ?? 0),
     }
   })
 

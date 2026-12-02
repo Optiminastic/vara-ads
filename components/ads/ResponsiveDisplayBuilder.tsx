@@ -152,7 +152,7 @@ function DestinationFields(props: DestinationProps): React.JSX.Element {
           value={props.cta}
           maxLength={25}
           onChange={(e) => props.onCta(e.target.value)}
-          placeholder="Mint now"
+          placeholder="Shop now"
           className="h-8 text-xs"
         />
       </div>
@@ -162,7 +162,7 @@ function DestinationFields(props: DestinationProps): React.JSX.Element {
           type="url"
           value={props.clickUrl}
           onChange={(e) => props.onClickUrl(e.target.value)}
-          placeholder="https://your-project.io/mint"
+          placeholder="https://your-site.com/offer"
           className="h-8 text-xs"
         />
       </div>

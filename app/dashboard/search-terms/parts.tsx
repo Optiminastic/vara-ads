@@ -1,4 +1,4 @@
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import type { TermStatus } from "@/lib/searchTerms"
 
 interface KpisProps {
@@ -7,11 +7,11 @@ interface KpisProps {
 
 export function Kpis({ totals }: KpisProps): React.JSX.Element {
   const ctr = totals.impressions > 0 ? ((totals.clicks / totals.impressions) * 100).toFixed(2) : null
-  const cpa = totals.conversions > 0 ? centsToUsd(Math.round(totals.spend / totals.conversions)) : null
+  const cpa = totals.conversions > 0 ? formatInr(Math.round(totals.spend / totals.conversions)) : null
   const items: { label: string; value: string; sub?: string }[] = [
     { label: "Impressions", value: formatCompact(totals.impressions) },
     { label: "Clicks", value: formatCompact(totals.clicks), ...(ctr ? { sub: `${ctr}% CTR` } : {}) },
-    { label: "Spend", value: centsToUsd(totals.spend) },
+    { label: "Spend", value: formatInr(totals.spend) },
     { label: "Conversions", value: formatCompact(totals.conversions), ...(cpa ? { sub: `${cpa} CPA` } : {}) },
   ]
   return (
@@ -29,7 +29,6 @@ export function Kpis({ totals }: KpisProps): React.JSX.Element {
 
 const STATUS_STYLE: Record<TermStatus, string> = {
   added: "bg-[#1F40CD]/8 text-[#1F40CD]",
-  suggested: "bg-[#0A0A0A]/[0.04] text-[#0A0A0A]",
   excluded: "bg-[#0A0A0A]/[0.04] text-[#0A0A0A]/55 line-through",
 }
 

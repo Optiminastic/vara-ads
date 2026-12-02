@@ -1,10 +1,11 @@
-// Cleanup: nuke every advertiser (and dependent wallet/deposit/campaign/etc.)
+// Cleanup: nuke every advertiser (and dependent wallet/transactions/campaigns/etc.)
 // for a given user email, so the next sign-in creates a single fresh row.
 // Used to recover from a state with duplicate advertiser records.
 //
 //   set -a && source .env.local && set +a && npx tsx scripts/wipe-my-advertisers.ts tech1@optiminastic.com
 
 import { prisma } from "@/lib/prisma"
+import { formatInr } from "@/lib/money"
 
 async function main(): Promise<void> {
   const email = process.argv[2]
@@ -16,7 +17,7 @@ async function main(): Promise<void> {
   const advertisers = await prisma.advertiser.findMany({
     where: { userId: user.id },
     include: {
-      wallet: { include: { deposits: true, transactions: true } },
+      wallet: { include: { transactions: true } },
       campaigns: true,
     },
   })
@@ -33,7 +34,7 @@ async function main(): Promise<void> {
     // eslint-disable-next-line no-console
     console.log(
       `  ${a.id}  project="${a.projectName}"  campaigns=${a.campaigns.length}  ` +
-        `wallet=${a.wallet ? `$${(a.wallet.balanceUsdcCents / 100).toFixed(2)} (${a.wallet.deposits.length} deposits)` : "none"}`,
+        `wallet=${a.wallet ? `${formatInr(Number(a.wallet.balanceMicros))} (${a.wallet.transactions.length} transactions)` : "none"}`,
     )
   }
 
@@ -41,7 +42,6 @@ async function main(): Promise<void> {
   console.log("\nDeleting in dependency order…")
   for (const a of advertisers) {
     if (a.wallet) {
-      await prisma.deposit.deleteMany({ where: { walletId: a.wallet.id } })
       await prisma.walletTransaction.deleteMany({ where: { walletId: a.wallet.id } })
       await prisma.wallet.delete({ where: { id: a.wallet.id } })
       // eslint-disable-next-line no-console

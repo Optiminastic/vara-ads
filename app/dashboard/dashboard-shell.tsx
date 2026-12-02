@@ -5,10 +5,10 @@ import Link from "next/link"
 import { useRouter, usePathname } from "next/navigation"
 import { signOut } from "@/lib/auth-client"
 import type { User, Advertiser } from "@prisma/client"
-import { BellIcon, SearchIcon, UsdcIcon, LabelInfoIcon } from "@/icons"
+import { BellIcon, SearchIcon, WalletIcon, LabelInfoIcon } from "@/icons"
+import { formatInr } from "@/lib/money"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Badge } from "@/components/ui/badge"
 import { IconRail } from "@/components/dashboard/IconRail"
 import { DashboardNav, NAV_SECTIONS } from "@/components/dashboard/DashboardNav"
 import { DemoTopUpButton } from "@/components/dashboard/DemoTopUpButton"
@@ -16,7 +16,6 @@ import { DemoTopUpButton } from "@/components/dashboard/DemoTopUpButton"
 function initialSection(pathname: string): string {
   if (pathname.startsWith("/dashboard/settings")) return "settings"
   if (pathname.startsWith("/dashboard/analytics")) return "insights"
-  if (pathname.startsWith("/dashboard/segments") || pathname.startsWith("/dashboard/chains")) return "audiences"
   return "campaigns"
 }
 
@@ -42,18 +41,11 @@ function resolveCrumb(pathname: string): Crumb {
 interface Props {
   user: Pick<User, "id" | "name" | "email">
   advertiser: Pick<Advertiser, "id" | "projectName">
-  walletBalanceUsdcCents: number
+  walletBalanceMicros: number
   children: React.ReactNode
 }
 
-function formatUsdc(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })
-}
-
-export default function DashboardShell({ user, advertiser, walletBalanceUsdcCents, children }: Props): React.JSX.Element {
+export default function DashboardShell({ user, advertiser, walletBalanceMicros, children }: Props): React.JSX.Element {
   const router = useRouter()
   const pathname = usePathname()
   const crumb = resolveCrumb(pathname)
@@ -104,7 +96,7 @@ export default function DashboardShell({ user, advertiser, walletBalanceUsdcCent
           <div className="relative w-64 shrink-0">
             <SearchIcon className="absolute left-2.5 top-1/2 size-3 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Search campaigns, wallets, chains…"
+              placeholder="Search campaigns, ad groups, ads…"
               className="h-8 pl-7 pr-12 text-[12px] bg-white rounded-full border-[rgba(10,10,10,0.12)] focus-visible:border-[#1F40CD] focus-visible:ring-0 placeholder:text-muted-foreground"
             />
             <kbd
@@ -127,14 +119,13 @@ export default function DashboardShell({ user, advertiser, walletBalanceUsdcCent
             <DemoTopUpButton />
             <Link
               href="/dashboard/settings?tab=wallet"
-              title="Ad wallet · USDC"
+              title="Wallet balance"
               className="flex items-center gap-1.5 rounded-full border border-[rgba(10,10,10,0.12)] bg-white px-2.5 py-1 text-[#0A0A0A] transition-colors hover:border-[#1F40CD] hover:text-[#1F40CD]"
             >
-              <UsdcIcon className="size-3.5" />
+              <WalletIcon className="size-3.5" />
               <span className="text-[11px] font-medium tabular-nums">
-                {formatUsdc(walletBalanceUsdcCents)}
+                {formatInr(walletBalanceMicros)}
               </span>
-              <span className="text-[9px] uppercase tracking-widest text-muted-foreground">USDC</span>
             </Link>
             <span aria-hidden className="h-4 w-px bg-[rgba(10,10,10,0.12)]" />
             <Button

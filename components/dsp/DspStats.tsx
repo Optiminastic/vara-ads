@@ -1,4 +1,5 @@
-import { Globe, ShieldCheck, Timer, Wallet } from 'lucide-react'
+import { BarChart3, Globe, ShieldCheck, Timer } from 'lucide-react'
+
 import { DiagonalLines, PageBadge } from '@/components/page-elements'
 
 interface StatItem {
@@ -10,72 +11,71 @@ interface StatItem {
 
 const STATS: StatItem[] = [
   {
-    icon: <Wallet size={18} />,
-    value: '12M+',
-    label: 'Targetable wallets',
+    icon: <Globe size={18} />,
+    value: 'Geo',
+    label: 'Location targeting',
     description:
-      'A unified graph of token holders, DeFi users, and NFT collectors across 15+ chains.',
+      'Target by country, state, and city to reach the regions that matter to your business.',
   },
   {
     icon: <Timer size={18} />,
-    value: '<90ms',
-    label: 'Bid response time',
+    value: '<100ms',
+    label: 'Bid response target',
     description:
-      'Hot-path bidder running in Go keeps you inside SSP timeout windows on every auction.',
+      'A hot-path bidder designed to stay inside publisher timeout windows on every auction.',
   },
   {
     icon: <ShieldCheck size={18} />,
-    value: '0.4%',
-    label: 'Fraud rate',
+    value: 'Pre-bid',
+    label: 'Fraud filtering',
     description:
-      'Pre-bid filters and on-chain verification keep invalid traffic an order of magnitude below industry norms.',
+      'Pre-bid filters and post-event review screen out invalid traffic before it reaches your bill.',
   },
   {
-    icon: <Globe size={18} />,
-    value: '15+',
-    label: 'Connected chains',
+    icon: <BarChart3 size={18} />,
+    value: '₹',
+    label: 'Transparent reporting',
     description:
-      'Reach audiences on Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, and more from one console.',
+      'Spend, CPM, CTR, and conversions reported in rupees for every campaign and ad group.',
   },
 ]
 
 export function DspStats(): React.JSX.Element {
   return (
-    <section className="w-full border-b border-border">
-      <div className="self-stretch px-4 sm:px-6 md:px-24 py-10 sm:py-14 md:py-16 border-b border-border flex justify-center items-center">
-        <div className="w-full max-w-[640px] flex flex-col items-center gap-3 sm:gap-4 text-center">
-          <PageBadge icon={<Wallet size={11} />} text="Network performance" />
-          <h2 className="max-w-[560px] text-[#49423D] text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-semibold leading-tight md:leading-[60px] font-sans tracking-tight">
+    <section className="border-border w-full border-b">
+      <div className="border-border flex items-center justify-center self-stretch border-b px-4 py-10 sm:px-6 sm:py-14 md:px-24 md:py-16">
+        <div className="flex w-full max-w-[640px] flex-col items-center gap-3 text-center sm:gap-4">
+          <PageBadge icon={<BarChart3 size={11} />} text="Platform capabilities" />
+          <h2 className="max-w-[560px] font-sans text-2xl leading-tight font-semibold tracking-tight text-[#49423D] sm:text-3xl md:text-4xl md:leading-[60px] lg:text-5xl">
             Numbers advertisers can trust
           </h2>
-          <p className="text-[#605A57] text-sm sm:text-base leading-6 sm:leading-7 font-sans">
-            Every metric below is measured at the exchange and verified on-chain — no black-box
-            reporting.
+          <p className="font-sans text-sm leading-6 text-[#605A57] sm:text-base sm:leading-7">
+            Everything you need to buy website ads with confidence — no black-box reporting.
           </p>
         </div>
       </div>
-      <div className="flex justify-center items-start">
+      <div className="flex items-start justify-center">
         <DiagonalLines />
-        <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 border-l border-r border-border">
+        <div className="border-border grid flex-1 grid-cols-1 border-r border-l sm:grid-cols-2 lg:grid-cols-4">
           {STATS.map((stat, i) => (
             <div
               key={stat.label}
-              className={`p-5 sm:p-6 md:p-8 flex flex-col gap-3 border-b sm:border-b-0 border-border ${
+              className={`border-border flex flex-col gap-3 border-b p-5 sm:border-b-0 sm:p-6 md:p-8 ${
                 i < 3 ? 'lg:border-r' : ''
               } ${i === 0 ? 'sm:border-r' : ''} ${i === 1 ? 'sm:border-r-0 lg:border-r' : ''} ${
                 i === 2 ? 'sm:border-r' : ''
               } ${i < 2 ? 'sm:border-b lg:border-b-0' : ''}`}
             >
-              <div className="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-foreground/[0.08] flex items-center justify-center text-[#2F3037]">
+              <div className="border-foreground/[0.08] flex h-9 w-9 items-center justify-center rounded-lg border bg-[#FFFFFF] text-[#2F3037]">
                 {stat.icon}
               </div>
-              <div className="text-[#37322F] text-3xl sm:text-4xl font-serif font-normal leading-none tracking-tight">
+              <div className="font-serif text-3xl leading-none font-normal tracking-tight text-[#37322F] sm:text-4xl">
                 {stat.value}
               </div>
-              <h3 className="text-[#49423D] text-sm sm:text-[15px] font-semibold leading-tight font-sans">
+              <h3 className="font-sans text-sm leading-tight font-semibold text-[#49423D] sm:text-[15px]">
                 {stat.label}
               </h3>
-              <p className="text-[#605A57] text-[13px] leading-[20px] font-sans">
+              <p className="font-sans text-[13px] leading-[20px] text-[#605A57]">
                 {stat.description}
               </p>
             </div>

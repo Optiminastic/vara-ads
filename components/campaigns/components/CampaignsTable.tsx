@@ -2,13 +2,13 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { centsToUsd, formatCompact } from "@/lib/money"
-import { ChainBadge } from "@/components/ChainBadge"
+import { formatInr, formatCompact } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ChevronLeftIcon } from "@/icons"
 import { StatusBadge } from "./StatusBadge"
 import { RowStatusToggle } from "@/components/dashboard/RowStatusToggle"
-import type { CampaignStatus, Vertical, Chain, Objective, PricingModel, BidStrategy, Pacing } from "@prisma/client"
+import type { CampaignStatus, Vertical, Objective, PricingModel, BidStrategy, Pacing } from "@prisma/client"
 
 export interface CampaignRow {
   id: string
@@ -20,16 +20,15 @@ export interface CampaignRow {
   pricingModel: PricingModel
   bidStrategy: BidStrategy
   pacing: Pacing
-  budgetUsdCents: number
-  dailyCapUsdCents: number | null
-  bidUsdCents: number | null
+  budgetMicros: number
+  dailyCapMicros: number | null
+  bidMicros: number | null
   startDate: string
   endDate: string | null
-  chains: Chain[]
   creativesCount: number
   impressions: number
   clicks: number
-  spendUsdCents: number
+  spendMicros: number
 }
 
 interface Props {
@@ -71,8 +70,8 @@ export function CampaignsTable({ rows, hideFooter }: Props): React.JSX.Element {
     (acc, r) => {
       acc.impressions += r.impressions
       acc.clicks += r.clicks
-      acc.spend += r.spendUsdCents
-      acc.budget += r.budgetUsdCents
+      acc.spend += r.spendMicros
+      acc.budget += r.budgetMicros
       return acc
     },
     { impressions: 0, clicks: 0, spend: 0, budget: 0 },
@@ -109,7 +108,7 @@ export function CampaignsTable({ rows, hideFooter }: Props): React.JSX.Element {
             <th className={`${HEADER_CELL} w-12`}>Off/On</th>
             <th className={HEADER_CELL}><HeaderLabel label="Campaign" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Status" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Chains" /></th>
+            <th className={HEADER_CELL}><HeaderLabel label="Objective" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Starts" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Ends" /></th>
             <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Budget" align="right" /></th>
@@ -147,7 +146,7 @@ export function CampaignsTable({ rows, hideFooter }: Props): React.JSX.Element {
                     className="flex flex-col min-w-0 group leading-tight"
                   >
                     <span className="text-[9.5px] font-semibold uppercase tracking-widest text-[#0A0A0A]/45">
-                      {row.vertical.replace(/_/g, " ").toLowerCase()}
+                      {verticalLabel(row.vertical)}
                     </span>
                     <span className="text-[12.5px] font-medium text-[#1F40CD] group-hover:underline underline-offset-4 truncate mt-0.5">
                       {row.name}
@@ -158,24 +157,13 @@ export function CampaignsTable({ rows, hideFooter }: Props): React.JSX.Element {
                   <StatusBadge status={row.status} />
                 </td>
                 <td className={BODY_CELL}>
-                  {row.chains.length === 0 ? (
-                    <span className="text-[11px] text-[#0A0A0A]/45">—</span>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <ChainBadge chain={row.chains[0] as Chain} size="sm" />
-                      {row.chains.length > 1 && (
-                        <span className="text-[10px] font-medium text-[#0A0A0A]/55 tabular-nums">
-                          +{row.chains.length - 1}
-                        </span>
-                      )}
-                    </div>
-                  )}
+                  <span className="text-[11px] text-[#0A0A0A]/75 capitalize">{row.objective.toLowerCase()}</span>
                 </td>
                 <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>{fmtDate(row.startDate)}</td>
                 <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>{fmtDate(row.endDate)}</td>
-                <td className={`${BODY_CELL} text-right tabular-nums`}>{centsToUsd(row.budgetUsdCents)}</td>
+                <td className={`${BODY_CELL} text-right tabular-nums`}>{formatInr(row.budgetMicros)}</td>
                 <td className={`${BODY_CELL} text-right tabular-nums`}>
-                  {row.spendUsdCents > 0 ? centsToUsd(row.spendUsdCents) : <span className="text-[#0A0A0A]/45">—</span>}
+                  {row.spendMicros > 0 ? formatInr(row.spendMicros) : <span className="text-[#0A0A0A]/45">—</span>}
                 </td>
                 <td className={`${BODY_CELL} text-right tabular-nums`}>
                   {row.impressions > 0 ? formatCompact(row.impressions) : <span className="text-[#0A0A0A]/45">—</span>}
@@ -199,9 +187,9 @@ export function CampaignsTable({ rows, hideFooter }: Props): React.JSX.Element {
                   </span>
                 )}
               </td>
-              <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>{centsToUsd(totals.budget)}</td>
+              <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>{formatInr(totals.budget)}</td>
               <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>
-                {totals.spend > 0 ? centsToUsd(totals.spend) : "—"}
+                {totals.spend > 0 ? formatInr(totals.spend) : "—"}
               </td>
               <td className={`${BODY_CELL} text-right tabular-nums font-medium`}>
                 {totals.impressions > 0 ? formatCompact(totals.impressions) : "—"}

@@ -1,7 +1,7 @@
 import Link from "next/link"
 import type { CampaignDetail } from "@/lib/campaignDetail"
 import type { CampaignStatus } from "@prisma/client"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { CircleOpenArrowRight } from "@/icons"
 
 const STATUS_STYLE: Record<CampaignStatus, { dot: string; label: string; text: string }> = {
@@ -26,8 +26,8 @@ interface Props {
 export function CampaignDetailCard({ detail }: Props): React.JSX.Element {
   const sev = STATUS_STYLE[detail.status]
   const pctSpent =
-    detail.budgetUsdCents > 0
-      ? Math.min(100, (detail.spentUsdCents / detail.budgetUsdCents) * 100)
+    detail.budgetMicros > 0
+      ? Math.min(100, (detail.spentMicros / detail.budgetMicros) * 100)
       : 0
   const ctr = detail.impressions > 0 ? ((detail.clicks / detail.impressions) * 100).toFixed(2) : null
 
@@ -59,12 +59,12 @@ export function CampaignDetailCard({ detail }: Props): React.JSX.Element {
 
       <div className="grid grid-cols-2 lg:grid-cols-5 divide-x divide-y-0 divide-[rgba(10,10,10,0.08)] max-lg:divide-y max-lg:divide-x-0 max-lg:[&>*:nth-child(2)]:border-l max-lg:[&>*:nth-child(2)]:border-[rgba(10,10,10,0.08)] max-lg:[&>*:nth-child(4)]:border-l max-lg:[&>*:nth-child(4)]:border-[rgba(10,10,10,0.08)]">
         <Cell label="Objective" value={readable(detail.objective)} sub={readable(detail.vertical)} />
-        <Cell label="Bid" value={centsToUsd(detail.bidUsdCents)} sub={`${detail.pricingModel} · ${readable(detail.pacing)}`} />
+        <Cell label="Bid" value={formatInr(detail.bidMicros)} sub={`${detail.pricingModel} · ${readable(detail.pacing)}`} />
         <BudgetCell
-          spent={detail.spentUsdCents}
-          total={detail.budgetUsdCents}
+          spent={detail.spentMicros}
+          total={detail.budgetMicros}
           pct={pctSpent}
-          dailyCap={detail.dailyCapUsdCents}
+          dailyCap={detail.dailyCapMicros}
         />
         <Cell
           label="Runs"
@@ -112,15 +112,15 @@ function BudgetCell({ spent, total, pct, dailyCap }: BudgetProps): React.JSX.Ele
         <span className="text-[10px] font-semibold tabular-nums text-[#1F40CD]">{pct.toFixed(0)}%</span>
       </div>
       <div className="mt-1 text-[14px] font-medium tabular-nums tracking-[-0.01em] text-[#0A0A0A]">
-        {centsToUsd(spent)}{" "}
-        <span className="text-[10px] font-normal text-muted-foreground">/ {centsToUsd(total)}</span>
+        {formatInr(spent)}{" "}
+        <span className="text-[10px] font-normal text-muted-foreground">/ {formatInr(total)}</span>
       </div>
       <div className="mt-1.5 h-1 overflow-hidden bg-[rgba(10,10,10,0.06)]">
         <div className="h-full bg-[#1F40CD]" style={{ width: `${pct}%` }} />
       </div>
       {dailyCap && (
         <div className="mt-1 text-[10px] text-muted-foreground tabular-nums">
-          Daily cap {centsToUsd(dailyCap)}
+          Daily cap {formatInr(dailyCap)}
         </div>
       )}
     </div>

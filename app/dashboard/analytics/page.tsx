@@ -3,7 +3,8 @@ import { redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
 import { getOrCreateAdvertiser } from "@/lib/advertiser"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
+import { verticalLabel } from "@/lib/campaignOptions"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { InsightsKpis } from "@/components/insights/InsightsKpis"
 import { InsightsTrendChart } from "@/components/insights/InsightsTrendChart"
@@ -19,19 +20,17 @@ interface PageProps {
 }
 
 interface MetricSum {
-  spendUsdCents: number
+  spendMicros: number
   impressions: number
   clicks: number
-  walletConnects: number
-  onChainConvs: number
+  conversions: number
 }
 
 const ZERO: MetricSum = {
-  spendUsdCents: 0,
+  spendMicros: 0,
   impressions: 0,
   clicks: 0,
-  walletConnects: 0,
-  onChainConvs: 0,
+  conversions: 0,
 }
 
 export default async function InsightsPage({ searchParams }: PageProps): Promise<React.JSX.Element> {
@@ -66,7 +65,7 @@ export default async function InsightsPage({ searchParams }: PageProps): Promise
     prisma.metricDaily.groupBy({
       by: ["campaignId"],
       where: { campaignId: { in: campaignIds }, date: { gte: since } },
-      _sum: { spendUsdCents: true, impressions: true, clicks: true, onChainConvs: true },
+      _sum: { spendMicros: true, impressions: true, clicks: true, conversions: true },
     }),
     prisma.campaign.findMany({
       where: { id: { in: campaignIds } },
@@ -79,18 +78,27 @@ export default async function InsightsPage({ searchParams }: PageProps): Promise
 
   const totals = metrics.reduce<MetricSum>(
     (acc, m) => ({
-      spendUsdCents: acc.spendUsdCents + m.spendUsdCents,
+      spendMicros: acc.spendMicros + Number(m.spendMicros),
       impressions: acc.impressions + m.impressions,
       clicks: acc.clicks + m.clicks,
-      walletConnects: acc.walletConnects + m.walletConnects,
-      onChainConvs: acc.onChainConvs + m.onChainConvs,
+      conversions: acc.conversions + m.conversions,
     }),
     ZERO,
   )
 
-  const series = bucketByDay(metrics)
-  const verticalSpend = bucketByVertical(perCampaign, campaigns)
-  const topCampaigns = topBySpend(perCampaign, campaigns).slice(0, 5)
+  const series = bucketByDay(
+    metrics.map((m) => ({ date: m.date, spendMicros: Number(m.spendMicros), impressions: m.impressions })),
+  )
+  const perCampaignNum = perCampaign.map((r) => ({
+    campaignId: r.campaignId,
+    _sum: {
+      spendMicros: r._sum?.spendMicros == null ? null : Number(r._sum.spendMicros),
+      impressions: r._sum?.impressions ?? null,
+      clicks: r._sum?.clicks ?? null,
+    },
+  }))
+  const verticalSpend = bucketByVertical(perCampaignNum, campaigns)
+  const topCampaigns = topBySpend(perCampaignNum, campaigns).slice(0, 5)
 
   return (
     <Shell metaText={`Portfolio · Last 30 days · ${campaignIds.length} ${campaignIds.length === 1 ? "campaign" : "campaigns"}`}>
@@ -134,7 +142,7 @@ export default async function InsightsPage({ searchParams }: PageProps): Promise
                     </div>
                   </div>
                   <div className="text-xs font-medium text-[#0A0A0A] tabular-nums shrink-0">
-                    ${centsToUsd(c.spend)}
+                    {formatInr(c.spend)}
                   </div>
                 </Link>
               ))}
@@ -151,8 +159,8 @@ export default async function InsightsPage({ searchParams }: PageProps): Promise
                 {verticalSpend.map((v) => (
                   <div key={v.vertical}>
                     <div className="flex items-center justify-between text-[11px]">
-                      <span className="text-[#0A0A0A] capitalize">{v.vertical.replace(/_/g, " ").toLowerCase()}</span>
-                      <span className="font-medium text-[#0A0A0A] tabular-nums">${centsToUsd(v.spend)}</span>
+                      <span className="text-[#0A0A0A]">{verticalLabel(v.vertical)}</span>
+                      <span className="font-medium text-[#0A0A0A] tabular-nums">{formatInr(v.spend)}</span>
                     </div>
                     <div className="mt-1 h-1 overflow-hidden bg-[rgba(10,10,10,0.06)]">
                       <div className="h-full bg-[#1F40CD]" style={{ width: `${v.pct}%` }} />

@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { SearchIcon, InboxArrowDownIcon } from "@/icons"
+import { VERTICAL_OPTIONS } from "@/lib/campaignOptions"
 
 export interface CampaignCsvRow {
   name: string
@@ -136,11 +137,9 @@ export function CampaignsToolbar({ totalCount, filteredCount, csvData }: Props):
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all" className="text-xs">All verticals</SelectItem>
-          <SelectItem value="TOKEN_LAUNCH" className="text-xs">Token Launch</SelectItem>
-          <SelectItem value="NFT_DROP" className="text-xs">NFT Drop</SelectItem>
-          <SelectItem value="DEFI" className="text-xs">DeFi</SelectItem>
-          <SelectItem value="DAPP_GROWTH" className="text-xs">dApp Growth</SelectItem>
-          <SelectItem value="OTHER" className="text-xs">Other</SelectItem>
+          {VERTICAL_OPTIONS.map((o) => (
+            <SelectItem key={o.value} value={o.value} className="text-xs">{o.label}</SelectItem>
+          ))}
         </SelectContent>
       </Select>
 

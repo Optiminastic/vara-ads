@@ -61,11 +61,6 @@ function CreativePreview({ ad }: PreviewProps): React.JSX.Element {
             <span className="text-[10px]">Asset preview</span>
           </div>
         )}
-        {ad.walletConnectCta && valid && (
-          <div className="absolute bottom-1.5 right-1.5 rounded-full bg-[#0A0A0A] px-2 py-0.5 text-[9px] font-semibold text-white shadow-sm">
-            Connect Wallet
-          </div>
-        )}
         <div className="absolute top-1.5 left-1.5 rounded-full bg-white/90 px-1.5 py-0.5 text-[8px] font-mono uppercase tracking-wider text-[#0A0A0A] shadow-sm">
           {width}×{height}
         </div>
@@ -138,7 +133,7 @@ function AdCard({ ad, onUpdate, onRemove }: CardProps): React.JSX.Element {
               type="url"
               value={ad.clickUrl}
               onChange={(e) => onUpdate({ clickUrl: e.target.value })}
-              placeholder="https://your-project.io/mint"
+              placeholder="https://your-site.com/offer"
               className="h-8 text-xs"
             />
           </div>
@@ -148,22 +143,10 @@ function AdCard({ ad, onUpdate, onRemove }: CardProps): React.JSX.Element {
               type="url"
               value={ad.assetUrl}
               onChange={(e) => onUpdate({ assetUrl: e.target.value })}
-              placeholder="https://cdn.your-project.io/banner.png"
+              placeholder="https://cdn.your-site.com/banner.png"
               className="h-8 text-xs"
             />
             <p className="text-[10px] text-muted-foreground">Direct link to your image or video file.</p>
-          </div>
-          <div className="col-span-2 flex items-center gap-2.5">
-            <button
-              type="button"
-              role="switch"
-              aria-checked={ad.walletConnectCta}
-              onClick={() => onUpdate({ walletConnectCta: !ad.walletConnectCta })}
-              className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${ad.walletConnectCta ? "bg-[#0A0A0A]" : "bg-[rgba(10,10,10,0.2)]"}`}
-            >
-              <span className={`pointer-events-none inline-block h-3 w-3 rounded-full bg-white shadow-sm transition-transform ${ad.walletConnectCta ? "translate-x-3" : "translate-x-0"}`} />
-            </button>
-            <Label className="text-xs cursor-pointer">Include Wallet Connect CTA overlay</Label>
           </div>
         </div>
         <CreativePreview ad={ad} />

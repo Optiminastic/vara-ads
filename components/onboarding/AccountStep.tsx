@@ -6,20 +6,20 @@ import {
   BUSINESS_TYPE_LABELS,
   BUSINESS_TYPES,
   type BusinessType,
-  type OnboardingStep1Input,
+  type OnboardingInput,
 } from './types'
 
-type Errors = Partial<Record<keyof OnboardingStep1Input, string>>
+type Errors = Partial<Record<keyof OnboardingInput, string>>
 
 interface Props {
-  values: OnboardingStep1Input
+  values: OnboardingInput
   errors: Errors
-  onChange: (patch: Partial<OnboardingStep1Input>) => void
+  onChange: (patch: Partial<OnboardingInput>) => void
 }
 
 const TYPES: readonly BusinessType[] = BUSINESS_TYPES
 
-export function Step1Account({ values, errors, onChange }: Props): React.JSX.Element {
+export function AccountStep({ values, errors, onChange }: Props): React.JSX.Element {
   return (
     <div className="flex flex-col divide-y divide-[rgba(10,10,10,0.08)]">
       <Section>
@@ -34,7 +34,7 @@ export function Step1Account({ values, errors, onChange }: Props): React.JSX.Ele
 
         <FormRow label="Website" hint="Helps us verify your brand." optional>
           <TextInput
-            placeholder="https://acme.xyz"
+            placeholder="https://acme.in"
             value={values.websiteUrl ?? ''}
             onChange={e => onChange({ websiteUrl: e.target.value })}
             error={errors.websiteUrl}
@@ -44,7 +44,7 @@ export function Step1Account({ values, errors, onChange }: Props): React.JSX.Ele
         <FormRow label="Contact email" hint="Billing notifications go here." optional>
           <TextInput
             type="email"
-            placeholder="growth@acme.xyz"
+            placeholder="growth@acme.in"
             value={values.contactEmail ?? ''}
             onChange={e => onChange({ contactEmail: e.target.value })}
             error={errors.contactEmail}
@@ -77,7 +77,7 @@ export function Step1Account({ values, errors, onChange }: Props): React.JSX.Ele
       <Section>
         <FormRow
           label="Business type"
-          hint="We use this to surface relevant audiences and benchmarks."
+          hint="We use this to suggest relevant audiences and benchmarks."
           required
         >
           <div className="grid grid-cols-3 gap-1.5">

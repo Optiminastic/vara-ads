@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react"
 import type { MetricDaily } from "@prisma/client"
 import { Card, CardContent } from "@/components/ui/card"
 import { listMetrics } from "@/services/metrics"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { Loader2 } from "lucide-react"
 import { ReportCharts } from "./ReportCharts"
 import type { DailyPoint } from "./ReportCharts"
@@ -34,16 +34,14 @@ function syntheticSeries(seed: string, days: number): DailyPoint[] {
     const noise = 0.7 + rng() * 0.6
     const impressions = Math.round(1800 * trend * noise)
     const clicks = Math.round(impressions * (0.022 + rng() * 0.018))
-    const wallets = Math.round(clicks * (0.18 + rng() * 0.14))
-    const onchain = Math.round(wallets * (0.22 + rng() * 0.16))
-    const spend = Math.round(impressions * (0.85 + rng() * 0.55))
+    const conversions = Math.round(clicks * (0.04 + rng() * 0.04))
+    const spend = Math.round(impressions * (80_000 + rng() * 60_000))
     return {
       date: d.toISOString().slice(0, 10),
       impressions,
       clicks,
-      walletConnects: wallets,
-      onChainConvs: onchain,
-      spendUsdCents: spend,
+      conversions,
+      spendMicros: spend,
     }
   })
 }
@@ -59,9 +57,8 @@ function realSeries(metrics: MetricDaily[]): DailyPoint[] {
     date: isoDate(m.date),
     impressions: m.impressions,
     clicks: m.clicks,
-    walletConnects: m.walletConnects,
-    onChainConvs: m.onChainConvs,
-    spendUsdCents: m.spendUsdCents,
+    conversions: m.conversions,
+    spendMicros: Number(m.spendMicros),
   }))
 }
 
@@ -102,22 +99,20 @@ export function MetricsPanel({ campaignId, days = 30 }: Props): React.JSX.Elemen
     (acc, m) => ({
       impressions: acc.impressions + m.impressions,
       clicks: acc.clicks + m.clicks,
-      walletConnects: acc.walletConnects + m.walletConnects,
-      onChainConvs: acc.onChainConvs + m.onChainConvs,
-      spend: acc.spend + m.spendUsdCents,
+      conversions: acc.conversions + m.conversions,
+      spend: acc.spend + m.spendMicros,
     }),
-    { impressions: 0, clicks: 0, walletConnects: 0, onChainConvs: 0, spend: 0 },
+    { impressions: 0, clicks: 0, conversions: 0, spend: 0 },
   )
 
   const ctr = sum.impressions > 0 ? (sum.clicks / sum.impressions) * 100 : 0
 
   const kpis = [
-    { label: "Spend", value: centsToUsd(sum.spend), tint: "text-[#1F40CD]" },
+    { label: "Spend", value: formatInr(sum.spend), tint: "text-[#1F40CD]" },
     { label: "Impressions", value: formatCompact(sum.impressions), tint: "text-[#1F40CD]" },
     { label: "Clicks", value: formatCompact(sum.clicks), tint: "text-[#1F40CD]" },
     { label: "CTR", value: `${ctr.toFixed(2)}%`, tint: "text-[#0A0A0A]" },
-    { label: "Wallet conn.", value: formatCompact(sum.walletConnects), tint: "text-[#1F40CD]" },
-    { label: "On-chain conv.", value: formatCompact(sum.onChainConvs), tint: "text-[#1F40CD]" },
+    { label: "Conversions", value: formatCompact(sum.conversions), tint: "text-[#1F40CD]" },
   ]
 
   return (
@@ -134,7 +129,7 @@ export function MetricsPanel({ campaignId, days = 30 }: Props): React.JSX.Elemen
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         {kpis.map((k) => (
           <Card key={k.label} className="py-3 border-[rgba(10,10,10,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(10,10,10,0.08)]">
             <CardContent className="px-3">

@@ -11,11 +11,8 @@ export const getOrCreateAdvertiser = cache(async (
     await setActiveAdvertiserSafe(userId, existing.id)
     return existing
   }
-  // contractAddrs needs an explicit [] — the DB column lacks a default,
-  // so Prisma's array auto-default doesn't kick in and the insert fails
-  // with "Null constraint violation on the fields: (`contractAddrs`)".
   const created = await prisma.advertiser.create({
-    data: { userId, projectName: fallbackName || "My Project", contractAddrs: [] },
+    data: { userId, projectName: fallbackName || "My Project" },
   })
   await setActiveAdvertiserSafe(userId, created.id)
   return created

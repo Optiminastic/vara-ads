@@ -16,9 +16,8 @@ export interface LandingPageRow {
   impressions: number
   clicks: number
   ctrPct: number
-  spendUsdcCents: number
-  walletConnects: number
-  onChainConvs: number
+  spendMicros: number
+  conversions: number
   cvrPct: number
 }
 
@@ -40,9 +39,8 @@ interface UrlAccumulator {
   campaignIds: Set<string>
   impressions: number
   clicks: number
-  spendUsdcCents: number
-  walletConnects: number
-  onChainConvs: number
+  spendMicros: number
+  conversions: number
 }
 
 function getOrInit(map: Map<string, UrlAccumulator>, url: string): UrlAccumulator {
@@ -58,9 +56,8 @@ function getOrInit(map: Map<string, UrlAccumulator>, url: string): UrlAccumulato
       campaignIds: new Set<string>(),
       impressions: 0,
       clicks: 0,
-      spendUsdcCents: 0,
-      walletConnects: 0,
-      onChainConvs: 0,
+      spendMicros: 0,
+      conversions: 0,
     }
     map.set(url, row)
   }
@@ -103,9 +100,8 @@ export async function fetchLandingPagePerformance(
           select: {
             impressions: true,
             clicks: true,
-            spendUsdcCents: true,
-            walletConnects: true,
-            onChainConvs: true,
+            spendMicros: true,
+            conversions: true,
           },
         },
       },
@@ -119,9 +115,8 @@ export async function fetchLandingPagePerformance(
       _sum: {
         impressions: true,
         clicks: true,
-        spendUsdCents: true,
-        walletConnects: true,
-        onChainConvs: true,
+        spendMicros: true,
+        conversions: true,
       },
     }),
   ])
@@ -159,9 +154,8 @@ export async function fetchLandingPagePerformance(
       for (const r of urlsForCampaign) {
         r.impressions += Math.round((totals.impressions ?? 0) * share)
         r.clicks += Math.round((totals.clicks ?? 0) * share)
-        r.spendUsdcCents += Math.round((totals.spendUsdCents ?? 0) * share)
-        r.walletConnects += Math.round((totals.walletConnects ?? 0) * share)
-        r.onChainConvs += Math.round((totals.onChainConvs ?? 0) * share)
+        r.spendMicros += Math.round(Number(totals.spendMicros ?? 0) * share)
+        r.conversions += Math.round((totals.conversions ?? 0) * share)
       }
     }
   }
@@ -176,9 +170,8 @@ export async function fetchLandingPagePerformance(
     for (const m of ad.metrics) {
       row.impressions += m.impressions
       row.clicks += m.clicks
-      row.spendUsdcCents += m.spendUsdcCents
-      row.walletConnects += m.walletConnects
-      row.onChainConvs += m.onChainConvs
+      row.spendMicros += Number(m.spendMicros)
+      row.conversions += m.conversions
     }
   }
 
@@ -191,11 +184,10 @@ export async function fetchLandingPagePerformance(
     impressions: r.impressions,
     clicks: r.clicks,
     ctrPct: r.impressions > 0 ? (r.clicks / r.impressions) * 100 : 0,
-    spendUsdcCents: r.spendUsdcCents,
-    walletConnects: r.walletConnects,
-    onChainConvs: r.onChainConvs,
-    cvrPct: r.clicks > 0 ? ((r.walletConnects + r.onChainConvs) / r.clicks) * 100 : 0,
+    spendMicros: r.spendMicros,
+    conversions: r.conversions,
+    cvrPct: r.clicks > 0 ? (r.conversions / r.clicks) * 100 : 0,
   }))
 
-  return rows.sort((a, b) => b.spendUsdcCents - a.spendUsdcCents || b.adCount - a.adCount)
+  return rows.sort((a, b) => b.spendMicros - a.spendMicros || b.adCount - a.adCount)
 }

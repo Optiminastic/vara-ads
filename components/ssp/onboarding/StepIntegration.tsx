@@ -1,8 +1,10 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { Check, Copy, Loader2 } from 'lucide-react'
+
 import type { Placement } from '@prisma/client'
+import { Check, Copy, Loader2 } from 'lucide-react'
+
 import { env } from '@/lib/env'
 
 interface Props {
@@ -49,7 +51,7 @@ export function StepIntegration({ placement, primaryUrl }: Props): React.JSX.Ele
         // swallow — next poll will retry
       }
       if (!cancelled.current) {
-        timer.current = setTimeout(tick, POLL_INTERVAL_MS)
+        timer.current = setTimeout(() => void tick(), POLL_INTERVAL_MS)
       }
     }
     void tick()
@@ -67,9 +69,9 @@ export function StepIntegration({ placement, primaryUrl }: Props): React.JSX.Ele
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="text-sm text-foreground/65 leading-relaxed">
-        Drop the snippet into your site to start serving Web3 demand. We'll listen for the first
-        bid request and mark this step done automatically.
+      <p className="text-foreground/65 text-sm leading-relaxed">
+        Drop the snippet into your site to start serving ads from Indian advertisers. We&apos;ll
+        listen for the first bid request and mark this step done automatically.
       </p>
 
       <Section title="1 · Install the SDK">
@@ -77,7 +79,7 @@ export function StepIntegration({ placement, primaryUrl }: Props): React.JSX.Ele
       </Section>
 
       <Section title="2 · Render an ad slot">
-        <div className="flex items-center gap-1.5 mb-2">
+        <div className="mb-2 flex items-center gap-1.5">
           <TabButton active={tab === 'vanilla'} onClick={() => setTab('vanilla')}>
             Vanilla
           </TabButton>
@@ -102,7 +104,7 @@ function Section({
 }): React.JSX.Element {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-[11px] font-medium text-[rgba(55,50,47,0.5)] uppercase tracking-[0.07em]">
+      <h3 className="text-[11px] font-medium tracking-[0.07em] text-[rgba(55,50,47,0.5)] uppercase">
         {title}
       </h3>
       {children}
@@ -123,10 +125,10 @@ function TabButton({
     <button
       type="button"
       onClick={onClick}
-      className={`h-7 px-3 rounded-md border text-[11px] font-medium transition-all ${
+      className={`h-7 rounded-md border px-3 text-[11px] font-medium transition-all ${
         active
-          ? 'bg-[#37322F] text-white border-[#37322F]'
-          : 'bg-white text-[#37322F] border-[#E0DEDB] hover:border-[rgba(55,50,47,0.32)]'
+          ? 'border-[#37322F] bg-[#37322F] text-white'
+          : 'border-[#E0DEDB] bg-white text-[#37322F] hover:border-[rgba(55,50,47,0.32)]'
       }`}
     >
       {children}
@@ -146,21 +148,21 @@ function CodeBlock({ code, label }: { code: string; label: string }): React.JSX.
     }
   }
   return (
-    <div className="rounded-md border border-[#E0DEDB] bg-[#FAFAF9] overflow-hidden">
-      <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#E0DEDB] bg-white">
-        <span className="font-mono text-[10px] text-[rgba(55,50,47,0.5)] uppercase tracking-[0.07em]">
+    <div className="overflow-hidden rounded-md border border-[#E0DEDB] bg-[#FAFAF9]">
+      <div className="flex items-center justify-between gap-2 border-b border-[#E0DEDB] bg-white px-3 py-1.5">
+        <span className="font-mono text-[10px] tracking-[0.07em] text-[rgba(55,50,47,0.5)] uppercase">
           {label}
         </span>
         <button
           type="button"
-          onClick={handleCopy}
-          className="inline-flex items-center gap-1.5 h-6 px-2 rounded text-[10px] font-medium text-[#37322F] hover:bg-[#F0ECE6] transition-colors"
+          onClick={() => void handleCopy()}
+          className="inline-flex h-6 items-center gap-1.5 rounded px-2 text-[10px] font-medium text-[#37322F] transition-colors hover:bg-[#F0ECE6]"
         >
           {copied ? <Check size={11} /> : <Copy size={11} />}
           {copied ? 'Copied' : 'Copy'}
         </button>
       </div>
-      <pre className="px-3 py-2.5 overflow-x-auto text-[11.5px] leading-[1.55] font-mono text-[#37322F] whitespace-pre">
+      <pre className="overflow-x-auto px-3 py-2.5 font-mono text-[11.5px] leading-[1.55] whitespace-pre text-[#37322F]">
         {code}
       </pre>
     </div>
@@ -179,24 +181,22 @@ function VerificationPanel({
   const isDetected = status === 'detected'
   return (
     <div
-      className={`rounded-md border px-3.5 py-3 flex items-start gap-3 ${
-        isDetected
-          ? 'border-[#15803D]/25 bg-[#15803D]/4'
-          : 'border-[#E0DEDB] bg-white'
+      className={`flex items-start gap-3 rounded-md border px-3.5 py-3 ${
+        isDetected ? 'border-[#15803D]/25 bg-[#15803D]/4' : 'border-[#E0DEDB] bg-white'
       }`}
     >
       <div
-        className={`shrink-0 mt-0.5 flex h-6 w-6 items-center justify-center rounded-full ${
+        className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${
           isDetected ? 'bg-[#15803D] text-white' : 'bg-[#F0ECE6] text-[#37322F]'
         }`}
       >
         {isDetected ? <Check size={13} /> : <Loader2 size={13} className="animate-spin" />}
       </div>
-      <div className="flex-1 min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-[12.5px] font-medium text-[#37322F]">
           {isDetected ? 'Integration verified' : 'Listening for your first bid request…'}
         </p>
-        <p className="mt-0.5 text-[11.5px] text-[rgba(55,50,47,0.55)] leading-relaxed">
+        <p className="mt-0.5 text-[11.5px] leading-relaxed text-[rgba(55,50,47,0.55)]">
           {isDetected
             ? `First request seen ${formatRelative(detectedAt)}. You're live.`
             : 'Once your site fires an auction for this placement, we mark this step done.'}

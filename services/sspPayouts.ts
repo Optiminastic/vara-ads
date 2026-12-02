@@ -1,5 +1,4 @@
-import type { Payout, PublisherStatement, PublisherWallet } from "@prisma/client"
-import type { PayoutAddressInput, WithdrawInput } from "@/components/ssp/payouts/types"
+import type { PayoutRow, StatementRow, WithdrawInput } from '@/components/ssp/payouts/types'
 
 async function jsonOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -9,46 +8,34 @@ async function jsonOrThrow<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export async function submitWithdrawal(input: WithdrawInput): Promise<{ payout: Payout }> {
+// Requests a payout of `amountInr` rupees. The backend creates a PENDING payout that the
+// team reviews and sends to the publisher's bank account / UPI ID.
+export async function submitWithdrawal(input: WithdrawInput): Promise<{ payout: PayoutRow }> {
   return jsonOrThrow(
-    await fetch("/api/ssp/payouts", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    await fetch('/api/ssp/payouts', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     }),
   )
 }
 
-export async function updatePayoutAddress(
-  input: PayoutAddressInput,
-): Promise<{ wallet: PublisherWallet }> {
+export async function finalizeStatement(): Promise<{ statement: StatementRow }> {
   return jsonOrThrow(
-    await fetch("/api/ssp/payouts/address", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(input),
+    await fetch('/api/ssp/statements/finalize', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
     }),
   )
 }
 
-export async function finalizeStatement(): Promise<{ statement: PublisherStatement }> {
-  return jsonOrThrow(
-    await fetch("/api/ssp/statements/finalize", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-    }),
-  )
-}
-
-export async function confirmPayout(
-  id: string,
-  txHash: string,
-): Promise<{ payout: Payout }> {
+// Marks a payout as sent, recording the bank / UPI transfer reference.
+export async function confirmPayout(id: string, reference: string): Promise<{ payout: PayoutRow }> {
   return jsonOrThrow(
     await fetch(`/api/ssp/payouts/${id}/confirm`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ txHash }),
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reference }),
     }),
   )
 }

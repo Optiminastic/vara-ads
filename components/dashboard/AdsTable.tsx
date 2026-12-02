@@ -15,7 +15,6 @@ export interface AdRow {
   width: number
   height: number
   assetUrl: string
-  walletConnectCta: boolean
   campaignId: string
   campaignName: string
   campaignStatus: CampaignStatus
@@ -81,7 +80,6 @@ export function AdsTable({ rows, hideFooter }: Props): React.JSX.Element {
             <th className={HEADER_CELL}><HeaderLabel label="Campaign" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Format" /></th>
             <th className={`${HEADER_CELL} text-right`}><HeaderLabel label="Size" align="right" /></th>
-            <th className={HEADER_CELL}><HeaderLabel label="Wallet CTA" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Campaign status" /></th>
             <th className={HEADER_CELL}><HeaderLabel label="Created" /></th>
           </tr>
@@ -110,7 +108,6 @@ export function AdsTable({ rows, hideFooter }: Props): React.JSX.Element {
                         format={row.format}
                         assetUrl={row.assetUrl}
                         name={row.name}
-                        walletConnectCta={row.walletConnectCta}
                         compact
                       />
                     </div>
@@ -146,15 +143,6 @@ export function AdsTable({ rows, hideFooter }: Props): React.JSX.Element {
                   {row.width}×{row.height}
                 </td>
                 <td className={BODY_CELL}>
-                  {row.walletConnectCta ? (
-                    <span className="inline-flex h-5 items-center rounded-full border border-[rgba(10,10,10,0.12)] bg-white px-2 text-[10px] font-medium text-[#1F40CD]">
-                      On
-                    </span>
-                  ) : (
-                    <span className="text-[11px] text-[#0A0A0A]/45">—</span>
-                  )}
-                </td>
-                <td className={BODY_CELL}>
                   <StatusBadge status={row.campaignStatus} />
                 </td>
                 <td className={`${BODY_CELL} text-[#0A0A0A]/75 tabular-nums`}>
@@ -168,7 +156,7 @@ export function AdsTable({ rows, hideFooter }: Props): React.JSX.Element {
           <tfoot>
             <tr className="bg-white">
               <td className={BODY_CELL} colSpan={2} />
-              <td className={`${BODY_CELL} text-[11px] font-semibold uppercase tracking-widest text-[#0A0A0A]/55`} colSpan={7}>
+              <td className={`${BODY_CELL} text-[11px] font-semibold uppercase tracking-widest text-[#0A0A0A]/55`} colSpan={6}>
                 Results from {rows.length} {rows.length === 1 ? "ad" : "ads"}
                 {selected.size > 0 && (
                   <span className="ml-2 text-[#1F40CD] normal-case tracking-normal">
@@ -178,7 +166,7 @@ export function AdsTable({ rows, hideFooter }: Props): React.JSX.Element {
               </td>
             </tr>
             <tr>
-              <td className="px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#0A0A0A]/45" colSpan={9}>
+              <td className="px-2.5 py-1 text-[9px] uppercase tracking-widest text-[#0A0A0A]/45" colSpan={8}>
                 Excludes deleted items
               </td>
             </tr>

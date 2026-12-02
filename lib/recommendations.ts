@@ -16,7 +16,7 @@ export interface Recommendation {
 type CampaignWithRels = Campaign & {
   targeting: Targeting | null
   creatives: Creative[]
-  metrics: Pick<MetricDaily, "spendUsdCents" | "impressions" | "clicks" | "date">[]
+  metrics: Pick<MetricDaily, "spendMicros" | "impressions" | "clicks" | "date">[]
 }
 
 const DAYS_DRAFT_THRESHOLD = 7
@@ -31,7 +31,7 @@ export function buildRecommendations(campaigns: CampaignWithRels[]): Recommendat
   for (const c of campaigns) {
     const totals = c.metrics.reduce(
       (acc, m) => ({
-        spend: acc.spend + m.spendUsdCents,
+        spend: acc.spend + Number(m.spendMicros),
         impressions: acc.impressions + m.impressions,
         clicks: acc.clicks + m.clicks,
       }),
@@ -55,15 +55,16 @@ export function buildRecommendations(campaigns: CampaignWithRels[]): Recommendat
         "Add ad", `/dashboard/ads/new?campaign=${c.id}`))
     }
 
-    if (!c.targeting || (c.targeting.chains.length === 0 && c.targeting.geos.length === 0 && c.targeting.deviceTypes.length === 0)) {
+    if (!c.targeting || (c.targeting.geos.length === 0 && c.targeting.deviceTypes.length === 0)) {
       out.push(rec(c, "info",
         "No targeting set",
-        "Without chains, geos, or device targeting this campaign bids on every available impression — likely overspending.",
+        "Without geo or device targeting this campaign bids on every available impression — likely overspending.",
         "Edit targeting"))
     }
 
-    if (c.status === "ACTIVE" && totals.spend >= c.budgetUsdCents * NEAR_BUDGET_RATIO) {
-      const pct = Math.round((totals.spend / c.budgetUsdCents) * 100)
+    const budget = Number(c.budgetMicros)
+    if (c.status === "ACTIVE" && budget > 0 && totals.spend >= budget * NEAR_BUDGET_RATIO) {
+      const pct = Math.round((totals.spend / budget) * 100)
       out.push(rec(c, "warning",
         `Budget ${pct}% spent`,
         `Approaching cap. Increase budget if performance is good, or pause to avoid overrun.`,

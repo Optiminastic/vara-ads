@@ -1,7 +1,9 @@
 'use client'
 
 import { useState } from 'react'
+
 import { HelpCircle } from 'lucide-react'
+
 import { PageBadge } from '@/components/page-elements'
 
 interface FAQItem {
@@ -13,32 +15,32 @@ const FAQ_ITEMS: FAQItem[] = [
   {
     question: 'What kinds of audiences can I target?',
     answer:
-      "Anything that's observable on-chain: token holders by balance, NFT collectors by collection, DeFi users by protocol, wallet age, transaction frequency, and traditional contextual signals like geography, device, and language.",
+      'You can target by location (country, state, and city), device type (desktop, mobile, tablet), and the category of website the ad appears on.',
   },
   {
-    question: 'How is on-chain attribution different from pixels?',
+    question: 'How does reporting work?',
     answer:
-      'Instead of trusting a tracker, every served impression and conversion event is committed on-chain. You can verify your reported numbers independently against the ledger — no walled-garden math, no inflated reports.',
+      'Every served impression, click, and conversion is recorded in an append-only ledger and shown in your dashboard, with spend in ₹ — no walled-garden math, no inflated reports.',
   },
   {
     question: 'What budget do I need to start?',
     answer:
-      "There's no minimum spend during beta. Most advertisers start with a $500–$2,000 test campaign to validate audiences before scaling. You can fund your account with USDC on Polygon or Base.",
+      'Campaign budgets start at ₹500. Many advertisers begin with a small test campaign to validate audiences before scaling. You can fund your ad wallet by UPI or card.',
   },
   {
     question: 'How do you keep ad fraud out?',
     answer:
-      'Pre-bid filters score every request on IP, agent, timing, and wallet-pattern anomalies. Post-event review compares wallet behaviour to known fraud clusters. Invalid traffic is automatically credited back.',
+      'Pre-bid filters score every request on IP, user agent, and timing anomalies. Post-event review compares traffic patterns to known fraud clusters. Invalid traffic is automatically credited back.',
   },
   {
     question: 'Can I bring my own creative?',
     answer:
-      "Yes. Upload static, animated, or HTML5 creatives in standard IAB sizes. We also support wallet-contextual creatives that personalize the message based on the visitor's on-chain identity.",
+      "Yes. Upload static, animated, HTML5, or video creatives in standard IAB sizes, plus native ads that match the look of the publisher's site.",
   },
   {
     question: 'How fast can I launch a campaign?',
     answer:
-      'Most advertisers go from signup to a live campaign in under 30 minutes — verify, fund, define audience, upload creative, set bids, launch.',
+      'Most advertisers go from signup to a live campaign in under 30 minutes — sign up, add funds, define audience, upload creative, set bids, launch.',
   },
 ]
 
@@ -71,19 +73,19 @@ export function DspFAQ(): React.JSX.Element {
   }
 
   return (
-    <section className="w-full border-b border-border">
-      <div className="px-4 sm:px-6 md:px-12 py-12 sm:py-16 md:py-20 flex flex-col lg:flex-row gap-8 lg:gap-16">
-        <div className="w-full lg:w-[360px] flex flex-col gap-4">
+    <section className="border-border w-full border-b">
+      <div className="flex flex-col gap-8 px-4 py-12 sm:px-6 sm:py-16 md:px-12 md:py-20 lg:flex-row lg:gap-16">
+        <div className="flex w-full flex-col gap-4 lg:w-[360px]">
           <PageBadge icon={<HelpCircle size={11} />} text="FAQ" />
-          <h2 className="text-[#49423D] text-3xl sm:text-4xl lg:text-5xl font-semibold leading-tight font-sans tracking-tight">
+          <h2 className="font-sans text-3xl leading-tight font-semibold tracking-tight text-[#49423D] sm:text-4xl lg:text-5xl">
             Questions, answered
           </h2>
-          <p className="text-[#605A57] text-sm sm:text-base leading-6 font-sans">
+          <p className="font-sans text-sm leading-6 text-[#605A57] sm:text-base">
             Everything you need to know before launching your first programmatic campaign on Vara.
           </p>
         </div>
 
-        <div className="flex-1 flex flex-col">
+        <div className="flex flex-1 flex-col">
           {FAQ_ITEMS.map((item, i) => {
             const isOpen = openIndex === i
             return (
@@ -91,14 +93,14 @@ export function DspFAQ(): React.JSX.Element {
                 <button
                   type="button"
                   onClick={() => toggle(i)}
-                  className="w-full px-1 sm:px-3 py-5 flex justify-between items-center gap-5 text-left hover:opacity-80 transition-opacity"
+                  className="flex w-full items-center justify-between gap-5 px-1 py-5 text-left transition-opacity hover:opacity-80 sm:px-3"
                   aria-expanded={isOpen}
                 >
-                  <span className="flex-1 text-[#49423D] text-base sm:text-[17px] font-medium leading-6 font-sans">
+                  <span className="flex-1 font-sans text-base leading-6 font-medium text-[#49423D] sm:text-[17px]">
                     {item.question}
                   </span>
                   <ChevronDownIcon
-                    className={`w-5 h-5 text-[#49423D]/60 shrink-0 transition-transform duration-300 ${
+                    className={`h-5 w-5 shrink-0 text-[#49423D]/60 transition-transform duration-300 ${
                       isOpen ? 'rotate-180' : 'rotate-0'
                     }`}
                   />
@@ -108,7 +110,7 @@ export function DspFAQ(): React.JSX.Element {
                     isOpen ? 'max-h-60 opacity-100' : 'max-h-0 opacity-0'
                   }`}
                 >
-                  <p className="px-1 sm:px-3 pb-5 text-[#605A57] text-sm sm:text-[15px] leading-6 font-sans">
+                  <p className="px-1 pb-5 font-sans text-sm leading-6 text-[#605A57] sm:px-3 sm:text-[15px]">
                     {item.answer}
                   </p>
                 </div>

@@ -1,25 +1,14 @@
-import type { JSX } from "react"
-import { GridOverlay } from "@/components/landing/GridOverlay"
-import { SwissNav, type SwissNavProps } from "@/components/landing/SwissNav"
-import { SwissHero, type SwissHeroProps } from "@/components/landing/SwissHero"
-import { SwissSummit, type SwissSummitProps } from "@/components/landing/SwissSummit"
-import {
-  SwissHighlights,
-  type SwissHighlightsProps,
-} from "@/components/landing/SwissHighlights"
-import {
-  SwissModules,
-  type SwissModulesProps,
-} from "@/components/landing/SwissModules"
-import {
-  SwissSchedule,
-  type SwissScheduleProps,
-} from "@/components/landing/SwissSchedule"
-import {
-  SwissPricing,
-  type SwissPricingProps,
-} from "@/components/landing/SwissPricing"
-import { SwissFooter, type SwissFooterProps } from "@/components/landing/SwissFooter"
+import type { JSX } from 'react'
+
+import { GridOverlay } from '@/components/landing/GridOverlay'
+import { SwissFooter, type SwissFooterProps } from '@/components/landing/SwissFooter'
+import { SwissHero, type SwissHeroProps } from '@/components/landing/SwissHero'
+import { SwissHighlights, type SwissHighlightsProps } from '@/components/landing/SwissHighlights'
+import { SwissModules, type SwissModulesProps } from '@/components/landing/SwissModules'
+import { SwissNav, type SwissNavProps } from '@/components/landing/SwissNav'
+import { SwissPricing, type SwissPricingProps } from '@/components/landing/SwissPricing'
+import { SwissSchedule, type SwissScheduleProps } from '@/components/landing/SwissSchedule'
+import { SwissSummit, type SwissSummitProps } from '@/components/landing/SwissSummit'
 
 export interface SwissShellProps {
   nav: SwissNavProps
@@ -43,7 +32,7 @@ export function SwissShell({
   footer,
 }: SwissShellProps): JSX.Element {
   return (
-    <div className="min-h-screen w-full bg-background text-[#37322F]">
+    <div className="bg-background min-h-screen w-full text-[#37322F]">
       <div className="relative w-full px-6 md:px-10 lg:px-16 xl:px-20">
         <GridOverlay />
         <div className="relative z-10">

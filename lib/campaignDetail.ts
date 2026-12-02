@@ -9,14 +9,14 @@ export interface CampaignDetail {
   objective: Objective
   pricingModel: PricingModel
   pacing: Pacing
-  budgetUsdCents: number
-  dailyCapUsdCents: number | null
-  bidUsdCents: number
+  budgetMicros: number
+  dailyCapMicros: number | null
+  bidMicros: number
   startDate: Date
   endDate: Date | null
   adGroupsCount: number
   creativesCount: number
-  spentUsdCents: number
+  spentMicros: number
   impressions: number
   clicks: number
 }
@@ -32,13 +32,13 @@ export async function fetchCampaignDetail(
       _count: { select: { adGroups: true, creatives: true } },
       metrics: {
         where: { date: { gte: sinceDate } },
-        select: { spendUsdCents: true, impressions: true, clicks: true },
+        select: { spendMicros: true, impressions: true, clicks: true },
       },
     },
   })
   if (!c) return null
 
-  const spentUsdCents = c.metrics.reduce((a, m) => a + m.spendUsdCents, 0)
+  const spentMicros = c.metrics.reduce((a, m) => a + Number(m.spendMicros), 0)
   const impressions = c.metrics.reduce((a, m) => a + m.impressions, 0)
   const clicks = c.metrics.reduce((a, m) => a + m.clicks, 0)
 
@@ -50,14 +50,14 @@ export async function fetchCampaignDetail(
     objective: c.objective,
     pricingModel: c.pricingModel,
     pacing: c.pacing,
-    budgetUsdCents: c.budgetUsdCents,
-    dailyCapUsdCents: c.dailyCapUsdCents,
-    bidUsdCents: c.bidUsdCents,
+    budgetMicros: Number(c.budgetMicros),
+    dailyCapMicros: c.dailyCapMicros === null ? null : Number(c.dailyCapMicros),
+    bidMicros: Number(c.bidMicros),
     startDate: c.startDate,
     endDate: c.endDate,
     adGroupsCount: c._count.adGroups,
     creativesCount: c._count.creatives,
-    spentUsdCents,
+    spentMicros,
     impressions,
     clicks,
   }

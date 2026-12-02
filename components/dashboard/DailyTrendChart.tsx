@@ -12,9 +12,9 @@ import {
 } from "recharts"
 import type { TooltipProps } from "recharts"
 import type { DailyPoint } from "@/lib/dashboardMetrics"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 
-type MetricKey = "spend" | "impressions" | "clicks" | "walletConnects"
+type MetricKey = "spend" | "impressions" | "clicks" | "conversions"
 
 interface MetricDef {
   key: MetricKey
@@ -24,10 +24,10 @@ interface MetricDef {
 }
 
 const METRICS: MetricDef[] = [
-  { key: "spend", label: "Spend", pick: (p) => p.spendUsdCents, format: (n) => centsToUsd(n) },
+  { key: "spend", label: "Spend", pick: (p) => p.spendMicros, format: (n) => formatInr(n, { compact: true }) },
   { key: "impressions", label: "Impressions", pick: (p) => p.impressions, format: (n) => formatCompact(n) },
   { key: "clicks", label: "Clicks", pick: (p) => p.clicks, format: (n) => formatCompact(n) },
-  { key: "walletConnects", label: "Wallet connects", pick: (p) => p.walletConnects, format: (n) => formatCompact(n) },
+  { key: "conversions", label: "Conversions", pick: (p) => p.conversions, format: (n) => formatCompact(n) },
 ]
 
 interface Props {
@@ -44,7 +44,6 @@ export function DailyTrendChart({ series, initial = "spend", emptyLabel = "No da
     () => series.map((p) => ({ date: p.date, value: def.pick(p) })),
     [series, def],
   )
-  const total = useMemo(() => series.reduce((s, p) => s + def.pick(p), 0), [series, def])
   const avg = data.length > 0 ? data.reduce((s, d) => s + d.value, 0) / data.length : 0
   const hasData = data.some((d) => d.value > 0)
 

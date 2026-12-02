@@ -1,19 +1,23 @@
 import Link from "next/link"
 import { redirect } from "next/navigation"
+import type { InventoryCategory } from "@prisma/client"
 import { getCachedSession } from "@/lib/session"
-import { centsToUsd, formatCompact } from "@/lib/money"
+import { formatInr, formatCompact } from "@/lib/money"
 import { fetchChannelPerformance } from "@/lib/channelPerformance"
 import { DashedGridShell } from "@/components/dashboard/DashedGridShell"
 
-const CATEGORY_LABEL: Record<string, string> = {
-  DEFI: "DeFi",
-  NFT: "NFT",
-  GAMING: "Gaming",
-  DAO: "DAO",
-  WALLET: "Wallet",
+const CATEGORY_LABEL: Record<InventoryCategory, string> = {
   NEWS: "News",
-  RESEARCH: "Research",
+  ENTERTAINMENT: "Entertainment",
+  GAMING: "Gaming",
+  FINANCE: "Finance",
+  TECHNOLOGY: "Technology",
+  EDUCATION: "Education",
+  SPORTS: "Sports",
+  LIFESTYLE: "Lifestyle",
+  SHOPPING: "Shopping",
   SOCIAL: "Social",
+  TOOLS: "Tools",
   OTHER: "Other",
 }
 
@@ -31,7 +35,7 @@ export default async function ChannelsPage(): Promise<React.JSX.Element> {
     (acc, r) => ({
       impressions: acc.impressions + r.impressions,
       clicks: acc.clicks + r.clicks,
-      spend: acc.spend + r.grossUsdcCents,
+      spend: acc.spend + r.grossMicros,
       placements: acc.placements + r.placementCount,
     }),
     { impressions: 0, clicks: 0, spend: 0, placements: 0 },
@@ -97,7 +101,7 @@ export default async function ChannelsPage(): Promise<React.JSX.Element> {
                   <Td align="right" mono>{r.impressions === 0 ? "—" : formatCompact(r.impressions)}</Td>
                   <Td align="right" mono>{r.clicks === 0 ? "—" : formatCompact(r.clicks)}</Td>
                   <Td align="right" mono>{r.impressions === 0 ? "—" : `${r.ctrPct.toFixed(2)}%`}</Td>
-                  <Td align="right" mono>{r.grossUsdcCents === 0 ? "—" : centsToUsd(r.grossUsdcCents)}</Td>
+                  <Td align="right" mono>{r.grossMicros === 0 ? "—" : formatInr(r.grossMicros)}</Td>
                 </tr>
               ))}
             </tbody>
@@ -123,7 +127,7 @@ function Kpis({ totals }: KpisProps): React.JSX.Element {
     { label: "Publishers reached", value: formatCompact(totals.placements > 0 ? totals.placements : 0), sub: `${totals.placements} placements` },
     { label: "Impressions", value: formatCompact(totals.impressions) },
     { label: "Clicks", value: formatCompact(totals.clicks), ...(ctr ? { sub: `${ctr}% CTR` } : {}) },
-    { label: "Spend", value: centsToUsd(totals.spend), sub: "Gross to publishers" },
+    { label: "Spend", value: formatInr(totals.spend), sub: "Gross to publishers" },
   ]
   return (
     <div className="bg-white grid grid-cols-2 lg:grid-cols-4 divide-x divide-y-0 divide-[rgba(10,10,10,0.08)] max-lg:divide-y max-lg:divide-x-0 max-lg:[&>*:nth-child(2)]:border-l max-lg:[&>*:nth-child(2)]:border-[rgba(10,10,10,0.08)]">

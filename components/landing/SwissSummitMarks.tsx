@@ -109,7 +109,7 @@ export function IdentityMark(): JSX.Element {
     <svg viewBox={`0 0 ${W} ${H}`} className="h-28 w-auto" aria-hidden>
       <GridDots cols={20} rows={10} w={W} h={H} />
       <CornerTicks w={W} h={H} />
-      <Label x={6} y={14}>WALLET · GRAPH</Label>
+      <Label x={6} y={14}>AUDIENCE · GRAPH</Label>
       <Label x={W - 6} y={14} anchor="end">N = 6</Label>
       {edges.map(([a, b], i) => {
         const A = nodes[a]
@@ -157,8 +157,8 @@ export function SettlementMark(): JSX.Element {
     <svg viewBox={`0 0 ${W} ${H}`} className="h-28 w-auto" aria-hidden>
       <GridDots cols={20} rows={10} w={W} h={H} />
       <CornerTicks w={W} h={H} />
-      <Label x={6} y={14}>USDC · SETTLE</Label>
-      <Label x={W - 6} y={14} anchor="end">ON-CHAIN</Label>
+      <Label x={6} y={14}>INR · LEDGER</Label>
+      <Label x={W - 6} y={14} anchor="end">UPI · BANK</Label>
       {blocks.map((b, i) => (
         <motion.g
           key={i}

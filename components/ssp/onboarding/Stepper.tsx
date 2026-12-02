@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 
 const ITEMS = [
   { n: 1 as const, label: 'Site & contact' },
-  { n: 2 as const, label: 'Inventory & payouts' },
+  { n: 2 as const, label: 'Inventory' },
   { n: 3 as const, label: 'Drop in the SDK' },
 ]
 
@@ -17,12 +17,12 @@ export function Stepper({ step }: { step: StepNum }): React.JSX.Element {
         const active = step === it.n
         const done = step > it.n
         return (
-          <div key={it.n} className="flex items-center gap-3 flex-1">
+          <div key={it.n} className="flex flex-1 items-center gap-3">
             <div
-              className={`flex h-6 w-6 items-center justify-center rounded-full text-[11px] font-semibold shrink-0 ${
+              className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
                 active || done
                   ? 'bg-[#37322F] text-white'
-                  : 'bg-white border border-[#E0DEDB] text-[rgba(55,50,47,0.5)]'
+                  : 'border border-[#E0DEDB] bg-white text-[rgba(55,50,47,0.5)]'
               }`}
             >
               {done ? <Check size={12} /> : it.n}
@@ -34,7 +34,7 @@ export function Stepper({ step }: { step: StepNum }): React.JSX.Element {
             >
               {it.label}
             </span>
-            {i < ITEMS.length - 1 && <div className="flex-1 h-px bg-[rgba(55,50,47,0.12)]" />}
+            {i < ITEMS.length - 1 && <div className="h-px flex-1 bg-[rgba(55,50,47,0.12)]" />}
           </div>
         )
       })}

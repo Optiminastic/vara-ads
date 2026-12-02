@@ -1,14 +1,11 @@
 "use client"
 
-import type { Chain, DeviceType } from "@prisma/client"
+import type { DeviceType } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { TextField } from "./form-fields"
-import { CHAINS } from "@/lib/chains"
-import { chainBrand } from "@/lib/chainLogos"
 import { GeoTargetingDialog } from "@/components/campaigns/GeoTargetingDialog"
 import { WizardSection } from "./WizardSection"
 import {
-  BoxIcon,
   HardDriveIcon,
   HourglassStartIcon,
   FileBanIcon,
@@ -55,44 +52,10 @@ function Pill({ label, active, onClick, icon }: PillProps): React.JSX.Element {
   )
 }
 
-interface ChainPillProps {
-  chain: Chain
-  label: string
-  active: boolean
-  onClick: () => void
-}
-
-function ChainPill({ chain, label, active, onClick }: ChainPillProps): React.JSX.Element {
-  const Logo = chainBrand(chain).Logo
-  const logoCls = active ? "text-[#FFFFFF]" : chainBrand(chain).fg
-  return <Pill label={label} active={active} onClick={onClick} icon={<Logo className={`size-3.5 ${logoCls}`} />} />
-}
-
 export function WizardStepTargeting({ state, update }: Props): React.JSX.Element {
   return (
     <div className="bg-white">
       <div className="p-5 space-y-5">
-
-        <WizardSection
-          icon={BoxIcon}
-          title="Chains"
-          description="Wallets active on these chains will be eligible to see your ad."
-        >
-          <div className="flex flex-wrap gap-1.5">
-            {CHAINS.map((c) => (
-              <ChainPill
-                key={c.id}
-                chain={c.id as Chain}
-                label={c.name}
-                active={state.chains.includes(c.id as Chain)}
-                onClick={() => update({ chains: toggle(state.chains, c.id as Chain) })}
-              />
-            ))}
-          </div>
-          {state.chains.length === 0 && (
-            <p className="text-[10px] text-muted-foreground/60 italic mt-1">All chains targeted</p>
-          )}
-        </WizardSection>
 
         <WizardSection
           icon={AudiencesIcon}
@@ -133,7 +96,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
         <WizardSection
           icon={HourglassStartIcon}
           title="Frequency cap"
-          description="Limit how often a single wallet sees this campaign."
+          description="Limit how often a single user sees this campaign."
         >
           <div className="grid grid-cols-2 gap-3">
             <TextField
@@ -144,7 +107,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
               min={1}
               placeholder="e.g. 5"
               suffix="impr."
-              hint="Per wallet"
+              hint="Per user"
             />
             <TextField
               label="Per window"
@@ -168,7 +131,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
             label=""
             value={state.brandSafety}
             onChange={(v) => update({ brandSafety: v })}
-            placeholder="rug, scam, hack, gambling, adult"
+            placeholder="scam, gambling, adult, violence"
             hint="Comma-separated keywords"
             span={2}
           />

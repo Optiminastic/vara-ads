@@ -29,7 +29,7 @@ type SupportedAdType = Extract<
   | "VIDEO_IN_STREAM"
   | "NATIVE"
   | "APP_INSTALL"
-  | "CATALOG_NFT"
+  | "HTML5"
 >
 
 interface AdTypeMeta {
@@ -56,12 +56,12 @@ const AD_TYPE_META: Record<SupportedAdType, AdTypeMeta> = {
   },
   APP_INSTALL: {
     label: "App Install",
-    description: "Drive dApp / wallet-app installs.",
+    description: "Drive mobile app installs.",
     available: false,
   },
-  CATALOG_NFT: {
-    label: "NFT Catalog",
-    description: "Dynamic NFT or token listings from a feed.",
+  HTML5: {
+    label: "HTML5",
+    description: "Interactive rich-media banner bundles.",
     available: false,
   },
 }
