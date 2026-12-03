@@ -2,7 +2,7 @@ import Link from "next/link"
 import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { formatInr, formatCompact } from "@/lib/money"
 import { verticalLabel } from "@/lib/campaignOptions"
 import { parseRange, rangeSinceDate, rangeShortLabel } from "@/lib/dateRange"
@@ -28,7 +28,7 @@ interface PageProps {
 export default async function DashboardPage({ searchParams }: PageProps): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const params = await searchParams
   const rangeDays = parseRange(params["range"])

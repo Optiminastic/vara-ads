@@ -2,7 +2,7 @@ import Link from "next/link"
 import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
@@ -24,7 +24,7 @@ const FORMAT_STYLE: Record<CreativeFormat, string> = {
 export default async function AdsPage({ searchParams }: PageProps): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const { campaign: campaignFilter } = await searchParams
 

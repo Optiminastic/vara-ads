@@ -1,4 +1,5 @@
 import type { Campaign, Targeting, Creative } from "@prisma/client"
+import { objectiveLabel } from "@/lib/campaignOptions"
 import { formatInr, formatCompact } from "@/lib/money"
 import { DeviceRow, GeoRow } from "./TargetingRows"
 import { CampaignTabHeader } from "./CampaignTabHeader"
@@ -107,7 +108,7 @@ export function CampaignOverview({ campaign, metrics, rangeDays = 30 }: Props): 
 
       <SectionCard icon={GearIcon} title="Configuration">
         <div className="grid grid-cols-2 gap-x-6 gap-y-3 lg:grid-cols-4">
-          <Field label="Objective" value={campaign.objective.replace(/_/g, " ").toLowerCase()} capitalize />
+          <Field label="Objective" value={objectiveLabel(campaign.objective)} />
           <Field label="Pricing" value={campaign.pricingModel} />
           <Field label="Bid strategy" value={campaign.bidStrategy.replace(/_/g, " ").toLowerCase()} capitalize />
           <Field label="Pacing" value={campaign.pacing.toLowerCase()} capitalize />

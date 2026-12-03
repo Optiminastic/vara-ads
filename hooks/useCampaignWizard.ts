@@ -13,7 +13,7 @@ import type {
   Pacing,
 } from "@prisma/client"
 import { createCampaignWizard } from "@/services/campaigns"
-import { getTemplate } from "@/lib/campaignTemplates"
+import { getObjectivePreset } from "@/lib/campaignTemplates"
 import { setupChecks, setupScore, type SetupCheck } from "@/lib/campaignSmart"
 import {
   INITIAL_WIZARD,
@@ -60,7 +60,6 @@ export interface WizardHook {
   state: WizardState
   error: string
   loading: boolean
-  templateId: string
   savedAt: number | null
   saving: boolean
   checks: SetupCheck[]
@@ -73,7 +72,7 @@ export interface WizardHook {
   addAd: () => void
   removeAd: (id: string) => void
   updateAd: (id: string, patch: Partial<Omit<AdDraftForm, "id">>) => void
-  applyTemplate: (id: string) => void
+  applyObjective: (objective: Objective) => void
   restoreDraft: () => void
   discardDraft: () => void
   submit: () => Promise<void>
@@ -101,7 +100,6 @@ export function useCampaignWizard(): WizardHook {
   const [state, setState] = useState<WizardState>(INITIAL_WIZARD)
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
-  const [templateId, setTemplateId] = useState("")
   const [dirty, setDirty] = useState(false)
   const autosave = useWizardAutosave<WizardState>(state, dirty)
   const [hasDraft, setHasDraft] = useState(false)
@@ -155,14 +153,13 @@ export function useCampaignWizard(): WizardHook {
   const updateAd = (id: string, patch: Partial<Omit<AdDraftForm, "id">>): void =>
     update({ ads: state.ads.map((a) => (a.id === id ? { ...a, ...patch } : a)) })
 
-  const applyTemplate = (id: string): void => {
-    const t = getTemplate(id)
+  const applyObjective = (objective: Objective): void => {
+    const t = getObjectivePreset(objective)
     if (!t) return
-    setTemplateId(id)
     setDirty(true)
     setState((s) => ({
       ...s,
-      vertical: t.vertical, objective: t.objective,
+      objective: t.objective,
       pricingModel: t.pricingModel, bidStrategy: t.bidStrategy, pacing: t.pacing,
       budgetInr: t.budgetInr, dailyCapInr: t.dailyCapInr, bidInr: t.bidInr,
       geos: t.geos,
@@ -194,10 +191,10 @@ export function useCampaignWizard(): WizardHook {
   }
 
   return {
-    step, furthestStep, state, error, loading, templateId,
+    step, furthestStep, state, error, loading,
     savedAt: autosave.savedAt, saving: autosave.saving,
     checks, score, hasDraft,
     update, next, back, goTo, addAd, removeAd, updateAd,
-    applyTemplate, restoreDraft, discardDraft, submit,
+    applyObjective, restoreDraft, discardDraft, submit,
   }
 }

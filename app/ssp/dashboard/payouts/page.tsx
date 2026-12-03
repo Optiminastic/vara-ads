@@ -1,7 +1,6 @@
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
-import { getOrCreatePublisher } from "@/lib/publisher"
+import { requirePublisher } from "@/lib/publisher"
 import { loadPayoutPageData } from "@/lib/publisherWallet"
 import { Card, CardContent } from "@/components/ui/card"
 import { formatInr, formatCompact } from "@/lib/money"
@@ -18,9 +17,9 @@ import { StatementsTable } from "@/components/ssp/payouts/StatementsTable"
 import { PayoutsLedger } from "@/components/ssp/payouts/PayoutsLedger"
 
 export default async function PayoutsPage(): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect("/ssp/sign-in")
-  const publisher = await getOrCreatePublisher(session.user.id, session.user.name)
+  const publisher = await requirePublisher(session.user.id)
   const { wallet, earnings, statements, payouts, earnings30d } = await loadPayoutPageData(
     publisher.id,
   )
@@ -70,7 +69,7 @@ export default async function PayoutsPage(): Promise<React.JSX.Element> {
         </div>
       </div>
 
-      <PayoutBalanceCard wallet={wallet} />
+      <PayoutBalanceCard wallet={wallet} publisherId={publisher.id} isAdmin={session.user.role === "admin"} />
 
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-4">
         {stats.map(s => (

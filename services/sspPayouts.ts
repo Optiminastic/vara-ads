@@ -20,16 +20,18 @@ export async function submitWithdrawal(input: WithdrawInput): Promise<{ payout: 
   )
 }
 
-export async function finalizeStatement(): Promise<{ statement: StatementRow }> {
+// Admin-only (the API checks the admin role): closes the period for a publisher.
+export async function finalizeStatement(publisherId: string): Promise<{ statement: StatementRow }> {
   return jsonOrThrow(
     await fetch("/api/ssp/statements/finalize", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ publisherId }),
     }),
   )
 }
 
-// Marks a payout as sent, recording the bank / UPI transfer reference.
+// Admin-only (the API checks the admin role): marks a payout as sent, recording the bank / UPI transfer reference.
 export async function confirmPayout(
   id: string,
   reference: string,

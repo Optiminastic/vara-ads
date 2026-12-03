@@ -1,14 +1,12 @@
 'use client'
 
 import { useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
-import { signUp, signIn } from '@/lib/auth-client'
+import { useAuthFormError } from '@/hooks/useAuthFormError'
 import { Eye, EyeOff, Loader2, ArrowRight, Check } from 'lucide-react'
 import { AuthShell } from '@/components/auth-shell'
+import { PortalToggle } from '@/components/portal-toggle'
 
 export default function SspSignUpPage(): React.JSX.Element {
-  const router = useRouter()
 
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
@@ -16,36 +14,17 @@ export default function SspSignUpPage(): React.JSX.Element {
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState('')
+  const error = useAuthFormError()
 
-  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    setError('')
+  // Native POST to the auth host, which sets its own cookie first-party and redirects on.
+  const handleSubmit = (): void => {
     setLoading(true)
-    try {
-      const result = await signUp.email({ name, email, password })
-      if (result.error) {
-        setError(result.error.message || 'Failed to create account. Please try again.')
-      } else {
-        router.push('/ssp/onboarding')
-        router.refresh()
-      }
-    } catch {
-      setError('Something went wrong. Please try again.')
-    } finally {
-      setLoading(false)
-    }
   }
 
-  const handleGoogle = async (): Promise<void> => {
-    setError('')
+  const handleGoogle = (): void => {
     setGoogleLoading(true)
-    try {
-      await signIn.social({ provider: 'google', callbackURL: '/ssp/dashboard', newUserCallbackURL: '/ssp/onboarding' })
-    } catch {
-      setError('Google sign-up failed. Please try again.')
-      setGoogleLoading(false)
-    }
+    const query = new URLSearchParams({ portal: 'ssp', intent: 'register' })
+    window.location.assign(`/auth/social?${query}`)
   }
 
   const disabled = loading || googleLoading
@@ -54,14 +33,14 @@ export default function SspSignUpPage(): React.JSX.Element {
   return (
     <AuthShell variant="ssp">
       <div className="lg:hidden mb-6">
-        <Link href="/ssp" className="flex items-center gap-2 group w-fit">
+        <a href="/ssp" className="flex items-center gap-2 group w-fit">
           <span className="text-xl font-medium text-[#2F3037] tracking-tight group-hover:opacity-70 transition-opacity">
             Vara
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
             Publisher SSP
           </span>
-        </Link>
+        </a>
       </div>
 
       <div className="mb-6">
@@ -78,6 +57,10 @@ export default function SspSignUpPage(): React.JSX.Element {
           {error}
         </div>
       )}
+
+      <div className="mb-5">
+        <PortalToggle current="ssp" page="sign-up" />
+      </div>
 
       <button
         type="button"
@@ -118,19 +101,21 @@ export default function SspSignUpPage(): React.JSX.Element {
         <div className="flex-1 h-px bg-foreground/10" />
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form method="post" action="/auth/register" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="portal" value="ssp" />
         <div className="flex flex-col gap-1.5">
           <label className="text-[11px] font-medium text-foreground/50 uppercase tracking-[0.07em]">
             Full name
           </label>
           <input
             type="text"
+            name="name"
             value={name}
             onChange={e => setName(e.target.value)}
             className="w-full px-3.5 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-md placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
             placeholder="Jane Smith"
             required
-            disabled={disabled}
+            disabled={googleLoading}
           />
         </div>
 
@@ -140,12 +125,13 @@ export default function SspSignUpPage(): React.JSX.Element {
           </label>
           <input
             type="email"
+            name="email"
             value={email}
             onChange={e => setEmail(e.target.value)}
             className="w-full px-3.5 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-md placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
             placeholder="you@company.com"
             required
-            disabled={disabled}
+            disabled={googleLoading}
           />
         </div>
 
@@ -156,13 +142,14 @@ export default function SspSignUpPage(): React.JSX.Element {
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
+              name="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               className="w-full pl-3.5 pr-10 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-md placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
               placeholder="Min. 8 characters"
               minLength={8}
               required
-              disabled={disabled}
+              disabled={googleLoading}
             />
             <button
               type="button"
@@ -202,30 +189,30 @@ export default function SspSignUpPage(): React.JSX.Element {
 
       <p className="text-center mt-6 text-sm text-foreground/[0.48]">
         Already have an account?{' '}
-        <Link
+        <a
           href="/ssp/sign-in"
           className="text-foreground font-medium hover:text-[#2A2520] transition-colors"
         >
           Sign in
-        </Link>
+        </a>
       </p>
 
       <p className="text-center mt-4 text-xs text-foreground/[0.42]">
         Looking to buy ads?{' '}
-        <Link href="/dsp/sign-up" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/dsp/sign-up" className="underline underline-offset-2 hover:text-foreground">
           Advertiser sign up (DSP)
-        </Link>
+        </a>
       </p>
 
       <p className="text-center mt-6 text-xs text-foreground/[0.42]">
         By creating an account you agree to our{' '}
-        <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
           Terms
-        </Link>{' '}
+        </a>{' '}
         &{' '}
-        <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
           Privacy
-        </Link>
+        </a>
         .
       </p>
     </AuthShell>

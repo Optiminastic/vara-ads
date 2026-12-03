@@ -1,18 +1,17 @@
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreatePublisher } from "@/lib/publisher"
+import { requirePublisher } from "@/lib/publisher"
 import { Badge } from "@/components/ui/badge"
 import { InventoryTable } from "@/components/ssp/inventory/InventoryTable"
 import { InventoryHeader } from "@/components/ssp/inventory/InventoryHeader"
 import { numberifyMicros } from "@/components/ssp/payouts/types"
 
 export default async function InventoryPage(): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect("/ssp/sign-in")
 
-  const publisher = await getOrCreatePublisher(session.user.id, session.user.name)
+  const publisher = await requirePublisher(session.user.id)
   const placements = await prisma.placement.findMany({
     where: { publisherId: publisher.id },
     orderBy: { createdAt: "desc" },

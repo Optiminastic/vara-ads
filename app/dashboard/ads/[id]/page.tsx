@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { Card, CardContent } from "@/components/ui/card"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
 import { AdActions } from "@/components/ads/components/AdActions"
@@ -23,7 +23,7 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
   const { id } = await params
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const creative = await prisma.creative.findFirst({
     where: { id, campaign: { advertiserId: advertiser.id } },

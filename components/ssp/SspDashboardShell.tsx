@@ -1,9 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import Link from 'next/link'
-import { signOut } from '@/lib/auth-client'
+import { logoutApp } from '@/services/auth'
 import type { User } from '@prisma/client'
 import {
   LayoutDashboard,
@@ -34,13 +34,14 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Separator } from '@/components/ui/separator'
+import { WorkspaceSwitch } from '@/components/workspace-switch'
 
 const NAV = [
-  { href: '/ssp/dashboard', icon: LayoutDashboard, label: 'Overview' },
-  { href: '/ssp/dashboard/inventory', icon: Layers, label: 'Inventory' },
-  { href: '/ssp/dashboard/payouts', icon: Wallet, label: 'Payouts' },
-  { href: '/ssp/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
-  { href: '/ssp/dashboard/settings', icon: Settings, label: 'Settings' },
+  { href: '/dashboard', icon: LayoutDashboard, label: 'Overview' },
+  { href: '/dashboard/inventory', icon: Layers, label: 'Inventory' },
+  { href: '/dashboard/payouts', icon: Wallet, label: 'Payouts' },
+  { href: '/dashboard/analytics', icon: BarChart3, label: 'Analytics' },
+  { href: '/dashboard/settings', icon: Settings, label: 'Settings' },
 ] as const
 
 function initials(name: string): string {
@@ -58,19 +59,16 @@ interface Props {
 }
 
 export default function SspDashboardShell({ user, children }: Props): React.JSX.Element {
-  const router = useRouter()
   const pathname = usePathname()
   const [signingOut, setSigningOut] = useState(false)
 
   const handleSignOut = async (): Promise<void> => {
     setSigningOut(true)
-    await signOut()
-    router.push('/ssp/sign-in')
-    router.refresh()
+    window.location.assign(await logoutApp())
   }
 
   const isActive = (href: string): boolean =>
-    href === '/ssp/dashboard' ? pathname === '/ssp/dashboard' : pathname.startsWith(href)
+    href === '/dashboard' ? pathname === '/dashboard' : pathname.startsWith(href)
 
   return (
     <SidebarProvider
@@ -80,7 +78,7 @@ export default function SspDashboardShell({ user, children }: Props): React.JSX.
     >
       <Sidebar collapsible="icon" className="border-r border-border">
         <SidebarHeader className="h-11 px-3 py-0 flex-row items-center gap-2 border-b border-border shadow-[0_1px_0_rgba(255,255,255,0.6)]">
-          <Link href="/ssp/dashboard" className="flex items-center gap-2 min-w-0">
+          <Link href="/dashboard" className="flex items-center gap-2 min-w-0">
             <div className="flex h-5 w-5 items-center justify-center rounded-[5px] text-[10px] font-bold shadow-[0_0_0_2px_rgba(255,255,255,0.08)_inset] shrink-0">
               V
             </div>
@@ -159,7 +157,10 @@ export default function SspDashboardShell({ user, children }: Props): React.JSX.
               className="h-7 pl-7 text-xs bg-white border-border focus-visible:border-ring focus-visible:ring-foreground/[0.06]"
             />
           </div>
-          <Button variant="ghost" size="icon" className="ml-auto h-7 w-7 relative hover:bg-muted">
+          <div className="ml-auto">
+            <WorkspaceSwitch to="dsp" />
+          </div>
+          <Button variant="ghost" size="icon" className="h-7 w-7 relative hover:bg-muted">
             <Bell className="size-3.5 text-foreground" />
             <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-destructive ring-2 ring-background" />
           </Button>

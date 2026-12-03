@@ -38,7 +38,7 @@ export function StatementsTable({ statements }: Props): React.JSX.Element {
           {statements.map(s => (
             <li key={s.id} className="group hover:bg-[#F7F5F3]/60 transition-colors">
               <Link
-                href={`/ssp/dashboard/payouts/${s.id}`}
+                href={`/dashboard/payouts/${s.id}`}
                 className="grid grid-cols-[minmax(0,1fr)_auto_auto_auto_auto] items-center gap-4 px-4 py-2.5"
               >
                 <div className="min-w-0">

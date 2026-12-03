@@ -13,6 +13,7 @@ export const CreateAdGroupSchema = z.object({
   endDate: z.coerce.date().optional(),
   geos: z.array(z.string().length(2)).default([]),
   deviceTypes: z.array(z.nativeEnum(DeviceType)).default([]),
+  audienceId: z.string().min(1).optional(),
 })
 export type CreateAdGroupInput = z.infer<typeof CreateAdGroupSchema>
 

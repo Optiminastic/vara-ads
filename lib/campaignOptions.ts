@@ -7,10 +7,17 @@ export interface CampaignOption<T extends string> {
 }
 
 export const OBJECTIVE_OPTIONS: CampaignOption<Objective>[] = [
-  { value: "AWARENESS", label: "Awareness", desc: "Optimize for reach & impressions" },
-  { value: "TRAFFIC", label: "Traffic", desc: "Drive visits to your website or app" },
-  { value: "CONVERSIONS", label: "Conversions", desc: "Drive sign-ups, purchases and leads" },
+  { value: "AWARENESS", label: "Brand Awareness", desc: "Get your brand recognised and remembered" },
+  { value: "CONVERSIONS", label: "Sales / Conversions", desc: "Purchases, sign-ups and checkouts" },
+  { value: "LEADS", label: "Lead Generation", desc: "Collect contact details and enquiries" },
+  { value: "TRAFFIC", label: "Traffic", desc: "Send visitors to a specific page" },
 ]
+
+const OBJECTIVE_LABELS = new Map<string, string>(OBJECTIVE_OPTIONS.map((o) => [o.value, o.label]))
+
+export function objectiveLabel(v: string): string {
+  return OBJECTIVE_LABELS.get(v) ?? v
+}
 
 export const VERTICAL_OPTIONS: CampaignOption<Vertical>[] = [
   { value: "ECOMMERCE", label: "E-commerce", desc: "Online stores and marketplaces" },

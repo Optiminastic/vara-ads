@@ -1,11 +1,11 @@
 'use client'
 
 import { Suspense, useState } from 'react'
-import { useRouter, useSearchParams } from 'next/navigation'
-import Link from 'next/link'
-import { signIn } from '@/lib/auth-client'
+import { useSearchParams } from 'next/navigation'
+import { useAuthFormError } from '@/hooks/useAuthFormError'
 import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react'
 import { AuthShell } from '@/components/auth-shell'
+import { PortalToggle } from '@/components/portal-toggle'
 
 export default function DspSignInPage(): React.JSX.Element {
   return (
@@ -22,45 +22,27 @@ export default function DspSignInPage(): React.JSX.Element {
 }
 
 function DspSignInForm(): React.JSX.Element {
-  const router = useRouter()
   const searchParams = useSearchParams()
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard'
+  // Carried through the auth host so login resumes a pending authorize request.
+  const continueUrl = searchParams.get('continue') ?? ''
+  const next = searchParams.get('next') ?? ''
 
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
-  const [error, setError] = useState('')
+  const error = useAuthFormError()
 
-  const handleSubmit = async (e: React.FormEvent): Promise<void> => {
-    e.preventDefault()
-    setError('')
+  // Native POST to the auth host, which sets its own cookie first-party and redirects on.
+  const handleSubmit = (): void => {
     setLoading(true)
-    try {
-      const result = await signIn.email({ email, password })
-      if (result.error) {
-        setError(result.error.message || 'Invalid credentials. Please try again.')
-      } else {
-        router.push(callbackUrl)
-        router.refresh()
-      }
-    } catch {
-      setError('Something went wrong. Please try again.')
-    } finally {
-      setLoading(false)
-    }
   }
 
-  const handleGoogle = async (): Promise<void> => {
-    setError('')
+  const handleGoogle = (): void => {
     setGoogleLoading(true)
-    try {
-      await signIn.social({ provider: 'google', callbackURL: callbackUrl, newUserCallbackURL: '/onboarding' })
-    } catch {
-      setError('Google sign-in failed. Please try again.')
-      setGoogleLoading(false)
-    }
+    const query = new URLSearchParams({ portal: 'dsp', intent: 'login', continue: continueUrl, next })
+    window.location.assign(`/auth/social?${query}`)
   }
 
   const disabled = loading || googleLoading
@@ -68,14 +50,14 @@ function DspSignInForm(): React.JSX.Element {
   return (
     <AuthShell variant="dsp">
       <div className="lg:hidden mb-6">
-        <Link href="/dsp" className="flex items-center gap-2 group w-fit">
+        <a href="/dsp" className="flex items-center gap-2 group w-fit">
           <span className="text-xl font-medium text-[#2F3037] tracking-tight group-hover:opacity-70 transition-opacity">
             Vara
           </span>
           <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
             Advertiser DSP
           </span>
-        </Link>
+        </a>
       </div>
 
       <div className="mb-6">
@@ -92,6 +74,10 @@ function DspSignInForm(): React.JSX.Element {
           {error}
         </div>
       )}
+
+      <div className="mb-5">
+        <PortalToggle current="dsp" page="sign-in" />
+      </div>
 
       <button
         type="button"
@@ -132,41 +118,43 @@ function DspSignInForm(): React.JSX.Element {
         <div className="flex-1 h-px bg-foreground/10" />
       </div>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+      <form method="post" action="/auth/login" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="portal" value="dsp" />
+        <input type="hidden" name="continue" value={continueUrl} />
+        <input type="hidden" name="next" value={next} />
         <div className="flex flex-col gap-1.5">
           <label className="text-[11px] font-medium text-foreground/50 uppercase tracking-[0.07em]">
             Email address
           </label>
           <input
             type="email"
+            name="email"
             value={email}
             onChange={e => setEmail(e.target.value)}
             className="w-full px-3.5 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-[6px] placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
             placeholder="you@company.com"
             required
-            disabled={disabled}
+            disabled={googleLoading}
           />
         </div>
 
         <div className="flex flex-col gap-1.5">
           <label className="flex justify-between items-center text-[11px] font-medium text-foreground/50 uppercase tracking-[0.07em]">
             <span>Password</span>
-            <Link
-              href="/forgot-password"
-              className="text-foreground/50 text-xs font-normal normal-case tracking-normal hover:text-foreground transition-colors"
-            >
-              Forgot password?
-            </Link>
+            <span className="text-foreground/50 text-xs font-normal normal-case tracking-normal hover:text-foreground transition-colors" title="Password reset isn't available yet. Contact support if you can't sign in.">
+              Password reset coming soon
+            </span>
           </label>
           <div className="relative">
             <input
               type={showPassword ? 'text' : 'password'}
+              name="password"
               value={password}
               onChange={e => setPassword(e.target.value)}
               className="w-full pl-3.5 pr-10 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-[6px] placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
               placeholder="••••••••"
               required
-              disabled={disabled}
+              disabled={googleLoading}
             />
             <button
               type="button"
@@ -198,30 +186,30 @@ function DspSignInForm(): React.JSX.Element {
 
       <p className="text-center mt-6 text-sm text-foreground/[0.48]">
         Don&apos;t have an account?{' '}
-        <Link
+        <a
           href="/dsp/sign-up"
           className="text-foreground font-medium hover:text-[#2A2520] transition-colors"
         >
           Create one
-        </Link>
+        </a>
       </p>
 
       <p className="text-center mt-4 text-xs text-foreground/[0.42]">
         Looking for the publisher platform?{' '}
-        <Link href="/ssp/sign-in" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/ssp/sign-in" className="underline underline-offset-2 hover:text-foreground">
           SSP sign in
-        </Link>
+        </a>
       </p>
 
       <p className="text-center mt-6 text-xs text-foreground/[0.42]">
         By signing in you agree to our{' '}
-        <Link href="/terms" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
           Terms
-        </Link>{' '}
+        </a>{' '}
         &{' '}
-        <Link href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+        <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
           Privacy
-        </Link>
+        </a>
         .
       </p>
     </AuthShell>

@@ -5,6 +5,7 @@ import type { Campaign } from "@prisma/client"
 import { Button } from "@/components/ui/button"
 import { useAdGroupForm } from "@/hooks/useAdGroupForm"
 import { AdGroupStepBasics } from "./AdGroupStepBasics"
+import type { AudienceOption } from "./AdGroupAudiencePicker"
 import { AdGroupStepSettings } from "./AdGroupStepSettings"
 import {
   NavAdGroupsIcon,
@@ -63,12 +64,16 @@ function StepDot({ step, index, current, furthest, onClick }: DotProps): React.J
 
 interface Props {
   campaigns: Pick<Campaign, "id" | "name">[]
+  audiences: AudienceOption[]
   defaultCampaignId?: string
+  audienceId?: string
+  resume?: boolean
 }
 
-export function AdGroupForm({ campaigns, defaultCampaignId = "" }: Props): React.JSX.Element {
+export function AdGroupForm({ campaigns, audiences, defaultCampaignId = "", audienceId, resume }: Props): React.JSX.Element {
   const router = useRouter()
-  const { step, furthestStep, state, error, loading, update, next, back, goTo, submit } = useAdGroupForm(defaultCampaignId)
+  const { step, furthestStep, state, error, loading, update, next, back, goTo, submit, createAudience } =
+    useAdGroupForm({ defaultCampaignId, ...(audienceId && { audienceId }), ...(resume && { resume }) })
 
   return (
     <div className="flex flex-col gap-3 max-w-2xl">
@@ -80,7 +85,9 @@ export function AdGroupForm({ campaigns, defaultCampaignId = "" }: Props): React
         </div>
       </div>
 
-      {step === 1 && <AdGroupStepBasics state={state} update={update} campaigns={campaigns} />}
+      {step === 1 && (
+        <AdGroupStepBasics state={state} update={update} campaigns={campaigns} audiences={audiences} onCreateAudience={createAudience} />
+      )}
       {step === 2 && <AdGroupStepSettings state={state} update={update} />}
 
       {error && (

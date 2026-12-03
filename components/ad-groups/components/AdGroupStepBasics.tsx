@@ -12,11 +12,14 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
+import { AdGroupAudiencePicker, type AudienceOption } from "./AdGroupAudiencePicker"
 
 interface Props {
   state: AdGroupFormState
   update: (patch: Partial<AdGroupFormState>) => void
   campaigns: Pick<Campaign, "id" | "name">[]
+  audiences: AudienceOption[]
+  onCreateAudience: () => void
 }
 
 type StatusOption = { value: "DRAFT" | "ACTIVE"; label: string; desc: string }
@@ -38,7 +41,7 @@ function Section({ title, desc, children }: { title: string; desc?: string; chil
   )
 }
 
-export function AdGroupStepBasics({ state, update, campaigns }: Props): React.JSX.Element {
+export function AdGroupStepBasics({ state, update, campaigns, audiences, onCreateAudience }: Props): React.JSX.Element {
   return (
     <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
       <CardContent className="p-4 space-y-3">
@@ -66,6 +69,15 @@ export function AdGroupStepBasics({ state, update, campaigns }: Props): React.JS
               span={2}
             />
           </div>
+        </Section>
+
+        <Section title="Audience" desc="Who this ad group should reach.">
+          <AdGroupAudiencePicker
+            audiences={audiences}
+            value={state.audienceId}
+            onChange={(audienceId) => update({ audienceId })}
+            onCreateNew={onCreateAudience}
+          />
         </Section>
 
         <Section title="Status" desc="Drafts won't serve until activated.">

@@ -2,7 +2,7 @@ import { Suspense } from "react"
 import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { loadWalletPageData } from "@/lib/wallet"
 import { Badge } from "@/components/ui/badge"
 import { AccountOverview } from "@/components/settings/AccountOverview"
@@ -13,7 +13,7 @@ import { businessTypeLabel } from "@/components/onboarding/types"
 export default async function SettingsPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const since = new Date()
   since.setDate(since.getDate() - 30)

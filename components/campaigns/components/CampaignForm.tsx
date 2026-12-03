@@ -165,8 +165,7 @@ export function CampaignForm(): React.JSX.Element {
         {w.step === 1 && (
           <WizardStepCampaign
             state={w.state}
-            templateId={w.templateId}
-            applyTemplate={w.applyTemplate}
+            applyObjective={w.applyObjective}
             update={w.update}
           />
         )}

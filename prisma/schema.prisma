@@ -18,6 +18,9 @@ model User {
   email         String   @unique
   emailVerified Boolean  @default(false)
   image         String?
+  // "user" or "admin". Admin-only payout operations are enforced by the Rust API.
+  // Set manually in the database; never settable through sign-up.
+  role          String   @default("user")
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -50,6 +53,29 @@ model Session {
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  // Two kinds of row, told apart explicitly (DB CHECK constraint
+  // session_type_check enforces the combinations):
+  //  - 'login'  : a Better Auth sign-in on varaads.com. The column DEFAULT, so
+  //               every row Better Auth creates is one. Lives <= 10 minutes,
+  //               bound once to a target app (loginTarget), consumed by
+  //               /auth/authorize. Never accepted by the apps or the API.
+  //  - 'app'    : an independent DSP or SSP session (activeWorkspace), created
+  //               only by /auth/callback. Own cookie, expiry and logout.
+  //  - 'legacy' : rows from the old parent/child design; rejected everywhere.
+  sessionType String  @default("login")
+  loginTarget String?
+
+  // Unused since independent sessions (kept so no column is dropped). The FK
+  // is ON DELETE SET NULL, so deleting any row can never cascade to another.
+  parentSessionId String?
+  parent          Session?  @relation("SessionHandoff", fields: [parentSessionId], references: [id], onDelete: SetNull)
+  children        Session[] @relation("SessionHandoff")
+
+  // App sessions: the workspace ('dsp' | 'ssp') this session belongs to.
+  activeWorkspace String?
+
+  @@index([parentSessionId])
+  @@index([userId, sessionType])
   @@map("session")
 }
 
@@ -80,7 +106,18 @@ model Verification {
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 
+  @@index([identifier])
   @@map("verification")
+}
+
+// Better Auth rate limiter storage (database-backed so limits hold across serverless instances).
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
 }
 
 // ===================== Vara Ads DSP =====================
@@ -100,6 +137,7 @@ model Advertiser {
   campaigns      Campaign[]
   wallet         Wallet?
   assets         Asset[]
+  audiences      Audience[]
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -376,13 +414,16 @@ model AdGroup {
   dailyCapMicros BigInt?
   startDate      DateTime?
   endDate        DateTime?
+  audienceId     String?
   campaign       Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  audience       Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
   targeting      AdGroupTargeting?
   ads            Ad[]
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
   @@index([campaignId])
+  @@index([audienceId])
   @@map("ad_group")
 }
 
@@ -421,6 +462,22 @@ model Creative {
 // role each asset plays in the ad (PRIMARY_IMAGE, HEADLINE_1, etc.). The
 // legacy `Creative` model is kept alongside for backward compatibility while
 // we migrate; the RTB engine prefers `Ad` rows when present.
+
+/// A saved, reusable targeting audience (DSP). `rules` is one JSON document
+/// (geo, devices, os, browsers, languages, schedule), validated by the Rust API.
+model Audience {
+  id           String     @id @default(cuid())
+  advertiserId String
+  name         String
+  rules        Json
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  adGroups     AdGroup[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([advertiserId, createdAt])
+  @@map("audience")
+}
 
 model Asset {
   id              String      @id @default(cuid())
@@ -639,6 +696,7 @@ enum Objective {
   AWARENESS
   TRAFFIC
   CONVERSIONS
+  LEADS
 }
 
 enum PricingModel {

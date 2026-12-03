@@ -1,12 +1,13 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { auth } from '@/lib/auth'
+import { getCachedSession } from '@/lib/session'
+import { requirePublisher } from '@/lib/publisher'
 import { SspOnboardingFlow } from '@/components/ssp/onboarding/SspOnboardingFlow'
 
 export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect('/ssp/sign-in')
+  await requirePublisher(session.user.id)
 
   return (
     <div className="min-h-screen bg-[#FBF9F6] font-sans relative">

@@ -1,19 +1,20 @@
 import type {
   DeviceType,
   Objective,
-  Vertical,
   PricingModel,
   BidStrategy,
   Pacing,
 } from "@prisma/client"
 
-export interface TemplatePreset {
-  id: string
+// Campaign objectives shown as cards in step 1 of the campaign wizard.
+// Picking one sets the objective and fills sensible bidding, budget and
+// targeting defaults for it; everything stays editable in later steps.
+
+export interface ObjectivePreset {
+  objective: Objective
   label: string
   tagline: string
   blurb: string
-  vertical: Vertical
-  objective: Objective
   pricingModel: PricingModel
   bidStrategy: BidStrategy
   pacing: Pacing
@@ -28,14 +29,14 @@ export interface TemplatePreset {
   highlights: string[]
 }
 
-export const CAMPAIGN_TEMPLATES: TemplatePreset[] = [
+const BRAND_SAFETY = "scam, gambling, adult, violence"
+
+export const OBJECTIVE_PRESETS: ObjectivePreset[] = [
   {
-    id: "product-launch",
-    label: "Product Launch",
-    tagline: "Build buzz for a new launch",
-    blurb: "Awareness focus, CPM bidding, broad reach across desktop and mobile.",
-    vertical: "TECHNOLOGY",
     objective: "AWARENESS",
+    label: "Brand Awareness",
+    tagline: "Get recognised and remembered",
+    blurb: "Introduce your brand or a new product to as many people as possible so they recognise and remember you.",
     pricingModel: "CPM",
     bidStrategy: "AUTO",
     pacing: "STANDARD",
@@ -46,71 +47,65 @@ export const CAMPAIGN_TEMPLATES: TemplatePreset[] = [
     deviceTypes: ["DESKTOP", "MOBILE"],
     freqCap: "5",
     freqHours: "24",
-    brandSafety: "scam, gambling, adult, violence",
-    highlights: ["Maximize reach", "Predictable CPM", "Desktop + mobile"],
+    brandSafety: BRAND_SAFETY,
+    highlights: ["Maximum reach", "Predictable CPM", "Desktop + mobile"],
   },
   {
-    id: "sale-event",
-    label: "Sale Event",
-    tagline: "Drive traffic for a limited-time sale",
-    blurb: "Click-focused bidding with accelerated pacing for a short sale window.",
-    vertical: "ECOMMERCE",
-    objective: "TRAFFIC",
-    pricingModel: "CPC",
-    bidStrategy: "AUTO",
-    pacing: "ACCELERATED",
-    budgetInr: "25000",
-    dailyCapInr: "",
-    bidInr: "8",
-    geos: "IN",
-    deviceTypes: ["MOBILE"],
-    freqCap: "8",
-    freqHours: "12",
-    brandSafety: "scam, gambling, adult, violence",
-    highlights: ["Burst traffic", "Mobile-first", "Accelerated pacing"],
-  },
-  {
-    id: "lead-generation",
-    label: "Lead Generation",
-    tagline: "Collect sign-ups and leads",
-    blurb: "Conversion bidding, even pacing, high-intent desktop audiences.",
-    vertical: "FINANCE",
     objective: "CONVERSIONS",
+    label: "Sales / Conversions",
+    tagline: "Drive purchases and sign-ups",
+    blurb: "Get people to buy a product, sign up, or complete a checkout on your website or store.",
+    pricingModel: "CPA",
+    bidStrategy: "MAX_CONVERSIONS",
+    pacing: "STANDARD",
+    budgetInr: "40000",
+    dailyCapInr: "4000",
+    bidInr: "150",
+    geos: "IN",
+    deviceTypes: ["DESKTOP", "MOBILE"],
+    freqCap: "4",
+    freqHours: "24",
+    brandSafety: BRAND_SAFETY,
+    highlights: ["Pay per sale", "Checkout focused", "Optimised bids"],
+  },
+  {
+    objective: "LEADS",
+    label: "Lead Generation",
+    tagline: "Collect contact details",
+    blurb: "Collect phone numbers, emails or form submissions from potential customers who want more info or a quote.",
     pricingModel: "CPA",
     bidStrategy: "TARGET_CPA",
     pacing: "EVEN",
-    budgetInr: "40000",
+    budgetInr: "30000",
     dailyCapInr: "2000",
-    bidInr: "150",
-    geos: "IN, AE, SG",
-    deviceTypes: ["DESKTOP"],
+    bidInr: "120",
+    geos: "IN",
+    deviceTypes: ["DESKTOP", "MOBILE"],
     freqCap: "4",
     freqHours: "24",
-    brandSafety: "scam, gambling, adult, violence",
-    highlights: ["Pay for results", "High-intent audiences", "Steady pacing"],
+    brandSafety: BRAND_SAFETY,
+    highlights: ["Pay per lead", "High-intent audiences", "Steady pacing"],
   },
   {
-    id: "app-growth",
-    label: "App Growth",
-    tagline: "Acquire active users",
-    blurb: "Awareness and install mix across mobile inventory.",
-    vertical: "GAMING",
-    objective: "CONVERSIONS",
-    pricingModel: "CPM",
+    objective: "TRAFFIC",
+    label: "Traffic",
+    tagline: "Send visitors to a page",
+    blurb: "Send people from an ad to a specific webpage, blog post or landing page.",
+    pricingModel: "CPC",
     bidStrategy: "AUTO",
-    pacing: "STANDARD",
-    budgetInr: "20000",
-    dailyCapInr: "1500",
-    bidInr: "90",
-    geos: "",
-    deviceTypes: ["MOBILE"],
-    freqCap: "6",
-    freqHours: "24",
-    brandSafety: "scam, gambling, adult, violence",
-    highlights: ["Worldwide reach", "Mobile inventory", "Balanced pacing"],
+    pacing: "EVEN",
+    budgetInr: "25000",
+    dailyCapInr: "2500",
+    bidInr: "8",
+    geos: "IN",
+    deviceTypes: ["MOBILE", "DESKTOP"],
+    freqCap: "8",
+    freqHours: "12",
+    brandSafety: BRAND_SAFETY,
+    highlights: ["Pay per click", "Landing-page visits", "Mobile-first"],
   },
 ]
 
-export function getTemplate(id: string): TemplatePreset | undefined {
-  return CAMPAIGN_TEMPLATES.find((t) => t.id === id)
+export function getObjectivePreset(objective: string): ObjectivePreset | undefined {
+  return OBJECTIVE_PRESETS.find((p) => p.objective === objective)
 }

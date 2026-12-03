@@ -1,4 +1,5 @@
 import type { WizardState } from "@/hooks/useCampaignWizard"
+import { objectiveLabel, verticalLabel } from "@/lib/campaignOptions"
 import { formatInr, inrToMicros } from "@/lib/money"
 import {
   SpendIcon,
@@ -81,9 +82,8 @@ export function WizardReviewHero({ state }: Props): React.JSX.Element {
           <h2 className="text-base font-medium text-[#37322F] tracking-tight mt-0.5">
             {state.name || "Untitled campaign"}
           </h2>
-          <p className="text-[11px] text-muted-foreground mt-0.5 capitalize">
-            {state.objective.replace(/_/g, " ").toLowerCase()} ·{" "}
-            {state.vertical.replace(/_/g, " ").toLowerCase()}
+          <p className="text-[11px] text-muted-foreground mt-0.5">
+            {objectiveLabel(state.objective)} · {verticalLabel(state.vertical)}
           </p>
         </div>
         <span

@@ -1,7 +1,7 @@
 import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { AdForm } from "@/components/ads/components/AdForm"
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 export default async function NewAdPage({ searchParams }: Props): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
   const { campaign: defaultCampaignId = "" } = await searchParams
 
   const campaigns = await prisma.campaign.findMany({

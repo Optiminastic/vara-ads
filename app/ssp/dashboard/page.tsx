@@ -1,9 +1,8 @@
 import Link from 'next/link'
-import { auth } from '@/lib/auth'
-import { headers } from 'next/headers'
+import { getCachedSession } from '@/lib/session'
 import { redirect } from 'next/navigation'
 import { prisma } from '@/lib/prisma'
-import { getOrCreatePublisher } from '@/lib/publisher'
+import { requirePublisher } from '@/lib/publisher'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -65,10 +64,10 @@ interface StatCard {
 }
 
 export default async function SspDashboardPage(): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect('/ssp/sign-in')
 
-  const publisher = await getOrCreatePublisher(session.user.id, session.user.name)
+  const publisher = await requirePublisher(session.user.id)
   const wallet = await getOrCreatePublisherWallet(publisher.id)
   const since = new Date()
   since.setUTCDate(since.getUTCDate() - 30)
@@ -143,7 +142,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
           size="sm"
           className="h-8 gap-1.5 text-xs rounded-full px-4 bg-[#37322F] text-[#FAFAF8] hover:bg-[#2A2520] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(55,50,47,0.18)]"
         >
-          <Link href="/ssp/dashboard/inventory">
+          <Link href="/dashboard/inventory">
             <Sparkles className="size-3" />
             Add placement
           </Link>
@@ -190,7 +189,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
               size="sm"
               className="h-6 gap-1 text-[10px] hover:bg-[#F0ECE6]"
             >
-              <Link href="/ssp/dashboard/inventory">
+              <Link href="/dashboard/inventory">
                 View all <ArrowUpRight className="size-2.5" />
               </Link>
             </Button>
@@ -201,7 +200,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
                 <p className="text-[11px] text-muted-foreground">
                   No placements yet.{' '}
                   <Link
-                    href="/ssp/dashboard/inventory"
+                    href="/dashboard/inventory"
                     className="underline text-[#37322F] hover:no-underline"
                   >
                     Create your first
@@ -231,7 +230,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
               size="sm"
               className="h-6 gap-1 text-[10px] hover:bg-[#F0ECE6]"
             >
-              <Link href="/ssp/dashboard/payouts">
+              <Link href="/dashboard/payouts">
                 Ledger <ArrowUpRight className="size-2.5" />
               </Link>
             </Button>
@@ -241,7 +240,7 @@ export default async function SspDashboardPage(): Promise<React.JSX.Element> {
               <div className="px-4 py-8 text-center text-[11px] text-muted-foreground">
                 No payouts yet.{' '}
                 <Link
-                  href="/ssp/dashboard/payouts"
+                  href="/dashboard/payouts"
                   className="underline text-[#37322F] hover:no-underline"
                 >
                   Request a payout

@@ -1,14 +1,13 @@
-import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { auth } from '@/lib/auth'
-import { getOrCreateAdvertiser } from '@/lib/advertiser'
+import { getCachedSession } from '@/lib/session'
+import { requireAdvertiser } from '@/lib/advertiser'
 import { OnboardingFlow } from '@/components/onboarding/OnboardingFlow'
 
 export default async function OnboardingPage(): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect('/')
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
   if (advertiser.onboardedAt) redirect('/dashboard')
 
   return (

@@ -4,16 +4,15 @@ import type { Objective, Vertical } from "@prisma/client"
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { Card, CardContent } from "@/components/ui/card"
 import { TextField, SelectField, TextareaField } from "./form-fields"
-import { QuickstartTemplates } from "./QuickstartTemplates"
+import { ObjectiveCards } from "./ObjectiveCards"
 import { RecommendedBadge } from "./RecommendedBadge"
 import { recommendationsFor } from "@/lib/campaignSmart"
-import { OBJECTIVE_OPTIONS, VERTICAL_OPTIONS } from "@/lib/campaignOptions"
+import { VERTICAL_OPTIONS } from "@/lib/campaignOptions"
 import { IdBadgeIcon, PlayIcon } from "@/icons"
 
 interface Props {
   state: WizardState
-  templateId: string
-  applyTemplate: (id: string) => void
+  applyObjective: (objective: Objective) => void
   update: (patch: Partial<WizardState>) => void
 }
 
@@ -55,21 +54,24 @@ interface ObjectiveTipProps {
 
 function ObjectiveTip({ rationale }: ObjectiveTipProps): React.JSX.Element {
   return (
-    <p className="rounded-md border border-[#E0D4FF] bg-[#F5EFFF] px-2 py-1.5 text-[10px] leading-snug text-[#5B21B6] col-span-2">
+    <p className="rounded-md border border-[#E0D4FF] bg-[#F5EFFF] px-2 py-1.5 text-[10px] leading-snug text-[#5B21B6]">
       <span className="font-semibold">Tip · </span>
       <span className="opacity-80">{rationale}</span>
     </p>
   )
 }
 
-export function WizardStepCampaign({ state, templateId, applyTemplate, update }: Props): React.JSX.Element {
+export function WizardStepCampaign({ state, applyObjective, update }: Props): React.JSX.Element {
   const recs = recommendationsFor(state.objective)
 
   return (
     <div className="space-y-3">
       <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
         <CardContent className="p-4">
-          <QuickstartTemplates selectedId={templateId} onSelect={applyTemplate} />
+          <ObjectiveCards selected={state.objective} onSelect={applyObjective} />
+          <div className="mt-3">
+            <ObjectiveTip rationale={recs.rationale} />
+          </div>
         </CardContent>
       </Card>
 
@@ -86,18 +88,12 @@ export function WizardStepCampaign({ state, templateId, applyTemplate, update }:
                 span={2}
               />
               <SelectField
-                label="Objective"
-                value={state.objective}
-                onChange={(v) => update({ objective: v as Objective })}
-                options={OBJECTIVE_OPTIONS}
-              />
-              <SelectField
                 label="Vertical"
                 value={state.vertical}
                 onChange={(v) => update({ vertical: v as Vertical })}
                 options={VERTICAL_OPTIONS}
+                span={2}
               />
-              <ObjectiveTip rationale={recs.rationale} />
               <TextareaField
                 label="Description"
                 value={state.description}

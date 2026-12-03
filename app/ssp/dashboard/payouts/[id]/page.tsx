@@ -1,9 +1,8 @@
 import Link from "next/link"
-import { auth } from "@/lib/auth"
-import { headers } from "next/headers"
+import { getCachedSession } from "@/lib/session"
 import { redirect, notFound } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreatePublisher } from "@/lib/publisher"
+import { requirePublisher } from "@/lib/publisher"
 import { getOrCreatePublisherWallet } from "@/lib/publisherWallet"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -33,9 +32,9 @@ function dateLabel(d: Date): string {
 export default async function StatementDetailPage({
   params,
 }: PageProps): Promise<React.JSX.Element> {
-  const session = await auth.api.getSession({ headers: await headers() })
+  const session = await getCachedSession()
   if (!session) redirect("/ssp/sign-in")
-  const publisher = await getOrCreatePublisher(session.user.id, session.user.name)
+  const publisher = await requirePublisher(session.user.id)
   const wallet = await getOrCreatePublisherWallet(publisher.id)
   const { id } = await params
 
@@ -66,7 +65,7 @@ export default async function StatementDetailPage({
           size="sm"
           className="h-7 gap-1 text-xs hover:bg-[#F0ECE6]"
         >
-          <Link href="/ssp/dashboard/payouts">
+          <Link href="/dashboard/payouts">
             <ChevronLeftIcon className="size-3" />
             Back to payouts
           </Link>

@@ -13,22 +13,25 @@ import { MIN_PAYOUT_INR, type PublisherWalletView } from "./types"
 
 interface Props {
   wallet: PublisherWalletView
+  publisherId: string
+  /** Only admins may close a period. Display hint only: the API enforces it. */
+  isAdmin: boolean
 }
 
-export function PayoutBalanceCard({ wallet }: Props): React.JSX.Element {
+export function PayoutBalanceCard({ wallet, publisherId, isAdmin }: Props): React.JSX.Element {
   const router = useRouter()
   const [open, setOpen] = useState(false)
   const [finalizing, setFinalizing] = useState(false)
   const [finalizeError, setFinalizeError] = useState<string | null>(null)
   const canWithdraw = wallet.availableMicros >= inrToMicros(MIN_PAYOUT_INR)
-  const canFinalize = wallet.pendingMicros > 0
+  const canFinalize = isAdmin && wallet.pendingMicros > 0
 
   const handleFinalize = async (): Promise<void> => {
     if (finalizing) return
     setFinalizing(true)
     setFinalizeError(null)
     try {
-      await finalizeStatement()
+      await finalizeStatement(publisherId)
       router.refresh()
     } catch (err) {
       setFinalizeError(err instanceof Error ? err.message : "Failed to finalize")

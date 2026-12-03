@@ -2,21 +2,21 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { useRouter, usePathname } from "next/navigation"
-import { signOut } from "@/lib/auth-client"
+import { usePathname, useRouter } from "next/navigation"
+import { logoutApp } from "@/services/auth"
 import type { User, Advertiser } from "@prisma/client"
 import { BellIcon, SearchIcon, WalletIcon } from "@/icons"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { IconRail } from "@/components/dashboard/IconRail"
-import { DashboardNav, NAV_SECTIONS } from "@/components/dashboard/DashboardNav"
+import { DashboardNav } from "@/components/dashboard/DashboardNav"
+import { activeNav, sectionHome } from "@/components/dashboard/navSections"
+import { WorkspaceSwitch } from "@/components/workspace-switch"
 import { formatInr } from "@/lib/money"
 
-function initialSection(pathname: string): string {
-  if (pathname.startsWith("/dashboard/settings")) return "settings"
-  if (pathname.startsWith("/dashboard/analytics")) return "insights"
-  return "campaigns"
+function sectionFor(pathname: string, fallback: string): string {
+  return activeNav(pathname)?.sectionId ?? fallback
 }
 
 interface Props {
@@ -27,30 +27,34 @@ interface Props {
 }
 
 export default function DashboardShell({ user, advertiser, walletBalanceMicros, children }: Props): React.JSX.Element {
-  const router = useRouter()
   const pathname = usePathname()
-  const [activeSection, setActiveSection] = useState(() => initialSection(pathname))
+  const router = useRouter()
+  const [activeSection, setActiveSection] = useState(() => sectionFor(pathname, "campaigns"))
+  // Keep the highlighted section in step with the URL (links, back/forward).
+  const [syncedPath, setSyncedPath] = useState(pathname)
+  if (pathname !== syncedPath) {
+    setSyncedPath(pathname)
+    setActiveSection(sectionFor(pathname, activeSection))
+  }
   const [panelOpen, setPanelOpen] = useState(true)
   const [signingOut, setSigningOut] = useState(false)
 
   const handleSignOut = async (): Promise<void> => {
     if (signingOut) return
     setSigningOut(true)
-    await signOut()
-    router.push("/")
-    router.refresh()
+    window.location.assign(await logoutApp())
   }
 
   const handleSectionClick = (id: string): void => {
     if (id === activeSection && panelOpen) {
       setPanelOpen(false)
-    } else {
-      setActiveSection(id)
-      setPanelOpen(true)
+      return
     }
+    setPanelOpen(true)
+    if (id === activeSection) return
+    setActiveSection(id)
+    router.push(sectionHome(id))
   }
-
-  const section = NAV_SECTIONS.find((s) => s.id === activeSection)
 
   return (
     <div className="flex h-screen overflow-hidden bg-[#F7F5F3]">
@@ -81,8 +85,9 @@ export default function DashboardShell({ user, advertiser, walletBalanceMicros, 
             />
           </div>
           <div className="ml-auto flex items-center gap-2">
+            <WorkspaceSwitch to="ssp" />
             <Link
-              href="/dashboard/settings?tab=wallet"
+              href="/dashboard/billing"
               title="Ad wallet · INR"
               className="flex items-center gap-1.5 rounded-md border border-[rgba(55,50,47,0.12)] bg-white px-2 py-1 transition-colors hover:border-[rgba(55,50,47,0.32)] hover:bg-[#FFFFFF]"
             >

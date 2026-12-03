@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { formatInr } from "@/lib/money"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
@@ -17,7 +17,7 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
   const { id } = await params
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const adGroup = await prisma.adGroup.findFirst({
     where: { id, campaign: { advertiserId: advertiser.id } },
@@ -33,6 +33,7 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
         },
       },
       targeting: true,
+      audience: { select: { id: true, name: true } },
     },
   })
   if (!adGroup) notFound()
@@ -85,6 +86,7 @@ export default async function AdGroupDetailPage({ params }: Props): Promise<Reac
             <h3 className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground">Targeting</h3>
           </div>
           <CardContent className="p-3.5 space-y-3">
+            <ChipRow label="Audience" items={adGroup.audience ? [adGroup.audience.name] : []} empty="None — everyone" />
             <ChipRow label="Geos" items={t?.geos ?? []} empty="Worldwide" />
             <ChipRow label="Devices" items={(t?.deviceTypes ?? []).map((d) => d.toLowerCase())} empty="All devices" capitalize />
           </CardContent>

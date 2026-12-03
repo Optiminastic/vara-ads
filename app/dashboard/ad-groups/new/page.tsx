@@ -1,24 +1,31 @@
 import { getCachedSession } from "@/lib/session"
 import { redirect } from "next/navigation"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { AdGroupForm } from "@/components/ad-groups/components/AdGroupForm"
 
 interface Props {
-  searchParams: Promise<{ campaign?: string }>
+  searchParams: Promise<{ campaign?: string; audience?: string; resume?: string }>
 }
 
 export default async function NewAdGroupPage({ searchParams }: Props): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
-  const { campaign: defaultCampaignId = "" } = await searchParams
+  const advertiser = await requireAdvertiser(session.user.id)
+  const { campaign: defaultCampaignId = "", audience, resume } = await searchParams
 
   const campaigns = await prisma.campaign.findMany({
     where: { advertiserId: advertiser.id },
     select: { id: true, name: true },
     orderBy: { createdAt: "desc" },
   })
+  const audiences = await prisma.audience.findMany({
+    where: { advertiserId: advertiser.id },
+    select: { id: true, name: true },
+    orderBy: { createdAt: "desc" },
+  })
+  // Only preselect an audience this advertiser actually owns.
+  const audienceId = audiences.some((a) => a.id === audience) ? audience : undefined
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -29,7 +36,13 @@ export default async function NewAdGroupPage({ searchParams }: Props): Promise<R
         </h1>
         <p className="text-[10px] text-muted-foreground">Basics → Settings</p>
       </div>
-      <AdGroupForm campaigns={campaigns} defaultCampaignId={defaultCampaignId} />
+      <AdGroupForm
+        campaigns={campaigns}
+        audiences={audiences}
+        defaultCampaignId={defaultCampaignId}
+        {...(audienceId && { audienceId })}
+        resume={resume === "1"}
+      />
     </div>
   )
 }

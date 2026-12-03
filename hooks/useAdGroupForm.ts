@@ -1,9 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
+import { z } from "zod"
 import type { CampaignStatus, DeviceType, PricingModel, BidStrategy } from "@prisma/client"
 import { createAdGroup } from "@/services/ad-groups"
+import { clearAdGroupDraft, loadAdGroupDraft, saveAdGroupDraft } from "@/lib/adGroupDraft"
 
 export interface AdGroupFormState {
   campaignId: string
@@ -17,6 +19,7 @@ export interface AdGroupFormState {
   endDate: string
   geos: string
   deviceTypes: DeviceType[]
+  audienceId: string
 }
 
 export interface AdGroupFormHook {
@@ -30,7 +33,27 @@ export interface AdGroupFormHook {
   back: () => void
   goTo: (n: number) => void
   submit: () => Promise<void>
+  createAudience: () => void
 }
+
+interface AdGroupFormOptions {
+  defaultCampaignId?: string
+  /** Just-created audience to preselect (from ?audience=). */
+  audienceId?: string
+  /** Coming back from the create-audience page: restore the saved form. */
+  resume?: boolean
+}
+
+const RETURN_TO = "/dashboard/ad-groups/new?resume=1"
+
+// Shape check for a restored draft (always saved whole); anything else is ignored.
+const DraftSchema = z.object({
+  campaignId: z.string(), name: z.string(), status: z.enum(["DRAFT", "ACTIVE", "PAUSED", "ENDED"]),
+  bidInr: z.string(), pricingModel: z.enum(["CPM", "CPC", "CPA"]),
+  bidStrategy: z.enum(["MANUAL", "AUTO", "MAX_CONVERSIONS", "TARGET_CPA"]),
+  dailyCapInr: z.string(), startDate: z.string(), endDate: z.string(), geos: z.string(),
+  deviceTypes: z.array(z.enum(["DESKTOP", "MOBILE"])), audienceId: z.string(),
+})
 
 const INITIAL: AdGroupFormState = {
   campaignId: "",
@@ -44,6 +67,7 @@ const INITIAL: AdGroupFormState = {
   endDate: "",
   geos: "",
   deviceTypes: [],
+  audienceId: "",
 }
 
 function validate(step: number, s: AdGroupFormState): string {
@@ -62,13 +86,27 @@ function parseGeos(raw: string): string[] {
   return raw.split(/[\s,]+/).map((g) => g.trim().toUpperCase()).filter((g) => g.length === 2)
 }
 
-export function useAdGroupForm(defaultCampaignId = ""): AdGroupFormHook {
+export function useAdGroupForm({ defaultCampaignId = "", audienceId, resume }: AdGroupFormOptions = {}): AdGroupFormHook {
   const router = useRouter()
   const [step, setStep] = useState(1)
   const [furthestStep, setFurthestStep] = useState(1)
   const [state, setState] = useState<AdGroupFormState>({ ...INITIAL, campaignId: defaultCampaignId })
   const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
+
+  useEffect(() => {
+    if (!resume && !audienceId) return
+    const draft = DraftSchema.safeParse(loadAdGroupDraft())
+    setState((s) => ({ ...s, ...(draft.success ? draft.data : {}), ...(audienceId ? { audienceId } : {}) }))
+    clearAdGroupDraft()
+    router.replace("/dashboard/ad-groups/new", { scroll: false })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- run once on arrival
+  }, [])
+
+  const createAudience = (): void => {
+    saveAdGroupDraft(state)
+    router.push(`/dashboard/audiences/new?returnTo=${encodeURIComponent(RETURN_TO)}`)
+  }
 
   const update = (patch: Partial<AdGroupFormState>): void =>
     setState((s) => ({ ...s, ...patch }))
@@ -106,7 +144,9 @@ export function useAdGroupForm(defaultCampaignId = ""): AdGroupFormHook {
         endDate: state.endDate ? new Date(state.endDate) : undefined,
         geos: parseGeos(state.geos),
         deviceTypes: state.deviceTypes,
+        ...(state.audienceId ? { audienceId: state.audienceId } : {}),
       })
+      clearAdGroupDraft()
       router.push(`/dashboard/ad-groups/${adGroup.id}`)
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to create ad group")
@@ -114,5 +154,5 @@ export function useAdGroupForm(defaultCampaignId = ""): AdGroupFormHook {
     }
   }
 
-  return { step, furthestStep, state, error, loading, update, next, back, goTo, submit }
+  return { step, furthestStep, state, error, loading, update, next, back, goTo, submit, createAudience }
 }

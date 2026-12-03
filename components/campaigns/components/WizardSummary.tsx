@@ -2,7 +2,7 @@
 
 import type { WizardState } from "@/hooks/useCampaignWizard"
 import { Card, CardContent } from "@/components/ui/card"
-import { verticalLabel } from "@/lib/campaignOptions"
+import { objectiveLabel, verticalLabel } from "@/lib/campaignOptions"
 import { formatInr, inrToMicros } from "@/lib/money"
 import {
   CampaignsIcon,
@@ -102,7 +102,7 @@ export function WizardSummary({ state, step, score, savedLabel }: Props): React.
 
       <Section icon={CampaignsIcon} title="Campaign" active={step === 1} done={step > 1} tint="bg-[#F0E8FF] text-[#6D28D9]">
         <Row label="Name" value={state.name || "Untitled"} muted={!state.name} />
-        <Row label="Objective" value={readable(state.objective)} />
+        <Row label="Objective" value={objectiveLabel(state.objective)} />
         <Row label="Vertical" value={verticalLabel(state.vertical)} />
       </Section>
 

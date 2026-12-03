@@ -2,7 +2,7 @@
 
 import { ChevronRight, LogOut } from "lucide-react"
 import type { User } from "@prisma/client"
-import { NAV_SECTIONS } from "./DashboardNav"
+import { NAV_SECTIONS } from "./navSections"
 import { LogoPicker } from "./LogoPicker"
 
 function initials(name: string): string {

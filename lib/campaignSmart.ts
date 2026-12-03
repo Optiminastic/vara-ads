@@ -20,21 +20,28 @@ const RECS: Record<Objective, ObjectiveRecs> = {
     bidStrategy: "AUTO",
     pacing: "STANDARD",
     format: "BANNER",
-    rationale: "Maximize impressions across the day at a predictable CPM.",
+    rationale: "Reach as many people as possible at a predictable CPM.",
   },
   TRAFFIC: {
     pricingModel: "CPC",
     bidStrategy: "AUTO",
     pacing: "EVEN",
     format: "NATIVE",
-    rationale: "Pay for clicks that bring visitors to your site.",
+    rationale: "Pay only for clicks that land people on your page.",
   },
   CONVERSIONS: {
     pricingModel: "CPA",
     bidStrategy: "MAX_CONVERSIONS",
     pacing: "STANDARD",
     format: "NATIVE",
-    rationale: "Optimize for sign-ups, purchases and other completed actions.",
+    rationale: "Optimize for purchases, sign-ups and completed checkouts.",
+  },
+  LEADS: {
+    pricingModel: "CPA",
+    bidStrategy: "TARGET_CPA",
+    pacing: "EVEN",
+    format: "NATIVE",
+    rationale: "Pay for form fills, calls and enquiries at a target cost per lead.",
   },
 }
 

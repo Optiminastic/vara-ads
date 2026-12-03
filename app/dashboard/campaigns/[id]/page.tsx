@@ -2,9 +2,9 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { formatInr } from "@/lib/money"
-import { verticalLabel } from "@/lib/campaignOptions"
+import { objectiveLabel, verticalLabel } from "@/lib/campaignOptions"
 import { parseRange, rangeSinceDate } from "@/lib/dateRange"
 import { Badge } from "@/components/ui/badge"
 import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
@@ -29,7 +29,7 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
   const since = rangeSinceDate(rangeDays)
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const [campaign, agg] = await Promise.all([
     prisma.campaign.findFirst({
@@ -83,7 +83,7 @@ export default async function CampaignDetailPage({ params, searchParams }: PageP
             </div>
             <p className="text-[11px] text-muted-foreground mt-1.5">
               {formatInr(Number(campaign.budgetMicros))} budget · {formatInr(Number(campaign.bidMicros))} CPM ·{" "}
-              <span className="capitalize">{campaign.objective.replace(/_/g, " ").toLowerCase()}</span>
+              <span>{objectiveLabel(campaign.objective)}</span>
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">

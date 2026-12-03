@@ -67,7 +67,7 @@ export function SspOnboardingFlow({ initial }: Props): React.JSX.Element {
         inventoryCategory: s1.inventoryCategory,
         adFormats: result.data.adFormats,
       })
-      router.push('/ssp/dashboard')
+      router.push('/dashboard')
       router.refresh()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save. Please try again.')

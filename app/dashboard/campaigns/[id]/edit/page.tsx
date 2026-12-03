@@ -2,7 +2,7 @@ import Link from "next/link"
 import { notFound, redirect } from "next/navigation"
 import { getCachedSession } from "@/lib/session"
 import { prisma } from "@/lib/prisma"
-import { getOrCreateAdvertiser } from "@/lib/advertiser"
+import { requireAdvertiser } from "@/lib/advertiser"
 import { CampaignEditForm } from "@/components/campaigns/components/CampaignEditForm"
 import type { EditableCampaign } from "@/components/campaigns/components/CampaignEditForm"
 import { ChevronLeftIcon } from "@/icons"
@@ -38,7 +38,7 @@ export default async function CampaignEditPage({ params }: PageProps): Promise<R
   const { id } = await params
   const session = await getCachedSession()
   if (!session) redirect("/dsp/sign-in")
-  const advertiser = await getOrCreateAdvertiser(session.user.id, session.user.name)
+  const advertiser = await requireAdvertiser(session.user.id)
 
   const campaign = await prisma.campaign.findFirst({
     where: { id, advertiserId: advertiser.id },

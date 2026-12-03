@@ -1,4 +1,3 @@
-import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 type Variant = 'dsp' | 'ssp'
@@ -72,8 +71,8 @@ export function AuthShell({
           }}
         />
 
-        <Link
-          href={variant === 'ssp' ? '/ssp' : '/dsp'}
+        <a
+          href={`/${variant}`}
           className="relative z-10 flex items-center gap-2 group w-fit"
         >
           <span className="text-xl font-medium tracking-tight text-[#37322F] group-hover:opacity-70 transition-opacity">
@@ -82,7 +81,7 @@ export function AuthShell({
           <span className="text-[10px] font-medium uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/70 backdrop-blur-sm text-foreground/65">
             {copy.badge}
           </span>
-        </Link>
+        </a>
 
         <div className="relative z-10 flex flex-col items-start gap-10">
           {copy.illustration}

@@ -10,10 +10,13 @@ export const env = createEnv({
     BETTER_AUTH_URL: z.string().url(),
     GOOGLE_CLIENT_ID: z.string().min(1),
     GOOGLE_CLIENT_SECRET: z.string().min(1),
-    INTERNAL_API_TOKEN: z.string().min(8).optional(),
   },
+  // INTERNAL_API_TOKEN is deliberately absent: it belongs only to the Rust API
+  // and the ad server, never to this (browser-facing) app.
   client: {
-    NEXT_PUBLIC_APP_URL: z.string().url(),
+    NEXT_PUBLIC_MARKETING_URL: z.string().url(),
+    NEXT_PUBLIC_DSP_URL: z.string().url(),
+    NEXT_PUBLIC_SSP_URL: z.string().url(),
   },
   runtimeEnv: {
     NODE_ENV: process.env.NODE_ENV,
@@ -23,8 +26,9 @@ export const env = createEnv({
     BETTER_AUTH_URL: process.env.BETTER_AUTH_URL,
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
-    INTERNAL_API_TOKEN: process.env.INTERNAL_API_TOKEN,
-    NEXT_PUBLIC_APP_URL: process.env.NEXT_PUBLIC_APP_URL,
+    NEXT_PUBLIC_MARKETING_URL: process.env.NEXT_PUBLIC_MARKETING_URL,
+    NEXT_PUBLIC_DSP_URL: process.env.NEXT_PUBLIC_DSP_URL,
+    NEXT_PUBLIC_SSP_URL: process.env.NEXT_PUBLIC_SSP_URL,
   },
   skipValidation: !!process.env.SKIP_ENV_VALIDATION,
   emptyStringAsUndefined: true,
