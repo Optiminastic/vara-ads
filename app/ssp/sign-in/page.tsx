@@ -1,0 +1,217 @@
+'use client'
+
+import { Suspense, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useAuthFormError } from '@/hooks/useAuthFormError'
+import { Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react'
+import { AuthShell } from '@/components/auth-shell'
+import { PortalToggle } from '@/components/portal-toggle'
+
+export default function SspSignInPage(): React.JSX.Element {
+  return (
+    <Suspense
+      fallback={
+        <AuthShell variant="ssp">
+          <div className="h-100" />
+        </AuthShell>
+      }
+    >
+      <SspSignInForm />
+    </Suspense>
+  )
+}
+
+function SspSignInForm(): React.JSX.Element {
+  const searchParams = useSearchParams()
+  // Carried through the auth host so login resumes a pending authorize request.
+  const continueUrl = searchParams.get('continue') ?? ''
+  const next = searchParams.get('next') ?? ''
+
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [googleLoading, setGoogleLoading] = useState(false)
+  const error = useAuthFormError()
+
+  // Native POST to the auth host, which sets its own cookie first-party and redirects on.
+  const handleSubmit = (): void => {
+    setLoading(true)
+  }
+
+  const handleGoogle = (): void => {
+    setGoogleLoading(true)
+    const query = new URLSearchParams({ portal: 'ssp', intent: 'login', continue: continueUrl, next })
+    window.location.assign(`/auth/social?${query}`)
+  }
+
+  const disabled = loading || googleLoading
+
+  return (
+    <AuthShell variant="ssp">
+      <div className="lg:hidden mb-6">
+        <a href="/ssp" className="flex items-center gap-2 group w-fit">
+          <span className="text-xl font-medium text-[#2F3037] tracking-tight group-hover:opacity-70 transition-opacity">
+            Vara
+          </span>
+          <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white/60 backdrop-blur-sm">
+            Publisher SSP
+          </span>
+        </a>
+      </div>
+
+      <div className="mb-6">
+        <h1 className="text-[34px] font-normal font-serif text-foreground tracking-tight mb-2 leading-[1.1]">
+          Welcome back
+        </h1>
+        <p className="text-sm text-foreground/55 leading-relaxed">
+          Sign in to manage your publisher inventory
+        </p>
+      </div>
+
+      {error && (
+        <div className="bg-[rgba(239,68,68,0.07)] border border-[rgba(239,68,68,0.18)] rounded-lg px-4 py-3 mb-5 text-sm text-red-600">
+          {error}
+        </div>
+      )}
+
+      <div className="mb-5">
+        <PortalToggle current="ssp" page="sign-in" />
+      </div>
+
+      <button
+        type="button"
+        onClick={handleGoogle}
+        disabled={disabled}
+        className="w-full h-11 rounded-xl bg-white border border-border text-foreground text-sm font-medium flex items-center justify-center gap-2.5 hover:bg-[#FAFAF9] hover:border-foreground/[0.22] disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-[0_1px_0_rgba(255,255,255,0.6)_inset,0_1px_2px_rgba(55,50,47,0.04)]"
+      >
+        {googleLoading ? (
+          <Loader2 size={16} className="animate-spin" />
+        ) : (
+          <svg width="16" height="16" viewBox="0 0 18 18" aria-hidden>
+            <path
+              fill="#4285F4"
+              d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844a4.14 4.14 0 0 1-1.796 2.716v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"
+            />
+            <path
+              fill="#34A853"
+              d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+            />
+            <path
+              fill="#FBBC05"
+              d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"
+            />
+            <path
+              fill="#EA4335"
+              d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"
+            />
+          </svg>
+        )}
+        Continue with Google
+      </button>
+
+      <div className="flex items-center gap-3 my-5">
+        <div className="flex-1 h-px bg-foreground/10" />
+        <span className="text-[10px] font-medium text-foreground/45 uppercase tracking-[0.12em]">
+          or continue with email
+        </span>
+        <div className="flex-1 h-px bg-foreground/10" />
+      </div>
+
+      <form method="post" action="/auth/login" onSubmit={handleSubmit} className="flex flex-col gap-4">
+        <input type="hidden" name="portal" value="ssp" />
+        <input type="hidden" name="continue" value={continueUrl} />
+        <input type="hidden" name="next" value={next} />
+        <div className="flex flex-col gap-1.5">
+          <label className="text-[11px] font-medium text-foreground/50 uppercase tracking-[0.07em]">
+            Email address
+          </label>
+          <input
+            type="email"
+            name="email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            className="w-full px-3.5 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-[6px] placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
+            placeholder="you@company.com"
+            required
+            disabled={googleLoading}
+          />
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <label className="flex justify-between items-center text-[11px] font-medium text-foreground/50 uppercase tracking-[0.07em]">
+            <span>Password</span>
+            <span className="text-foreground/50 text-xs font-normal normal-case tracking-normal hover:text-foreground transition-colors" title="Password reset isn't available yet. Contact support if you can't sign in.">
+              Password reset coming soon
+            </span>
+          </label>
+          <div className="relative">
+            <input
+              type={showPassword ? 'text' : 'password'}
+              name="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              className="w-full pl-3.5 pr-10 py-2.5 bg-white border border-border text-foreground text-sm outline-none transition-all rounded-[6px] placeholder:text-foreground/[0.28] focus:border-foreground/[0.38] focus:shadow-[0_0_0_3px_rgba(55,50,47,0.05)]"
+              placeholder="••••••••"
+              required
+              disabled={googleLoading}
+            />
+            <button
+              type="button"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ring hover:text-foreground/65 transition-colors"
+              onClick={() => setShowPassword(!showPassword)}
+              tabIndex={-1}
+            >
+              {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
+            </button>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          disabled={disabled}
+          className="w-full mt-1 h-11 px-6 rounded-full bg-primary text-white text-sm font-medium flex items-center justify-center gap-2 shadow-[0px_0px_0px_2.5px_rgba(255,255,255,0.08)_inset,0_8px_20px_-6px_rgba(55,50,47,0.4)] hover:bg-[#2A2520] disabled:opacity-50 disabled:cursor-not-allowed transition-all hover:-translate-y-px active:translate-y-0"
+        >
+          {loading ? (
+            <>
+              <Loader2 size={16} className="animate-spin" /> Signing in…
+            </>
+          ) : (
+            <>
+              Sign in <ArrowRight size={16} />
+            </>
+          )}
+        </button>
+      </form>
+
+      <p className="text-center mt-6 text-sm text-foreground/[0.48]">
+        Don&apos;t have an account?{' '}
+        <a
+          href="/ssp/sign-up"
+          className="text-foreground font-medium hover:text-[#2A2520] transition-colors"
+        >
+          Create one
+        </a>
+      </p>
+
+      <p className="text-center mt-4 text-xs text-foreground/[0.42]">
+        Looking for the advertiser platform?{' '}
+        <a href="/dsp/sign-in" className="underline underline-offset-2 hover:text-foreground">
+          DSP sign in
+        </a>
+      </p>
+
+      <p className="text-center mt-6 text-xs text-foreground/[0.42]">
+        By signing in you agree to our{' '}
+        <a href="/terms" className="underline underline-offset-2 hover:text-foreground">
+          Terms
+        </a>{' '}
+        &{' '}
+        <a href="/privacy" className="underline underline-offset-2 hover:text-foreground">
+          Privacy
+        </a>
+        .
+      </p>
+    </AuthShell>
+  )
+}

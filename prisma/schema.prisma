@@ -1,0 +1,737 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// Better Auth required models
+model User {
+  id            String   @id @default(cuid())
+  name          String
+  email         String   @unique
+  emailVerified Boolean  @default(false)
+  image         String?
+  // "user" or "admin". Admin-only payout operations are enforced by the Rust API.
+  // Set manually in the database; never settable through sign-up.
+  role          String   @default("user")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // The advertiser the user currently has selected in the console. The BE
+  // (be/src/auth.rs, be/src/helpers/advertiser.rs) resolves "which account is
+  // this request acting as?" through this pointer. Today the Advertiser→User
+  // relation is still 1:1, so this just mirrors `advertiser.id`, but the
+  // column exists so we're forward-compatible with the BE's many-accounts
+  // model without another migration.
+  activeAdvertiserId String?     @unique
+  activeAdvertiser   Advertiser? @relation("UserActiveAdvertiser", fields: [activeAdvertiserId], references: [id], onDelete: SetNull)
+
+  sessions   Session[]
+  accounts   Account[]
+  advertiser Advertiser?
+  publisher  Publisher?
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  expiresAt DateTime
+  token     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Two kinds of row, told apart explicitly (DB CHECK constraint
+  // session_type_check enforces the combinations):
+  //  - 'login'  : a Better Auth sign-in on varaads.com. The column DEFAULT, so
+  //               every row Better Auth creates is one. Lives <= 10 minutes,
+  //               bound once to a target app (loginTarget), consumed by
+  //               /auth/authorize. Never accepted by the apps or the API.
+  //  - 'app'    : an independent DSP or SSP session (activeWorkspace), created
+  //               only by /auth/callback. Own cookie, expiry and logout.
+  //  - 'legacy' : rows from the old parent/child design; rejected everywhere.
+  sessionType String  @default("login")
+  loginTarget String?
+
+  // Unused since independent sessions (kept so no column is dropped). The FK
+  // is ON DELETE SET NULL, so deleting any row can never cascade to another.
+  parentSessionId String?
+  parent          Session?  @relation("SessionHandoff", fields: [parentSessionId], references: [id], onDelete: SetNull)
+  children        Session[] @relation("SessionHandoff")
+
+  // App sessions: the workspace ('dsp' | 'ssp') this session belongs to.
+  activeWorkspace String?
+
+  @@index([parentSessionId])
+  @@index([userId, sessionType])
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  @@map("account")
+}
+
+model Verification {
+  id         String   @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([identifier])
+  @@map("verification")
+}
+
+// Better Auth rate limiter storage (database-backed so limits hold across serverless instances).
+model RateLimit {
+  id          String @id @default(cuid())
+  key         String @unique
+  count       Int
+  lastRequest BigInt
+
+  @@map("rateLimit")
+}
+
+// ===================== Vara Ads DSP =====================
+
+model Advertiser {
+  id             String     @id @default(cuid())
+  userId         String     @unique
+  projectName    String
+  websiteUrl     String?
+  contactEmail   String?
+  telegramHandle String?
+  discordHandle  String?
+  businessType   String?
+  onboardedAt    DateTime?
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeForUser  User?      @relation("UserActiveAdvertiser")
+  campaigns      Campaign[]
+  wallet         Wallet?
+  assets         Asset[]
+  audiences      Audience[]
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  @@map("advertiser")
+}
+
+// Money convention: every amount is stored in INR micros as BIGINT
+// (1 ₹ = 1,000,000 micros; 1 paisa = 10,000 micros). Micros keep
+// sub-paisa per-impression prices exact. Never use floats for money.
+
+// Advertiser prepaid balance (topped up with UPI/card, spent on ads).
+model Wallet {
+  id                   String              @id @default(cuid())
+  advertiserId         String              @unique
+  balanceMicros        BigInt              @default(0)
+  pendingMicros        BigInt              @default(0)
+  reservedMicros       BigInt              @default(0)
+  totalDepositedMicros BigInt              @default(0)
+  totalSpentMicros     BigInt              @default(0)
+  advertiser           Advertiser          @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  transactions         WalletTransaction[]
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+
+  @@map("wallet")
+}
+
+model WalletTransaction {
+  id           String         @id @default(cuid())
+  walletId     String
+  type         WalletTxType
+  status       WalletTxStatus @default(COMPLETED)
+  amountMicros BigInt
+  description  String
+  source       String
+  // Payment-provider reference (e.g. Razorpay payment id) when applicable.
+  reference    String?
+  occurredAt   DateTime       @default(now())
+  wallet       Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  @@index([walletId, occurredAt])
+  @@map("wallet_transaction")
+}
+
+enum WalletTxType {
+  DEPOSIT
+  AD_SPEND
+  REFUND
+  WITHDRAWAL
+}
+
+enum WalletTxStatus {
+  PENDING
+  COMPLETED
+  FAILED
+}
+
+// ===================== Vara Ads SSP =====================
+
+model Publisher {
+  id         String            @id @default(cuid())
+  userId     String            @unique
+  siteName   String
+  primaryUrl String?
+  category   InventoryCategory @default(OTHER)
+  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  placements Placement[]
+  wallet     PublisherWallet?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  @@map("publisher")
+}
+
+model Placement {
+  id             String             @id @default(cuid())
+  publisherId    String
+  name           String
+  format         AdFormat
+  status         PlacementStatus    @default(LIVE)
+  width          Int?
+  height         Int?
+  floorCpmMicros BigInt             @default(0)
+  // First time the RTB engine saw a bid request for this placement. Stamped
+  // once by the auction handler and used by the SSP onboarding wizard to
+  // confirm the publisher has dropped in the SDK.
+  firstSeenAt    DateTime?
+  publisher      Publisher          @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  earnings       PublisherEarning[]
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  @@index([publisherId])
+  @@map("placement")
+}
+
+model PublisherWallet {
+  id                   String               @id @default(cuid())
+  publisherId          String               @unique
+  revShareBps          Int                  @default(7000)
+  availableMicros      BigInt               @default(0)
+  pendingMicros        BigInt               @default(0)
+  lifetimeEarnedMicros BigInt               @default(0)
+  lifetimePaidMicros   BigInt               @default(0)
+  publisher            Publisher            @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  earnings             PublisherEarning[]
+  payouts              Payout[]
+  statements           PublisherStatement[]
+  createdAt            DateTime             @default(now())
+  updatedAt            DateTime             @updatedAt
+
+  @@map("publisher_wallet")
+}
+
+model PublisherEarning {
+  id                String              @id @default(cuid())
+  publisherWalletId String
+  placementId       String?
+  statementId       String?
+  date              DateTime            @db.Date
+  impressions       Int                 @default(0)
+  clicks            Int                 @default(0)
+  grossMicros       BigInt              @default(0)
+  feeMicros         BigInt              @default(0)
+  netMicros         BigInt              @default(0)
+  status            EarningStatus       @default(PENDING)
+  publisherWallet   PublisherWallet     @relation(fields: [publisherWalletId], references: [id], onDelete: Cascade)
+  placement         Placement?          @relation(fields: [placementId], references: [id], onDelete: SetNull)
+  statement         PublisherStatement? @relation(fields: [statementId], references: [id], onDelete: SetNull)
+  createdAt         DateTime            @default(now())
+
+  @@index([publisherWalletId, date])
+  @@index([statementId])
+  @@map("publisher_earning")
+}
+
+model PublisherStatement {
+  id                String             @id @default(cuid())
+  publisherWalletId String
+  periodStart       DateTime           @db.Date
+  periodEnd         DateTime           @db.Date
+  impressions       Int                @default(0)
+  clicks            Int                @default(0)
+  grossMicros       BigInt             @default(0)
+  feeMicros         BigInt             @default(0)
+  netMicros         BigInt             @default(0)
+  status            StatementStatus    @default(OPEN)
+  publisherWallet   PublisherWallet    @relation(fields: [publisherWalletId], references: [id], onDelete: Cascade)
+  earnings          PublisherEarning[]
+  payouts           Payout[]
+  createdAt         DateTime           @default(now())
+  finalizedAt       DateTime?
+
+  @@index([publisherWalletId, periodStart])
+  @@map("publisher_statement")
+}
+
+model Payout {
+  id                String              @id @default(cuid())
+  publisherWalletId String
+  statementId       String?
+  amountMicros      BigInt
+  feeMicros         BigInt              @default(0)
+  // Bank / UPI transfer reference, recorded when the payout is sent.
+  reference         String?             @unique
+  status            PayoutStatus        @default(PENDING)
+  failureReason     String?
+  initiatedAt       DateTime            @default(now())
+  settledAt         DateTime?
+  publisherWallet   PublisherWallet     @relation(fields: [publisherWalletId], references: [id], onDelete: Cascade)
+  statement         PublisherStatement? @relation(fields: [statementId], references: [id], onDelete: SetNull)
+
+  @@index([publisherWalletId, initiatedAt])
+  @@map("payout")
+}
+
+enum EarningStatus {
+  PENDING
+  CLEARED
+  PAID
+  REVERSED
+}
+
+enum StatementStatus {
+  OPEN
+  FINALIZED
+  PAID
+}
+
+enum PayoutStatus {
+  PENDING
+  SUBMITTED
+  CONFIRMED
+  FAILED
+}
+
+enum PlacementStatus {
+  DRAFT
+  LIVE
+  PAUSED
+}
+
+enum AdFormat {
+  BANNER
+  NATIVE
+  INTERSTITIAL
+  VIDEO
+}
+
+enum InventoryCategory {
+  NEWS
+  ENTERTAINMENT
+  GAMING
+  FINANCE
+  TECHNOLOGY
+  EDUCATION
+  SPORTS
+  LIFESTYLE
+  SHOPPING
+  SOCIAL
+  TOOLS
+  OTHER
+}
+
+model Campaign {
+  id                  String         @id @default(cuid())
+  advertiserId        String
+  name                String
+  description         String?
+  vertical            Vertical
+  status              CampaignStatus @default(DRAFT)
+  objective           Objective
+  pricingModel        PricingModel   @default(CPM)
+  bidStrategy         BidStrategy    @default(MANUAL)
+  pacing              Pacing         @default(STANDARD)
+  budgetMicros        BigInt
+  // Budget reservation owned by Vara-Be src/helpers/wallet_escrow.rs:
+  //   reservedMicros = funds locked against this campaign right now
+  //                    (invariant: equals max(0, budget - spent) while ACTIVE)
+  //   spentMicros    = cumulative spend recorded against this campaign
+  // BE writes both via INSERT/UPDATE; FE only ever reads them.
+  reservedMicros      BigInt         @default(0)
+  spentMicros         BigInt         @default(0)
+  dailyCapMicros      BigInt?
+  // CPM bid: price per 1,000 impressions. CPC bid: price per click.
+  bidMicros           BigInt
+  frequencyCapPerUser Int?
+  frequencyCapHours   Int?
+  startDate           DateTime
+  endDate             DateTime?
+
+  conversionWindowDays Int?
+  brandSafetyKeywords  String[]
+  advertiser           Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  creatives            Creative[]
+  targeting            Targeting?
+  adGroups             AdGroup[]
+  metrics              MetricDaily[]
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  @@index([advertiserId, status])
+  @@map("campaign")
+}
+
+model AdGroup {
+  id             String            @id @default(cuid())
+  campaignId     String
+  name           String
+  status         CampaignStatus    @default(DRAFT)
+  bidMicros      BigInt
+  pricingModel   PricingModel      @default(CPM)
+  bidStrategy    BidStrategy       @default(MANUAL)
+  dailyCapMicros BigInt?
+  startDate      DateTime?
+  endDate        DateTime?
+  audienceId     String?
+  campaign       Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  audience       Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
+  targeting      AdGroupTargeting?
+  ads            Ad[]
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  @@index([campaignId])
+  @@index([audienceId])
+  @@map("ad_group")
+}
+
+model AdGroupTargeting {
+  id          String       @id @default(cuid())
+  adGroupId   String       @unique
+  geos        String[]
+  deviceTypes DeviceType[]
+  adGroup     AdGroup      @relation(fields: [adGroupId], references: [id], onDelete: Cascade)
+
+  @@map("ad_group_targeting")
+}
+
+model Creative {
+  id         String         @id @default(cuid())
+  campaignId String
+  name       String
+  format     CreativeFormat
+  width      Int
+  height     Int
+  assetUrl   String
+  clickUrl   String
+
+  campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@index([campaignId])
+  @@map("creative")
+}
+
+// ===================== Multi-format Ads (Google-Ads-style) =====================
+//
+// `Asset` is the reusable media/text primitive (image, video, headline, etc.)
+// scoped to an advertiser. `Ad` is a composition of assets attached to an
+// AdGroup with a specific `AdType`. `AdAssetLink` is the pivot that names the
+// role each asset plays in the ad (PRIMARY_IMAGE, HEADLINE_1, etc.). The
+// legacy `Creative` model is kept alongside for backward compatibility while
+// we migrate; the RTB engine prefers `Ad` rows when present.
+
+/// A saved, reusable targeting audience (DSP). `rules` is one JSON document
+/// (geo, devices, os, browsers, languages, schedule), validated by the Rust API.
+model Audience {
+  id           String     @id @default(cuid())
+  advertiserId String
+  name         String
+  rules        Json
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  adGroups     AdGroup[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  @@index([advertiserId, createdAt])
+  @@map("audience")
+}
+
+model Asset {
+  id              String      @id @default(cuid())
+  advertiserId    String
+  type            AssetType
+  status          AssetStatus @default(PENDING_REVIEW)
+  // Polymorphic payload: exactly one of textValue / fileUrl is non-null per
+  // asset, depending on `type`. Headlines/descriptions/CTAs/clickUrls use
+  // textValue; images/videos/logos/html-bundles use fileUrl.
+  textValue       String?
+  fileUrl         String?
+  fileMimeType    String?
+  fileBytes       Int?
+  width           Int?
+  height          Int?
+  durationMs      Int?
+  aspectRatio     String?
+  reviewedBy      String?
+  reviewedAt      DateTime?
+  rejectionReason String?
+
+  advertiser Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  links      AdAssetLink[]
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  @@index([advertiserId, type, status])
+  @@map("asset")
+}
+
+model Ad {
+  id             String          @id @default(cuid())
+  adGroupId      String
+  name           String
+  type           AdType
+  status         AdStatus        @default(DRAFT)
+  trafficShare   Int             @default(100)
+  clickUrl       String
+  finalUrlSuffix String?
+  // Denormalized eligibility flag: refreshed on save. RESPONSIVE_DISPLAY needs
+  // a minimum asset mix (≥3 images, ≥2 headlines, ≥2 descriptions, etc.) —
+  // ads failing the bar can save but not serve.
+  hasMinAssets   Boolean         @default(false)
+  adGroup        AdGroup         @relation(fields: [adGroupId], references: [id], onDelete: Cascade)
+  links          AdAssetLink[]
+  metrics        AdMetricDaily[]
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([adGroupId, status])
+  @@map("ad")
+}
+
+model AdAssetLink {
+  id      String    @id @default(cuid())
+  adId    String
+  assetId String
+  role    AssetRole
+  // Pinning weight, Google-Ads-style. 0 = let optimizer pick. Higher numbers
+  // bias the rotation toward this asset within its role bucket.
+  weight  Int       @default(1)
+  ad      Ad        @relation(fields: [adId], references: [id], onDelete: Cascade)
+  asset   Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+
+  @@unique([adId, assetId, role])
+  @@index([adId])
+  @@index([assetId])
+  @@map("ad_asset_link")
+}
+
+model AdMetricDaily {
+  id             String   @id @default(cuid())
+  adId           String
+  date           DateTime @db.Date
+  impressions    Int      @default(0)
+  clicks         Int      @default(0)
+  viewableImps   Int      @default(0)
+  videoStarts    Int      @default(0)
+  videoCompletes Int      @default(0)
+  conversions    Int      @default(0)
+  spendMicros    BigInt   @default(0)
+  revenueMicros  BigInt   @default(0)
+  ad             Ad       @relation(fields: [adId], references: [id], onDelete: Cascade)
+
+  @@unique([adId, date])
+  @@index([date])
+  @@map("ad_metric_daily")
+}
+
+enum AdType {
+  STATIC_DISPLAY
+  RESPONSIVE_DISPLAY
+  VIDEO_IN_STREAM
+  VIDEO_OUTSTREAM
+  VIDEO_REWARDED
+  NATIVE
+  APP_INSTALL
+  INTERSTITIAL
+  HTML5
+}
+
+enum AdStatus {
+  DRAFT
+  IN_REVIEW
+  ACTIVE
+  PAUSED
+  REJECTED
+  ARCHIVED
+}
+
+enum AssetType {
+  IMAGE
+  VIDEO
+  HEADLINE
+  LONG_HEADLINE
+  DESCRIPTION
+  LOGO
+  HTML_BUNDLE
+  CALL_TO_ACTION
+  CLICK_URL
+  PRODUCT_FEED_ITEM
+}
+
+enum AssetStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+// AssetRole names the slot an asset fills inside an Ad. Slots are
+// format-specific — RESPONSIVE_DISPLAY uses PRIMARY_IMAGE / SQUARE_IMAGE /
+// LOGO + headline/description slots; VIDEO_* uses VIDEO_FILE + COMPANION_BANNER
+// and a couple of text slots; NATIVE uses headline + description + image + cta.
+enum AssetRole {
+  PRIMARY_IMAGE
+  SQUARE_IMAGE
+  PORTRAIT_IMAGE
+  LOGO
+  VIDEO_FILE
+  COMPANION_BANNER
+  HEADLINE_1
+  HEADLINE_2
+  HEADLINE_3
+  HEADLINE_4
+  HEADLINE_5
+  LONG_HEADLINE
+  DESCRIPTION_1
+  DESCRIPTION_2
+  DESCRIPTION_3
+  CTA
+  HTML_BUNDLE
+}
+
+model Targeting {
+  id          String       @id @default(cuid())
+  campaignId  String       @unique
+  geos        String[]
+  deviceTypes DeviceType[]
+  campaign    Campaign     @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@map("targeting")
+}
+
+model MetricDaily {
+  id          String   @id @default(cuid())
+  campaignId  String
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  conversions Int      @default(0)
+  spendMicros BigInt   @default(0)
+  campaign    Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@unique([campaignId, date])
+  @@index([date])
+  @@map("metric_daily")
+}
+
+model AttributionEvent {
+  id          String        @id @default(cuid())
+  campaignId  String
+  visitorHash String
+  eventType   AttrEventType
+  valueMicros BigInt?
+  occurredAt  DateTime
+
+  @@index([campaignId, occurredAt])
+  @@index([visitorHash])
+  @@map("attribution_event")
+}
+
+enum Vertical {
+  ECOMMERCE
+  FINANCE
+  EDUCATION
+  TECHNOLOGY
+  GAMING
+  ENTERTAINMENT
+  TRAVEL
+  HEALTH
+  REAL_ESTATE
+  AUTOMOTIVE
+  FOOD
+  OTHER
+}
+
+enum CampaignStatus {
+  DRAFT
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+enum Objective {
+  AWARENESS
+  TRAFFIC
+  CONVERSIONS
+  LEADS
+}
+
+enum PricingModel {
+  CPM
+  CPC
+  CPA
+}
+
+enum BidStrategy {
+  MANUAL
+  AUTO
+  MAX_CONVERSIONS
+  TARGET_CPA
+}
+
+enum Pacing {
+  STANDARD
+  ACCELERATED
+  EVEN
+}
+
+enum CreativeFormat {
+  BANNER
+  HTML5
+  VIDEO
+  NATIVE
+}
+
+enum DeviceType {
+  DESKTOP
+  MOBILE
+}
+
+enum AttrEventType {
+  IMPRESSION
+  CLICK
+  CONVERSION
+}
