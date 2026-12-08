@@ -1,35 +1,29 @@
-import {
-  BoxIcon,
-  HardDriveIcon,
-} from "@/icons"
+import { BoxIcon, HardDriveIcon } from '@/icons'
 
 interface Props {
   devices: number
   geos: number
 }
 
-export function TargetingSummary({
-  devices,
-  geos,
-}: Props): React.JSX.Element {
+export function TargetingSummary({ devices, geos }: Props): React.JSX.Element {
   const items: { icon: React.ElementType; label: string; value: string; tint: string }[] = [
     {
       icon: HardDriveIcon,
-      label: "Devices",
-      value: devices > 0 ? `${devices} selected` : "Any",
-      tint: "bg-[#F0E8FF] text-[#6D28D9]",
+      label: 'Devices',
+      value: devices > 0 ? `${devices} selected` : 'Any',
+      tint: 'bg-[#E3F2EF] text-[#0F766E]',
     },
     {
       icon: BoxIcon,
-      label: "Geos",
-      value: geos > 0 ? `${geos} markets` : "Any",
-      tint: "bg-[#FFF7E0] text-[#A16207]",
+      label: 'Geos',
+      value: geos > 0 ? `${geos} markets` : 'Any',
+      tint: 'bg-[#FFF7E0] text-[#A16207]',
     },
   ]
 
   return (
     <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
-      {items.map((it) => {
+      {items.map(it => {
         const Icon = it.icon
         return (
           <div
@@ -40,11 +34,11 @@ export function TargetingSummary({
               <span className={`flex size-4 items-center justify-center rounded-md ${it.tint}`}>
                 <Icon className="size-2.5" />
               </span>
-              <span className="text-[10px] uppercase tracking-widest text-muted-foreground">
+              <span className="text-muted-foreground text-[10px] tracking-widest uppercase">
                 {it.label}
               </span>
             </div>
-            <div className="mt-1 text-xs font-medium text-[#37322F] truncate">{it.value}</div>
+            <div className="mt-1 truncate text-xs font-medium text-[#37322F]">{it.value}</div>
           </div>
         )
       })}

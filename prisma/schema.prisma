@@ -136,7 +136,11 @@ model Advertiser {
   activeForUser  User?      @relation("UserActiveAdvertiser")
   campaigns      Campaign[]
   wallet         Wallet?
+  ledgerAccount  LedgerAccount?
+  paymentOrders  PaymentOrder[]
   assets         Asset[]
+  assetFolders   AssetFolder[]
+  assetAssignments AssetAssignment[]
   audiences      Audience[]
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
@@ -182,6 +186,126 @@ model WalletTransaction {
   @@map("wallet_transaction")
 }
 
+// Double-entry ledger (TigerBeetle-style). Balances are derived from
+// immutable transfers; CHECK constraints and the immutability trigger live in
+// migration 20261204120000_wallet_ledger.
+model LedgerAccount {
+  id                   String      @id
+  code                 String
+  advertiserId         String?     @unique
+  publisherId          String?
+  noNegative           Boolean     @default(false)
+  debitsPostedMicros   BigInt      @default(0)
+  creditsPostedMicros  BigInt      @default(0)
+  debitsPendingMicros  BigInt      @default(0)
+  creditsPendingMicros BigInt      @default(0)
+  advertiser           Advertiser? @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
+  publisher            Publisher?  @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  debits               LedgerTransfer[] @relation("LedgerDebit")
+  credits              LedgerTransfer[] @relation("LedgerCredit")
+  createdAt            DateTime    @default(now())
+  updatedAt            DateTime    @default(now())
+
+  @@unique([publisherId, code])
+  @@map("ledger_account")
+}
+
+model LedgerTransfer {
+  id              String        @id
+  debitAccountId  String
+  creditAccountId String
+  amountMicros    BigInt
+  status          String        @default("posted")
+  code            String
+  reference       String?
+  debitAccount    LedgerAccount @relation("LedgerDebit", fields: [debitAccountId], references: [id], onDelete: Restrict)
+  creditAccount   LedgerAccount @relation("LedgerCredit", fields: [creditAccountId], references: [id], onDelete: Restrict)
+  paymentOrder    PaymentOrder?
+  holdOf          Campaign?     @relation("CampaignHold")
+  createdAt       DateTime      @default(now())
+
+  @@index([debitAccountId])
+  @@index([creditAccountId])
+  @@index([reference])
+  @@map("ledger_transfer")
+}
+
+model PaymentOrder {
+  id                String          @id @default(cuid())
+  advertiserId      String
+  provider          String          @default("razorpay")
+  providerOrderId   String          @unique
+  providerPaymentId String?         @unique
+  amountMicros      BigInt
+  currency          String          @default("INR")
+  status            String          @default("created")
+  transferId        String?         @unique
+  failureReason     String?
+  advertiser        Advertiser      @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
+  transfer          LedgerTransfer? @relation(fields: [transferId], references: [id], onDelete: Restrict)
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @default(now())
+
+  @@index([advertiserId, createdAt])
+  @@map("payment_order")
+}
+
+// One row per spend batch reported by the ad server (id = batch id).
+model AdSpendBatch {
+  id                 String   @id
+  campaignId         String
+  placementId        String?
+  publisherId        String?
+  windowStart        DateTime
+  windowEnd          DateTime
+  impressions        Int      @default(0)
+  clicks             Int      @default(0)
+  reportedMicros     BigInt
+  billedMicros       BigInt   @default(0)
+  publisherMicros    BigInt   @default(0)
+  platformMicros     BigInt   @default(0)
+  overdeliveryMicros BigInt   @default(0)
+  campaign           Campaign @relation(fields: [campaignId], references: [id], onDelete: Restrict)
+  createdAt          DateTime @default(now())
+
+  @@index([campaignId, windowEnd])
+  @@map("ad_spend_batch")
+}
+
+model ReconRun {
+  id         String      @id
+  provider   String      @default("razorpay")
+  day        DateTime    @db.Date
+  status     String      @default("running")
+  matched    Int         @default(0)
+  flagged    Int         @default(0)
+  error      String?
+  items      ReconItem[]
+  startedAt  DateTime    @default(now())
+  finishedAt DateTime?
+
+  @@index([provider, day])
+  @@map("recon_run")
+}
+
+model ReconItem {
+  id                String   @id
+  runId             String
+  providerPaymentId String?
+  providerOrderId   String?
+  settlementId      String?
+  amountMicros      BigInt   @default(0)
+  feeMicros         BigInt   @default(0)
+  outcome           String
+  detail            String?
+  run               ReconRun @relation(fields: [runId], references: [id], onDelete: Restrict)
+  createdAt         DateTime @default(now())
+
+  @@index([runId])
+  @@index([providerPaymentId])
+  @@map("recon_item")
+}
+
 enum WalletTxType {
   DEPOSIT
   AD_SPEND
@@ -203,13 +327,82 @@ model Publisher {
   siteName   String
   primaryUrl String?
   category   InventoryCategory @default(OTHER)
+  /// Set when the publisher finishes "Let's get you started". Null = must onboard first.
+  onboardedAt      DateTime?
+  termsAcceptedAt  DateTime?
+  termsVersion     String?
+  /// ISO country code payouts go to. Fixed after onboarding.
+  paymentCountry   String?
+  wantsSuggestions Boolean?
   user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
   placements Placement[]
+  sites      PublisherSite[]
+  brandSafety PublisherBrandSafety?
+  paymentProfile PublisherPaymentProfile?
   wallet     PublisherWallet?
+  ledgerAccounts LedgerAccount[]
   createdAt  DateTime          @default(now())
   updatedAt  DateTime          @updatedAt
 
   @@map("publisher")
+}
+
+/// A website a publisher shows ads on (SSP "Sites" page).
+model PublisherSite {
+  id          String    @id @default(cuid())
+  publisherId String
+  /// Lower-case host without "www.", e.g. "example.com".
+  domain      String
+  url         String
+  /// GETTING_READY | READY | NEEDS_ATTENTION
+  status      String    @default("GETTING_READY")
+  /// Last time the Varaads ad code was found on the site's home page.
+  codeVerifiedAt DateTime?
+  /// Last "Verify" attempt (used to slow down repeated checks).
+  lastCheckedAt  DateTime?
+  /// Site-wide ad formats ("By site" settings); only used when autoAds is on.
+  autoAds     Boolean   @default(false)
+  /// Subset of SIDE_RAILS, ANCHOR, TOP_ANCHOR, VIGNETTE, IN_PAGE
+  adFormats   String[]  @default([])
+  publisher   Publisher @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([publisherId, domain])
+  @@map("publisher_site")
+}
+
+/// Ads a publisher doesn't want on their sites (SSP "Brand safety" page).
+model PublisherBrandSafety {
+  publisherId      String     @id
+  blockedVerticals Vertical[] @default([])
+  /// Advertiser domains (landing pages) to block, e.g. "example.com".
+  blockedDomains   String[]   @default([])
+  publisher        Publisher  @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  updatedAt        DateTime   @default(now()) @updatedAt
+
+  @@map("publisher_brand_safety")
+}
+
+/// Who gets paid and where they live (SSP Home "Tell us about you").
+model PublisherPaymentProfile {
+  publisherId  String    @id
+  /// INDIVIDUAL | ORGANIZATION
+  accountType  String
+  name         String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  /// 6-digit Indian PIN code.
+  postalCode   String
+  /// Indian state / union territory name.
+  state        String
+  /// 10-digit Indian mobile number, optional.
+  phone        String?
+  publisher    Publisher @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @default(now()) @updatedAt
+
+  @@map("publisher_payment_profile")
 }
 
 model Placement {
@@ -221,6 +414,8 @@ model Placement {
   width          Int?
   height         Int?
   floorCpmMicros BigInt             @default(0)
+  /// In-article look: { font, titleColor, descriptionColor, backgroundColor }; null = Varaads-optimized.
+  style          Json?
   // First time the RTB engine saw a bid request for this placement. Stamped
   // once by the auction handler and used by the SSP onboarding wizard to
   // confirm the publisher has dropped in the SDK.
@@ -345,6 +540,7 @@ enum AdFormat {
   NATIVE
   INTERSTITIAL
   VIDEO
+  IN_ARTICLE
 }
 
 enum InventoryCategory {
@@ -380,6 +576,10 @@ model Campaign {
   //   spentMicros    = cumulative spend recorded against this campaign
   // BE writes both via INSERT/UPDATE; FE only ever reads them.
   reservedMicros      BigInt         @default(0)
+  // Current ledger hold (a pending transfer) backing reservedMicros.
+  holdTransferId      String?        @unique
+  holdTransfer        LedgerTransfer? @relation("CampaignHold", fields: [holdTransferId], references: [id], onDelete: Restrict)
+  spendBatches        AdSpendBatch[]
   spentMicros         BigInt         @default(0)
   dailyCapMicros      BigInt?
   // CPM bid: price per 1,000 impressions. CPC bid: price per click.
@@ -393,8 +593,10 @@ model Campaign {
   brandSafetyKeywords  String[]
   advertiser           Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
   creatives            Creative[]
+  linkedCreatives      CampaignCreative[]
   targeting            Targeting?
   adGroups             AdGroup[]
+  assetAssignments     AssetAssignment[]
   metrics              MetricDaily[]
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
@@ -419,6 +621,7 @@ model AdGroup {
   audience       Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
   targeting      AdGroupTargeting?
   ads            Ad[]
+  assetAssignments AssetAssignment[]
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
 
@@ -448,10 +651,25 @@ model Creative {
   clickUrl   String
 
   campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  campaignLinks CampaignCreative[]
   createdAt DateTime @default(now())
 
   @@index([campaignId])
   @@map("creative")
+}
+
+/// Extra campaigns that reuse a creative (it still belongs to `creative.campaignId`).
+model CampaignCreative {
+  id         String   @id @default(cuid())
+  campaignId String
+  creativeId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  creative   Creative @relation(fields: [creativeId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+
+  @@unique([campaignId, creativeId])
+  @@index([creativeId])
+  @@map("campaign_creative")
 }
 
 // ===================== Multi-format Ads (Google-Ads-style) =====================
@@ -499,13 +717,70 @@ model Asset {
   reviewedAt      DateTime?
   rejectionReason String?
 
+  // Library fields: display name (original file name) and optional folder.
+  name            String?
+  folderId        String?
+
   advertiser Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  folder     AssetFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  blob       AssetBlob?
+  assignments AssetAssignment[]
   links      AdAssetLink[]
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
 
   @@index([advertiserId, type, status])
+  @@index([folderId])
   @@map("asset")
+}
+
+/// A folder in the advertiser's asset library. Names are unique per advertiser.
+model AssetFolder {
+  id           String     @id @default(cuid())
+  advertiserId String
+  name         String
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  assets       Asset[]
+  assignments  AssetAssignment[]
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now()) @updatedAt
+
+  @@unique([advertiserId, name])
+  @@map("asset_folder")
+}
+
+/// A folder (all its files, now and later) or one file given to a campaign
+/// or an ad group. Exactly one target and exactly one source per row.
+model AssetAssignment {
+  id           String       @id @default(cuid())
+  advertiserId String
+  campaignId   String?
+  adGroupId    String?
+  folderId     String?
+  assetId      String?
+  advertiser   Advertiser   @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  campaign     Campaign?    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  adGroup      AdGroup?     @relation(fields: [adGroupId], references: [id], onDelete: Cascade)
+  folder       AssetFolder? @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  asset        Asset?       @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt    DateTime     @default(now())
+
+  @@index([campaignId])
+  @@index([adGroupId])
+  @@index([folderId])
+  @@index([assetId])
+  @@map("asset_assignment")
+}
+
+/// Bytes of an uploaded asset file, kept apart so asset listings stay light.
+model AssetBlob {
+  assetId   String   @id
+  data      Bytes
+  sha256    String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@map("asset_blob")
 }
 
 model Ad {

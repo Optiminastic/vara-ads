@@ -1,28 +1,25 @@
-"use client"
+'use client'
 
-import { useEffect, useMemo, useState } from "react"
-import { useRouter } from "next/navigation"
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState } from 'react'
+
 import type {
+  BidStrategy,
   CampaignStatus,
   CreativeFormat,
   DeviceType,
   Objective,
-  Vertical,
-  PricingModel,
-  BidStrategy,
   Pacing,
-} from "@prisma/client"
-import { createCampaignWizard } from "@/services/campaigns"
-import { getObjectivePreset } from "@/lib/campaignTemplates"
-import { setupChecks, setupScore, type SetupCheck } from "@/lib/campaignSmart"
-import {
-  INITIAL_WIZARD,
-  validateStep,
-  buildPayload,
-  adsValid,
-  geoCount,
-} from "@/lib/campaignWizard"
-import { useWizardAutosave } from "@/hooks/useWizardAutosave"
+  PricingModel,
+  Vertical,
+} from '@prisma/client'
+
+import { useCampaignWizardState, useWizardAds } from '@/hooks/useCampaignWizardState'
+import { useWizardAutosave } from '@/hooks/useWizardAutosave'
+import { useWizardSteps } from '@/hooks/useWizardSteps'
+import { type SetupCheck, setupChecks, setupScore } from '@/lib/campaignSmart'
+import { adsValid, buildPayload, geoCount, validateStep } from '@/lib/campaignWizard'
+import { createCampaignWizard } from '@/services/campaigns'
 
 export interface AdDraftForm {
   id: string
@@ -52,6 +49,8 @@ export interface WizardState {
   freqHours: string
   brandSafety: string
   ads: AdDraftForm[]
+  /** Existing creatives (from the Creatives page) this campaign reuses. */
+  creativeIds: string[]
 }
 
 export interface WizardHook {
@@ -71,7 +70,7 @@ export interface WizardHook {
   goTo: (target: number) => void
   addAd: () => void
   removeAd: (id: string) => void
-  updateAd: (id: string, patch: Partial<Omit<AdDraftForm, "id">>) => void
+  updateAd: (id: string, patch: Partial<Omit<AdDraftForm, 'id'>>) => void
   applyObjective: (objective: Objective) => void
   restoreDraft: () => void
   discardDraft: () => void
@@ -93,108 +92,77 @@ function buildChecksInput(s: WizardState): Parameters<typeof setupChecks>[0] {
   }
 }
 
-export function useCampaignWizard(): WizardHook {
-  const router = useRouter()
-  const [step, setStep] = useState(1)
-  const [furthestStep, setFurthestStep] = useState(1)
-  const [state, setState] = useState<WizardState>(INITIAL_WIZARD)
-  const [error, setError] = useState("")
-  const [loading, setLoading] = useState(false)
-  const [dirty, setDirty] = useState(false)
-  const autosave = useWizardAutosave<WizardState>(state, dirty)
+/** Whether a saved draft existed when the wizard mounted. */
+function useHasDraftOnMount(load: () => WizardState | null): boolean {
   const [hasDraft, setHasDraft] = useState(false)
-
   useEffect(() => {
-    setHasDraft(autosave.load() !== null)
+    setHasDraft(load() !== null)
     // run once on mount only — checking persisted draft existence
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  return hasDraft
+}
 
-  const checks = useMemo(() => setupChecks(buildChecksInput(state)), [state])
-  const score = useMemo(() => setupScore(checks), [checks])
+interface CampaignSubmitOptions {
+  state: WizardState
+  onCreated: () => void
+  setError: (error: string) => void
+}
 
-  const update = (patch: Partial<WizardState>): void => {
-    setDirty(true)
-    setState((s) => ({ ...s, ...patch }))
-  }
+interface CampaignSubmit {
+  loading: boolean
+  submit: () => Promise<void>
+}
 
-  const next = (): void => {
-    const err = validateStep(step, state)
-    if (err) { setError(err); return }
-    setError("")
-    setStep((s) => {
-      const ns = Math.min(s + 1, 5)
-      setFurthestStep((f) => Math.max(f, ns))
-      return ns
-    })
-  }
-
-  const back = (): void => { setError(""); setStep((s) => Math.max(s - 1, 1)) }
-
-  const goTo = (target: number): void => {
-    if (target < 1 || target > 5) return
-    if (target > furthestStep) return
-    setError("")
-    setStep(target)
-  }
-
-  const addAd = (): void => {
-    if (state.ads.length >= 3) return
-    const id = Math.random().toString(36).slice(2)
-    const newAd: AdDraftForm = {
-      id, name: `Ad ${state.ads.length + 1}`, format: "BANNER",
-      clickUrl: "", assetUrl: "",
-    }
-    update({ ads: [...state.ads, newAd] })
-  }
-
-  const removeAd = (id: string): void => update({ ads: state.ads.filter((a) => a.id !== id) })
-
-  const updateAd = (id: string, patch: Partial<Omit<AdDraftForm, "id">>): void =>
-    update({ ads: state.ads.map((a) => (a.id === id ? { ...a, ...patch } : a)) })
-
-  const applyObjective = (objective: Objective): void => {
-    const t = getObjectivePreset(objective)
-    if (!t) return
-    setDirty(true)
-    setState((s) => ({
-      ...s,
-      objective: t.objective,
-      pricingModel: t.pricingModel, bidStrategy: t.bidStrategy, pacing: t.pacing,
-      budgetInr: t.budgetInr, dailyCapInr: t.dailyCapInr, bidInr: t.bidInr,
-      geos: t.geos,
-      deviceTypes: [...t.deviceTypes],
-      freqCap: t.freqCap, freqHours: t.freqHours, brandSafety: t.brandSafety,
-    }))
-  }
-
-  const restoreDraft = (): void => {
-    const draft = autosave.load()
-    if (!draft) return
-    setDirty(true)
-    setState(draft)
-  }
-
-  const discardDraft = (): void => autosave.clear()
-
+function useCampaignSubmit({ state, onCreated, setError }: CampaignSubmitOptions): CampaignSubmit {
+  const router = useRouter()
+  const [loading, setLoading] = useState(false)
   const submit = async (): Promise<void> => {
-    setError("")
+    setError('')
     setLoading(true)
     try {
       const { campaign } = await createCampaignWizard(buildPayload(state))
-      autosave.clear()
+      onCreated()
       router.push(`/dashboard/campaigns/${campaign.id}`)
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to create campaign")
+      setError(err instanceof Error ? err.message : 'Failed to create campaign')
       setLoading(false)
     }
   }
+  return { loading, submit }
+}
+
+export function useCampaignWizard(): WizardHook {
+  const editor = useCampaignWizardState()
+  const { state } = editor
+  const [error, setError] = useState('')
+  const autosave = useWizardAutosave<WizardState>(state, editor.dirty)
+  const hasDraft = useHasDraftOnMount(autosave.load)
+  const steps = useWizardSteps({ maxStep: 5, validate: n => validateStep(n, state), setError })
+  const checks = useMemo(() => setupChecks(buildChecksInput(state)), [state])
+  const score = useMemo(() => setupScore(checks), [checks])
+  const ads = useWizardAds(state.ads, editor.update)
+  const { loading, submit } = useCampaignSubmit({
+    state,
+    onCreated: () => autosave.clear(),
+    setError,
+  })
 
   return {
-    step, furthestStep, state, error, loading,
-    savedAt: autosave.savedAt, saving: autosave.saving,
-    checks, score, hasDraft,
-    update, next, back, goTo, addAd, removeAd, updateAd,
-    applyObjective, restoreDraft, discardDraft, submit,
+    ...steps,
+    ...ads,
+    state,
+    error,
+    loading,
+    savedAt: autosave.savedAt,
+    saving: autosave.saving,
+    checks,
+    score,
+    hasDraft,
+    update: editor.update,
+    applyObjective: editor.applyObjective,
+    restoreDraft: () => editor.restore(autosave.load()),
+    discardDraft: () => autosave.clear(),
+    submit,
   }
 }

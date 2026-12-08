@@ -1,51 +1,38 @@
-import { redirect } from 'next/navigation'
 import Link from 'next/link'
-import { getCachedSession } from '@/lib/session'
+import { redirect } from 'next/navigation'
+
+import { SspGetStartedForm } from '@/components/ssp/onboarding/SspGetStartedForm'
 import { requirePublisher } from '@/lib/publisher'
-import { SspOnboardingFlow } from '@/components/ssp/onboarding/SspOnboardingFlow'
+import { getCachedSession } from '@/lib/session'
 
 export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/ssp/sign-in')
-  await requirePublisher(session.user.id)
+  const publisher = await requirePublisher(session.user.id)
+  // Set-up happens once; afterwards the dashboard is home.
+  if (publisher.onboardedAt) redirect('/dashboard')
 
   return (
-    <div className="min-h-screen bg-[#FBF9F6] font-sans relative">
-      <div className="relative z-10 max-w-[640px] mx-auto px-4 py-10 sm:py-14">
-        <Link href="/" className="flex items-center gap-2 group w-fit mb-10">
-          <span className="text-xl font-medium text-[#2F3037] tracking-tight group-hover:opacity-70 transition-opacity">
-            Varaads
-          </span>
-          <span className="text-[10px] font-medium text-foreground/55 uppercase tracking-[0.12em] border border-foreground/15 rounded-full px-2 py-0.5 bg-white">
-            Publisher
-          </span>
-        </Link>
-
-        <header className="mb-10 flex items-start gap-5">
-          <div className="hidden sm:flex shrink-0 size-12 items-center justify-center rounded-xl bg-white border border-foreground/[0.08] shadow-[0_2px_6px_-1px_rgba(55,50,47,0.06)]">
-            <span className="text-[18px]">💸</span>
-          </div>
-          <div>
-            <span className="text-[10px] font-mono tracking-[0.2em] uppercase text-foreground/50">
-              Step 1 of 2 · Inventory
+    <div className="min-h-screen bg-[#FBF9F6] font-sans">
+      <header className="border-b border-[rgba(55,50,47,0.08)] bg-white/70">
+        <div className="mx-auto flex h-14 max-w-3xl items-center px-4">
+          <Link href="/" className="flex items-center gap-2">
+            <span className="text-lg font-medium tracking-tight text-[#2F3037]">Varaads</span>
+            <span className="border-foreground/15 text-foreground/55 rounded-full border bg-white px-2 py-0.5 text-[10px] font-medium tracking-[0.12em] uppercase">
+              Publisher
             </span>
-            <h1 className="text-[32px] sm:text-[36px] font-normal font-serif text-foreground tracking-tight leading-[1.1] mt-1.5 mb-2">
-              List your inventory
-            </h1>
-            <p className="text-sm text-foreground/60 leading-relaxed max-w-[480px]">
-              A couple of details so we can match advertiser demand to your ad slots and set up
-              your publisher account.
-            </p>
-          </div>
-        </header>
-
-        <SspOnboardingFlow
-          initial={{
-            siteName: session.user.name ?? '',
-            primaryUrl: '',
-          }}
-        />
-      </div>
+          </Link>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:py-10">
+        <h1 className="mb-1.5 text-center text-[22px] font-medium tracking-tight text-[#37322F]">
+          Let&apos;s get you started
+        </h1>
+        <p className="mb-6 text-center text-[13px] text-[#37322F]/60">
+          A few details to set up your publisher account. You can add more sites later.
+        </p>
+        <SspGetStartedForm />
+      </main>
     </div>
   )
 }

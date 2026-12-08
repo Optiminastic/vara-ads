@@ -1,6 +1,7 @@
 import { type NextRequest, NextResponse } from 'next/server'
-import { auth } from '@/lib/auth'
+
 import { revokeAllSessions, sessionCookieName } from '@/lib/appSession'
+import { auth } from '@/lib/auth'
 import { ORIGINS, hostRole, signInUrl } from '@/lib/hosts'
 import { allowRequest } from '@/lib/rateLimit'
 import { RECENT_AUTH_MS } from '@/lib/sessionPolicy'
@@ -14,7 +15,10 @@ import { RECENT_AUTH_MS } from '@/lib/sessionPolicy'
 //  - rate limited per user.
 // Then every session of the user is deleted: DSP, SSP, pending logins, all devices.
 
-const CONFIRM_PATH = { dsp: '/dashboard/settings/security/sign-out-everywhere', ssp: '/dashboard/settings/sign-out-everywhere' }
+const CONFIRM_PATH = {
+  dsp: '/dashboard/settings/security/sign-out-everywhere',
+  ssp: '/dashboard/account/sign-out-everywhere',
+}
 
 export async function POST(req: NextRequest): Promise<NextResponse> {
   const role = hostRole(req.headers.get('host'))
@@ -22,7 +26,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
   }
   const session = await auth.api.getSession({ headers: req.headers })
-  if (!session || session.session.sessionType !== 'app' || session.session.activeWorkspace !== role) {
+  if (
+    !session ||
+    session.session.sessionType !== 'app' ||
+    session.session.activeWorkspace !== role
+  ) {
     return NextResponse.redirect(signInUrl(role), 303)
   }
   if (Date.now() - session.session.createdAt.getTime() > RECENT_AUTH_MS) {

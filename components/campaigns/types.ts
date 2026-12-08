@@ -1,14 +1,14 @@
-import { z } from "zod"
 import {
-  Vertical,
+  BidStrategy,
   CampaignStatus,
-  Objective,
   CreativeFormat,
   DeviceType,
-  PricingModel,
-  BidStrategy,
+  Objective,
   Pacing,
-} from "@prisma/client"
+  PricingModel,
+  Vertical,
+} from '@prisma/client'
+import { z } from 'zod'
 
 export const VerticalEnum = z.nativeEnum(Vertical)
 export const StatusEnum = z.nativeEnum(CampaignStatus)
@@ -49,8 +49,8 @@ export type TargetingInput = z.infer<typeof TargetingSchema>
 export const AdDraftSchema = z.object({
   name: z.string().min(1).max(100),
   format: CreativeFormatEnum,
-  clickUrl: z.string().url("Must be a valid URL"),
-  assetUrl: z.string().url("Must be a valid URL"),
+  clickUrl: z.string().url('Must be a valid URL'),
+  assetUrl: z.string().url('Must be a valid URL'),
 })
 export type AdDraft = z.infer<typeof AdDraftSchema>
 
@@ -75,9 +75,10 @@ export const CreateCampaignWizardSchema = z
     geos: z.array(z.string().length(2)).default([]),
     deviceTypes: z.array(DeviceTypeEnum).default([]),
     ads: z.array(AdDraftSchema).max(3).default([]),
+    creativeIds: z.array(z.string().min(1)).max(100).optional(),
   })
-  .refine((d) => !d.endDate || d.endDate > d.startDate, {
-    message: "End date must be after start date",
-    path: ["endDate"],
+  .refine(d => !d.endDate || d.endDate > d.startDate, {
+    message: 'End date must be after start date',
+    path: ['endDate'],
   })
 export type CreateCampaignWizardInput = z.infer<typeof CreateCampaignWizardSchema>

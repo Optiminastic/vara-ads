@@ -1,18 +1,28 @@
-import { CampaignForm } from "@/components/campaigns/components/CampaignForm"
+import { redirect } from 'next/navigation'
 
-export default function NewCampaignPage(): React.JSX.Element {
+import { CampaignForm } from '@/components/campaigns/components/CampaignForm'
+import { CreativeOptionsProvider } from '@/components/creatives/CreativeOptionsContext'
+import { requireAdvertiser } from '@/lib/advertiser'
+import { loadCreativeOptions } from '@/lib/creativeOptions'
+import { getCachedSession } from '@/lib/session'
+
+export default async function NewCampaignPage(): Promise<React.JSX.Element> {
+  const session = await getCachedSession()
+  if (!session) redirect('/dsp/sign-in')
+  const advertiser = await requireAdvertiser(session.user.id)
+  const creatives = await loadCreativeOptions(advertiser.id)
   return (
-    <div className="flex flex-col gap-3 p-3 max-w-6xl">
+    <div className="flex max-w-6xl flex-col gap-3 p-3">
       <div className="flex items-baseline justify-between border-b border-[rgba(55,50,47,0.12)] pb-2 shadow-[0_1px_0_rgba(255,255,255,0.6)]">
-        <h1 className="text-[22px] font-medium tracking-tight text-[#37322F] leading-none">
-          <span className="font-instrument-serif italic font-normal text-[26px]">New </span>
+        <h1 className="text-[22px] leading-none font-medium tracking-tight text-[#37322F]">
+          <span className="font-instrument-serif text-[26px] font-normal italic">New </span>
           Campaign
         </h1>
-        <p className="text-[10px] text-muted-foreground">
-          5 steps · auto-saves as you go
-        </p>
+        <p className="text-muted-foreground text-[10px]">5 steps · auto-saves as you go</p>
       </div>
-      <CampaignForm />
+      <CreativeOptionsProvider creatives={creatives}>
+        <CampaignForm />
+      </CreativeOptionsProvider>
     </div>
   )
 }

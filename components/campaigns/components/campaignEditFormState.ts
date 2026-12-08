@@ -1,0 +1,105 @@
+import type {
+  BidStrategy,
+  Campaign,
+  CampaignStatus,
+  Pacing,
+  PricingModel,
+  Vertical,
+} from '@prisma/client'
+
+import { microsToInr } from '@/lib/money'
+import type { updateCampaign } from '@/services/campaigns'
+
+export interface CampaignEditFormState {
+  name: string
+  description: string
+  vertical: Vertical
+  status: CampaignStatus
+  pricingModel: PricingModel
+  bidStrategy: BidStrategy
+  pacing: Pacing
+  budgetInr: string
+  dailyCapInr: string
+  bidInr: string
+  frequencyCapPerUser: string
+  frequencyCapHours: string
+  startDate: string
+  endDate: string
+  brandSafetyKeywords: string
+}
+
+function toIso(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+// Client-safe campaign shape: money columns arrive as INR micros numbers
+// (Prisma BigInt converted on the server).
+export type EditableCampaign = Pick<
+  Campaign,
+  | 'id'
+  | 'name'
+  | 'description'
+  | 'vertical'
+  | 'status'
+  | 'pricingModel'
+  | 'bidStrategy'
+  | 'pacing'
+  | 'frequencyCapPerUser'
+  | 'frequencyCapHours'
+  | 'startDate'
+  | 'endDate'
+  | 'brandSafetyKeywords'
+> & {
+  budgetMicros: number
+  bidMicros: number
+  dailyCapMicros: number | null
+}
+
+export function fromCampaign(c: EditableCampaign): CampaignEditFormState {
+  return {
+    name: c.name,
+    description: c.description ?? '',
+    vertical: c.vertical,
+    status: c.status,
+    pricingModel: c.pricingModel,
+    bidStrategy: c.bidStrategy,
+    pacing: c.pacing,
+    budgetInr: microsToInr(c.budgetMicros).toFixed(2),
+    dailyCapInr: c.dailyCapMicros !== null ? microsToInr(c.dailyCapMicros).toFixed(2) : '',
+    bidInr: microsToInr(c.bidMicros).toFixed(2),
+    frequencyCapPerUser: c.frequencyCapPerUser?.toString() ?? '',
+    frequencyCapHours: c.frequencyCapHours?.toString() ?? '',
+    startDate: toIso(c.startDate),
+    endDate: c.endDate ? toIso(c.endDate) : '',
+    brandSafetyKeywords: c.brandSafetyKeywords.join(', '),
+  }
+}
+
+type UpdateInput = Parameters<typeof updateCampaign>[1]
+
+/** Builds the PATCH body for the campaign from the edit form. */
+export function toUpdateInput(form: CampaignEditFormState): UpdateInput {
+  const keywords = form.brandSafetyKeywords
+    .split(',')
+    .map(k => k.trim())
+    .filter(k => k.length > 0)
+  return {
+    name: form.name,
+    description: form.description || undefined,
+    vertical: form.vertical,
+    status: form.status,
+    pricingModel: form.pricingModel,
+    bidStrategy: form.bidStrategy,
+    pacing: form.pacing,
+    budgetInr: parseFloat(form.budgetInr),
+    dailyCapInr: form.dailyCapInr ? parseFloat(form.dailyCapInr) : undefined,
+    bidInr: parseFloat(form.bidInr),
+    frequencyCapPerUser: form.frequencyCapPerUser
+      ? parseInt(form.frequencyCapPerUser, 10)
+      : undefined,
+    frequencyCapHours: form.frequencyCapHours ? parseInt(form.frequencyCapHours, 10) : undefined,
+    startDate: new Date(form.startDate),
+    endDate: form.endDate ? new Date(form.endDate) : undefined,
+    brandSafetyKeywords: keywords,
+  }
+}

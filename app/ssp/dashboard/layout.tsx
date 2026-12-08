@@ -1,7 +1,8 @@
-import { getCachedSession } from '@/lib/session'
-import { requirePublisher } from '@/lib/publisher'
 import { redirect } from 'next/navigation'
-import SspDashboardShell from '@/components/ssp/SspDashboardShell'
+
+import { SspDashboardShell } from '@/components/ssp/SspDashboardShell'
+import { requirePublisher } from '@/lib/publisher'
+import { getCachedSession } from '@/lib/session'
 
 export default async function SspDashboardLayout({
   children,
@@ -10,6 +11,8 @@ export default async function SspDashboardLayout({
 }): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/ssp/sign-in')
-  await requirePublisher(session.user.id)
+  const publisher = await requirePublisher(session.user.id)
+  // New publishers finish "Let's get you started" before the dashboard opens.
+  if (!publisher.onboardedAt) redirect('/onboarding')
   return <SspDashboardShell user={session.user}>{children}</SspDashboardShell>
 }

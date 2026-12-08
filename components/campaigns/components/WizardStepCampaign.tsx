@@ -1,14 +1,17 @@
-"use client"
+'use client'
 
-import type { Objective, Vertical } from "@prisma/client"
-import type { WizardState } from "@/hooks/useCampaignWizard"
-import { Card, CardContent } from "@/components/ui/card"
-import { TextField, SelectField, TextareaField } from "./form-fields"
-import { ObjectiveCards } from "./ObjectiveCards"
-import { RecommendedBadge } from "./RecommendedBadge"
-import { recommendationsFor } from "@/lib/campaignSmart"
-import { VERTICAL_OPTIONS } from "@/lib/campaignOptions"
-import { IdBadgeIcon, PlayIcon } from "@/icons"
+import type { Objective, Vertical } from '@prisma/client'
+
+import { Card, CardContent } from '@/components/ui/card'
+import type { WizardState } from '@/hooks/useCampaignWizard'
+import { IdBadgeIcon, PlayIcon } from '@/icons'
+import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
+import { recommendationsFor } from '@/lib/campaignSmart'
+
+import { ObjectiveCards } from './ObjectiveCards'
+import { RecommendedBadge } from './RecommendedBadge'
+import { WizardStepSection as Section } from './WizardStepSection'
+import { SelectField, TextField, TextareaField } from './form-fields'
 
 interface Props {
   state: WizardState
@@ -16,37 +19,12 @@ interface Props {
   update: (patch: Partial<WizardState>) => void
 }
 
-type CampaignStatusDraft = "DRAFT" | "ACTIVE"
+type CampaignStatusDraft = 'DRAFT' | 'ACTIVE'
 
 const STATUS_OPTIONS: { value: CampaignStatusDraft; label: string; desc: string }[] = [
-  { value: "DRAFT", label: "Save as draft", desc: "Review before launching" },
-  { value: "ACTIVE", label: "Launch now", desc: "Start delivering immediately" },
+  { value: 'DRAFT', label: 'Save as draft', desc: 'Review before launching' },
+  { value: 'ACTIVE', label: 'Launch now', desc: 'Start delivering immediately' },
 ]
-
-interface SectionProps {
-  icon: React.ElementType
-  tint: string
-  title: string
-  children: React.ReactNode
-  badge?: React.ReactNode
-}
-
-function Section({ icon: Icon, tint, title, children, badge }: SectionProps): React.JSX.Element {
-  return (
-    <div className="space-y-2 border-b border-[rgba(55,50,47,0.07)] pb-3 last:border-0 last:pb-0">
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5">
-          <span className={`flex size-4 items-center justify-center rounded-md ${tint}`}>
-            <Icon className="size-2.5" />
-          </span>
-          <h3 className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground">{title}</h3>
-        </div>
-        {badge}
-      </div>
-      {children}
-    </div>
-  )
-}
 
 interface ObjectiveTipProps {
   rationale: string
@@ -54,10 +32,75 @@ interface ObjectiveTipProps {
 
 function ObjectiveTip({ rationale }: ObjectiveTipProps): React.JSX.Element {
   return (
-    <p className="rounded-md border border-[#E0D4FF] bg-[#F5EFFF] px-2 py-1.5 text-[10px] leading-snug text-[#5B21B6]">
+    <p className="rounded-md border border-[#E0D4FF] bg-[#F5EFFF] px-2 py-1.5 text-[10px] leading-snug text-[#115E59]">
       <span className="font-semibold">Tip · </span>
       <span className="opacity-80">{rationale}</span>
     </p>
+  )
+}
+
+interface FieldsProps {
+  state: WizardState
+  update: (patch: Partial<WizardState>) => void
+}
+
+function IdentityFields({ state, update }: FieldsProps): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <TextField
+        label="Campaign name"
+        value={state.name}
+        onChange={v => update({ name: v })}
+        placeholder="Q4 Product Launch"
+        required
+        span={2}
+      />
+      <SelectField
+        label="Vertical"
+        value={state.vertical}
+        onChange={v => update({ vertical: v as Vertical })}
+        options={VERTICAL_OPTIONS}
+        span={2}
+      />
+      <TextareaField
+        label="Description"
+        value={state.description}
+        onChange={v => update({ description: v })}
+        placeholder="Internal note (optional)"
+        rows={2}
+      />
+    </div>
+  )
+}
+
+function LaunchOptions({ state, update }: FieldsProps): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-2 gap-2">
+      {STATUS_OPTIONS.map(opt => {
+        const active = state.status === opt.value
+        return (
+          <button
+            key={opt.value}
+            type="button"
+            onClick={() => update({ status: opt.value })}
+            className={`rounded-lg border p-2.5 text-left transition-all ${
+              active
+                ? 'border-[#37322F] bg-[#37322F] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(55,50,47,0.18)]'
+                : 'border-[rgba(55,50,47,0.15)] bg-white hover:border-[rgba(55,50,47,0.25)] hover:bg-[#F7F4F1]'
+            }`}
+          >
+            <div className={`text-xs font-semibold ${active ? 'text-white' : 'text-[#37322F]'}`}>
+              {opt.label}
+            </div>
+            <div
+              className={`mt-0.5 text-[10px] leading-tight ${active ? 'text-white/65' : 'text-muted-foreground'}`}
+            >
+              {opt.desc}
+            </div>
+          </button>
+        )
+      })}
+    </div>
   )
 }
 
@@ -66,7 +109,7 @@ export function WizardStepCampaign({ state, applyObjective, update }: Props): Re
 
   return (
     <div className="space-y-3">
-      <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
+      <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
         <CardContent className="p-4">
           <ObjectiveCards selected={state.objective} onSelect={applyObjective} />
           <div className="mt-3">
@@ -75,56 +118,19 @@ export function WizardStepCampaign({ state, applyObjective, update }: Props): Re
         </CardContent>
       </Card>
 
-      <Card className="py-0 gap-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
-        <CardContent className="p-4 space-y-3">
-          <Section icon={IdBadgeIcon} tint="bg-[#F0E8FF] text-[#6D28D9]" title="Identity">
-            <div className="grid grid-cols-2 gap-3">
-              <TextField
-                label="Campaign name"
-                value={state.name}
-                onChange={(v) => update({ name: v })}
-                placeholder="Q4 Product Launch"
-                required
-                span={2}
-              />
-              <SelectField
-                label="Vertical"
-                value={state.vertical}
-                onChange={(v) => update({ vertical: v as Vertical })}
-                options={VERTICAL_OPTIONS}
-                span={2}
-              />
-              <TextareaField
-                label="Description"
-                value={state.description}
-                onChange={(v) => update({ description: v })}
-                placeholder="Internal note (optional)"
-                rows={2}
-              />
-            </div>
+      <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
+        <CardContent className="space-y-3 p-4">
+          <Section icon={IdBadgeIcon} tint="bg-[#E3F2EF] text-[#0F766E]" title="Identity">
+            <IdentityFields state={state} update={update} />
           </Section>
 
-          <Section icon={PlayIcon} tint="bg-[#E8F5E9] text-[#15803D]" title="Launch" badge={<RecommendedBadge label="Draft" tone="subtle" />}>
-            <div className="grid grid-cols-2 gap-2">
-              {STATUS_OPTIONS.map((opt) => {
-                const active = state.status === opt.value
-                return (
-                  <button
-                    key={opt.value}
-                    type="button"
-                    onClick={() => update({ status: opt.value })}
-                    className={`rounded-lg border p-2.5 text-left transition-all ${
-                      active
-                        ? "border-[#37322F] bg-[#37322F] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(55,50,47,0.18)]"
-                        : "border-[rgba(55,50,47,0.15)] bg-white hover:bg-[#F7F4F1] hover:border-[rgba(55,50,47,0.25)]"
-                    }`}
-                  >
-                    <div className={`text-xs font-semibold ${active ? "text-white" : "text-[#37322F]"}`}>{opt.label}</div>
-                    <div className={`text-[10px] mt-0.5 leading-tight ${active ? "text-white/65" : "text-muted-foreground"}`}>{opt.desc}</div>
-                  </button>
-                )
-              })}
-            </div>
+          <Section
+            icon={PlayIcon}
+            tint="bg-[#E8F5E9] text-[#15803D]"
+            title="Launch"
+            badge={<RecommendedBadge label="Draft" tone="subtle" />}
+          >
+            <LaunchOptions state={state} update={update} />
           </Section>
         </CardContent>
       </Card>

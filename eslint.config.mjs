@@ -1,10 +1,10 @@
-import { dirname } from 'path'
-import { fileURLToPath } from 'url'
 import { FlatCompat } from '@eslint/eslintrc'
 import typescriptPlugin from '@typescript-eslint/eslint-plugin'
 import typescriptParser from '@typescript-eslint/parser'
 import importPlugin from 'eslint-plugin-import'
 import prettierPlugin from 'eslint-plugin-prettier'
+import { dirname } from 'path'
+import { fileURLToPath } from 'url'
 
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = dirname(__filename)
@@ -69,16 +69,9 @@ const config = [
       '@typescript-eslint/no-misused-promises': 'error',
 
       // ─── Imports ────────────────────────────────────────────────────────
-      'import/order': [
-        'error',
-        {
-          groups: ['builtin', 'external', 'internal', 'parent', 'sibling', 'index'],
-          pathGroups: [{ pattern: '@/**', group: 'internal', position: 'before' }],
-          pathGroupsExcludedImportTypes: ['builtin'],
-          'newlines-between': 'always',
-          alphabetize: { order: 'asc', caseInsensitive: true },
-        },
-      ],
+      // Import order is handled by @trivago/prettier-plugin-sort-imports (.prettierrc);
+      // running import/order as well makes the two fixers fight and corrupt files.
+      'import/order': 'off',
       'import/no-default-export': 'error',
       'import/no-duplicates': 'error',
 
@@ -98,9 +91,25 @@ const config = [
 
   // Allow default exports in Next.js App Router files
   {
-    files: ['src/app/**/*.tsx', 'src/app/**/*.ts', 'src/middleware.ts'],
+    files: ['app/**/*.tsx', 'app/**/*.ts', 'middleware.ts'],
     rules: {
       'import/no-default-export': 'off',
+    },
+  },
+
+  // Icons follow the established default-export pattern (see CLAUDE.md), re-exported by name from icons/index.ts
+  {
+    files: ['icons/**/*.tsx'],
+    rules: {
+      'import/no-default-export': 'off',
+    },
+  },
+
+  // App Router loads fonts in app/layout.tsx; this rule only applies to the Pages Router's _document
+  {
+    files: ['app/**/*.tsx'],
+    rules: {
+      '@next/next/no-page-custom-font': 'off',
     },
   },
 

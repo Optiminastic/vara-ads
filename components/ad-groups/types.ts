@@ -1,11 +1,13 @@
-import { z } from "zod"
-import { CampaignStatus, PricingModel, BidStrategy, DeviceType } from "@prisma/client"
+import { BidStrategy, CampaignStatus, DeviceType, PricingModel } from '@prisma/client'
+import { z } from 'zod'
+
+import { AssetSelectionSchema } from '@/components/assets/types'
 
 export const CreateAdGroupSchema = z.object({
-  campaignId: z.string().min(1, "Campaign is required"),
-  name: z.string().min(2, "Name must be at least 2 characters").max(120),
+  campaignId: z.string().min(1, 'Campaign is required'),
+  name: z.string().min(2, 'Name must be at least 2 characters').max(120),
   status: z.nativeEnum(CampaignStatus).default(CampaignStatus.DRAFT),
-  bidInr: z.number().min(1, "Bid must be at least ₹1").max(10_000),
+  bidInr: z.number().min(1, 'Bid must be at least ₹1').max(10_000),
   pricingModel: z.nativeEnum(PricingModel).default(PricingModel.CPM),
   bidStrategy: z.nativeEnum(BidStrategy).default(BidStrategy.MANUAL),
   dailyCapInr: z.number().min(100).optional(),
@@ -14,6 +16,7 @@ export const CreateAdGroupSchema = z.object({
   geos: z.array(z.string().length(2)).default([]),
   deviceTypes: z.array(z.nativeEnum(DeviceType)).default([]),
   audienceId: z.string().min(1).optional(),
+  assets: AssetSelectionSchema.optional(),
 })
 export type CreateAdGroupInput = z.infer<typeof CreateAdGroupSchema>
 

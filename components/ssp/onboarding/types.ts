@@ -1,67 +1,44 @@
 import { z } from 'zod'
 
-export const InventoryCategoryEnum = z.enum([
-  'NEWS',
-  'ENTERTAINMENT',
-  'GAMING',
-  'FINANCE',
-  'TECHNOLOGY',
-  'EDUCATION',
-  'SPORTS',
-  'LIFESTYLE',
-  'SHOPPING',
-  'SOCIAL',
-  'TOOLS',
-  'OTHER',
-])
+/** Bump together with the backend `PUBLISHER_TERMS_VERSION` when the terms text changes. */
+export const PUBLISHER_TERMS_VERSION = '2026-12-07'
 
-export const AdFormatEnum = z.enum(['BANNER', 'NATIVE', 'INTERSTITIAL', 'VIDEO'])
+/** Countries publishers can be paid in today (INR payouts only). */
+export const PAYOUT_COUNTRIES = [{ code: 'IN', label: 'India' }] as const
+export type PayoutCountry = (typeof PAYOUT_COUNTRIES)[number]['code']
 
-export const SspOnboardingStep1Schema = z.object({
-  siteName: z.string().trim().min(2).max(120),
-  primaryUrl: z.string().trim().url('Enter a valid URL (https://…)').max(255),
-  contactEmail: z
-    .string()
-    .trim()
-    .email()
-    .max(255)
-    .optional()
-    .or(z.literal('').transform(() => undefined)),
-  inventoryCategory: InventoryCategoryEnum,
-})
+export const WEBSITE_ERROR = 'Enter your website, e.g. example.com'
 
-export const SspOnboardingStep2Schema = z.object({
-  adFormats: z.array(AdFormatEnum).min(1, 'Pick at least one ad format'),
-})
-
-// Body of POST /api/ssp/onboarding: { siteName, primaryUrl, contactEmail?, inventoryCategory, adFormats }
-export const SspOnboardingSubmitSchema = SspOnboardingStep1Schema.merge(SspOnboardingStep2Schema)
-
-export type SspOnboardingStep1Input = z.infer<typeof SspOnboardingStep1Schema>
-export type SspOnboardingStep2Input = z.infer<typeof SspOnboardingStep2Schema>
-export type SspOnboardingSubmitInput = z.infer<typeof SspOnboardingSubmitSchema>
-
-export type InventoryCategory = z.infer<typeof InventoryCategoryEnum>
-export type AdFormat = z.infer<typeof AdFormatEnum>
-
-export const INVENTORY_CATEGORY_LABELS: Record<InventoryCategory, string> = {
-  NEWS: 'News & media',
-  ENTERTAINMENT: 'Entertainment',
-  GAMING: 'Gaming',
-  FINANCE: 'Finance',
-  TECHNOLOGY: 'Technology',
-  EDUCATION: 'Education',
-  SPORTS: 'Sports',
-  LIFESTYLE: 'Lifestyle',
-  SHOPPING: 'Shopping',
-  SOCIAL: 'Social & community',
-  TOOLS: 'Tools & utilities',
-  OTHER: 'Other',
+/** `example.com`, `https://blog.example.in/x`. The server re-checks it. */
+export function isSiteLike(value: string): boolean {
+  return /^(https?:\/\/)?[^\s/.]+(\.[^\s/.]+)+(\/\S*)?$/i.test(value.trim())
 }
 
-export const AD_FORMAT_LABELS: Record<AdFormat, string> = {
-  BANNER: 'Banner',
-  NATIVE: 'Native',
-  INTERSTITIAL: 'Interstitial',
-  VIDEO: 'Video',
+// Body of POST /api/ssp/onboarding.
+export const GetStartedSchema = z
+  .object({
+    website: z.string().trim().max(255),
+    noSiteYet: z.boolean(),
+    wantsSuggestions: z.boolean({
+      required_error: 'Choose an option',
+      invalid_type_error: 'Choose an option',
+    }),
+    paymentCountry: z.enum(['IN']),
+    acceptTerms: z.literal(true, { errorMap: () => ({ message: 'Accept the terms to continue' }) }),
+    termsVersion: z.literal(PUBLISHER_TERMS_VERSION),
+  })
+  .refine(v => v.noSiteYet || isSiteLike(v.website), { path: ['website'], message: WEBSITE_ERROR })
+
+export type GetStartedInput = z.infer<typeof GetStartedSchema>
+
+/** Form state before validation: the suggestions choice starts unanswered. */
+export interface GetStartedDraft {
+  website: string
+  noSiteYet: boolean
+  wantsSuggestions: boolean | null
+  paymentCountry: PayoutCountry
+  acceptTerms: boolean
 }
+
+export type GetStartedField = 'website' | 'wantsSuggestions' | 'paymentCountry' | 'acceptTerms'
+export type GetStartedErrors = Partial<Record<GetStartedField, string>>
