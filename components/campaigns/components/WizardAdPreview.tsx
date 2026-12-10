@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label'
 import type { AdDraftForm } from '@/hooks/useCampaignWizard'
 import { CircleOpenArrowRight, ImageSparkleIcon } from '@/icons'
 import { FORMAT_DIMS } from '@/lib/creatives'
+import { safeHref } from '@/lib/safeUrl'
 
 function isValidUrl(url: string): boolean {
   try {
@@ -61,6 +62,7 @@ export function WizardAdPreview({ ad }: PreviewProps): React.JSX.Element {
   const { width, height } = FORMAT_DIMS[ad.format]
   const ratio = width / height
   const valid = isValidUrl(ad.assetUrl)
+  const clickHref = safeHref(ad.clickUrl)
 
   return (
     <div className="space-y-1.5">
@@ -74,9 +76,9 @@ export function WizardAdPreview({ ad }: PreviewProps): React.JSX.Element {
           {width}×{height}
         </div>
       </div>
-      {valid && ad.clickUrl && isValidUrl(ad.clickUrl) && (
+      {valid && clickHref && (
         <a
-          href={ad.clickUrl}
+          href={clickHref}
           target="_blank"
           rel="noopener noreferrer"
           className="text-muted-foreground flex items-center gap-1 truncate text-[10px] hover:text-[#37322F]"

@@ -1,4 +1,5 @@
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
+import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 import type { createCampaignWizard } from '@/services/campaigns'
 
 const today = new Date().toISOString().slice(0, 10)
@@ -46,7 +47,7 @@ function validateBudgetStep(s: WizardState): string {
 
 function validateAdsStep(s: WizardState): string {
   for (const ad of s.ads) {
-    if (!ad.clickUrl || !isValidUrl(ad.clickUrl)) return `"${ad.name}" needs a valid Click URL`
+    if (!isHttpsUrl(ad.clickUrl)) return `"${ad.name}": ${CLICK_URL_ERROR}`
     if (!ad.assetUrl || !isValidUrl(ad.assetUrl)) return `"${ad.name}" needs a valid Asset URL`
   }
   return ''
@@ -96,7 +97,7 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
 
 export function adsValid(ads: AdDraftForm[]): boolean {
   if (ads.length === 0) return false
-  return ads.every(a => isValidUrl(a.clickUrl) && isValidUrl(a.assetUrl))
+  return ads.every(a => isHttpsUrl(a.clickUrl) && isValidUrl(a.assetUrl))
 }
 
 export function geoCount(raw: string): number {

@@ -10,6 +10,8 @@ import {
 } from '@prisma/client'
 import { z } from 'zod'
 
+import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
+
 export const VerticalEnum = z.nativeEnum(Vertical)
 export const StatusEnum = z.nativeEnum(CampaignStatus)
 export const ObjectiveEnum = z.nativeEnum(Objective)
@@ -49,7 +51,7 @@ export type TargetingInput = z.infer<typeof TargetingSchema>
 export const AdDraftSchema = z.object({
   name: z.string().min(1).max(100),
   format: CreativeFormatEnum,
-  clickUrl: z.string().url('Must be a valid URL'),
+  clickUrl: z.string().refine(isHttpsUrl, CLICK_URL_ERROR),
   assetUrl: z.string().url('Must be a valid URL'),
 })
 export type AdDraft = z.infer<typeof AdDraftSchema>

@@ -11,6 +11,7 @@ import { ChevronLeftIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
 import { FORMAT_DIMS } from '@/lib/creatives'
 import { prisma } from '@/lib/prisma'
+import { safeHref } from '@/lib/safeUrl'
 import { getCachedSession } from '@/lib/session'
 
 interface Props {
@@ -130,18 +131,30 @@ interface UrlFieldProps {
 }
 
 function UrlField({ label, url }: UrlFieldProps): React.JSX.Element {
+  const href = safeHref(url)
+  const text = url.length > 60 ? `${url.slice(0, 58)}…` : url
   return (
     <div className="col-span-2">
       <div className="text-muted-foreground text-[10px] tracking-widest uppercase">{label}</div>
-      <a
-        href={url}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="mt-1 block truncate font-mono text-xs font-medium text-[#37322F] hover:underline"
-        title={url}
-      >
-        {url.length > 60 ? `${url.slice(0, 58)}…` : url}
-      </a>
+      {href ? (
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-1 block truncate font-mono text-xs font-medium text-[#37322F] hover:underline"
+          title={url}
+        >
+          {text}
+        </a>
+      ) : (
+        // Not a safe https link (e.g. a data: image or an old unsafe value): show it as text only.
+        <span
+          className="mt-1 block truncate font-mono text-xs font-medium text-[#37322F]"
+          title={url}
+        >
+          {text}
+        </span>
+      )}
     </div>
   )
 }
