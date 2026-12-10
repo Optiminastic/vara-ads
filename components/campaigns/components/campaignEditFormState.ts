@@ -7,6 +7,7 @@ import type {
   Vertical,
 } from '@prisma/client'
 
+import { campaignRuleError } from '@/lib/campaignRules'
 import { microsToInr } from '@/lib/money'
 import type { updateCampaign } from '@/services/campaigns'
 
@@ -102,4 +103,16 @@ export function toUpdateInput(form: CampaignEditFormState): UpdateInput {
     endDate: form.endDate ? new Date(form.endDate) : undefined,
     brandSafetyKeywords: keywords,
   }
+}
+
+/** First broken campaign rule in the edit form, or '' when it can be saved. */
+export function validateEditForm(form: CampaignEditFormState): string {
+  return campaignRuleError({
+    budgetInr: form.budgetInr,
+    dailyCapInr: form.dailyCapInr,
+    startDate: form.startDate,
+    endDate: form.endDate,
+    freqCap: form.frequencyCapPerUser,
+    freqHours: form.frequencyCapHours,
+  })
 }

@@ -12,6 +12,7 @@ import {
   type EditableCampaign,
   fromCampaign,
   toUpdateInput,
+  validateEditForm,
 } from './campaignEditFormState'
 
 interface CampaignEditFormHook {
@@ -37,6 +38,11 @@ export function useCampaignEditForm(
 
   const onSubmit = async (e: React.FormEvent): Promise<void> => {
     e.preventDefault()
+    const ruleError = validateEditForm(form)
+    if (ruleError) {
+      toast.error('Fix this before saving', { description: ruleError })
+      return
+    }
     setSaving(true)
     try {
       await updateCampaign(campaign.id, toUpdateInput(form))

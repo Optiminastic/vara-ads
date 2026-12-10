@@ -10,6 +10,7 @@ import {
 } from '@prisma/client'
 import { z } from 'zod'
 
+import { CAP_ABOVE_BUDGET_ERROR, END_BEFORE_START_ERROR } from '@/lib/campaignRules'
 import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 
 export const VerticalEnum = z.nativeEnum(Vertical)
@@ -80,7 +81,11 @@ export const CreateCampaignWizardSchema = z
     creativeIds: z.array(z.string().min(1)).max(100).optional(),
   })
   .refine(d => !d.endDate || d.endDate > d.startDate, {
-    message: 'End date must be after start date',
+    message: END_BEFORE_START_ERROR,
     path: ['endDate'],
+  })
+  .refine(d => d.dailyCapInr === undefined || d.dailyCapInr <= d.budgetInr, {
+    message: CAP_ABOVE_BUDGET_ERROR,
+    path: ['dailyCapInr'],
   })
 export type CreateCampaignWizardInput = z.infer<typeof CreateCampaignWizardSchema>

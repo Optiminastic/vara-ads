@@ -1,4 +1,5 @@
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
+import { campaignRuleError } from '@/lib/campaignRules'
 import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 import type { createCampaignWizard } from '@/services/campaigns'
 
@@ -41,8 +42,11 @@ function validateBudgetStep(s: WizardState): string {
   if (Number(s.bidInr) < 1) return 'Bid must be at least ₹1'
   if (s.dailyCapInr && Number(s.dailyCapInr) < 100) return 'Daily cap must be at least ₹100'
   if (!s.startDate) return 'Start date is required'
-  if (s.endDate && s.endDate <= s.startDate) return 'End date must be after start date'
-  return ''
+  return campaignRuleError({ ...s, freqCap: '', freqHours: '' })
+}
+
+function validateTargetingStep(s: WizardState): string {
+  return campaignRuleError({ ...s, budgetInr: '', dailyCapInr: '', endDate: '' })
 }
 
 function validateAdsStep(s: WizardState): string {
@@ -56,6 +60,7 @@ function validateAdsStep(s: WizardState): string {
 export function validateStep(step: number, s: WizardState): string {
   if (step === 1 && s.name.trim().length < 2) return 'Campaign name must be at least 2 characters'
   if (step === 2) return validateBudgetStep(s)
+  if (step === 3) return validateTargetingStep(s)
   if (step === 4) return validateAdsStep(s)
   return ''
 }

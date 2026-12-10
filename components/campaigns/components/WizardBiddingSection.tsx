@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import type { WizardState } from '@/hooks/useCampaignWizard'
 import { GaugeIcon } from '@/icons'
 import { recommendationsFor } from '@/lib/campaignSmart'
+import { offerableOptions } from '@/lib/conversionTracking'
 
 import { RecommendedBadge } from './RecommendedBadge'
 import { WizardStepSection as Section } from './WizardStepSection'
@@ -16,18 +17,18 @@ interface Props {
   update: (patch: Partial<WizardState>) => void
 }
 
-const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = [
+const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = offerableOptions([
   { value: 'CPM', label: 'CPM', desc: 'Pay per 1,000 impressions' },
   { value: 'CPC', label: 'CPC', desc: 'Pay per click' },
   { value: 'CPA', label: 'CPA', desc: 'Pay per conversion' },
-]
+])
 
-const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = [
+const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = offerableOptions([
   { value: 'MANUAL', label: 'Manual', desc: 'Fixed bid you set' },
   { value: 'AUTO', label: 'Auto', desc: 'Engine adjusts within budget' },
   { value: 'MAX_CONVERSIONS', label: 'Max conversions', desc: 'Spend budget for max conversions' },
   { value: 'TARGET_CPA', label: 'Target CPA', desc: 'Hit a target cost-per-acquisition' },
-]
+])
 
 const PACING_OPTIONS: { value: Pacing; label: string; desc: string }[] = [
   { value: 'STANDARD', label: 'Standard', desc: 'Smooth spend across the day' },

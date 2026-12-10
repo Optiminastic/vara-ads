@@ -3,27 +3,45 @@
 import { useState } from 'react'
 
 import type { Objective } from '@prisma/client'
+import { toast } from 'sonner'
 
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { type ObjectivePreset, getObjectivePreset } from '@/lib/campaignTemplates'
 import { INITIAL_WIZARD } from '@/lib/campaignWizard'
 
-function withPreset(s: WizardState, t: ObjectivePreset): WizardState {
-  return {
-    ...s,
-    objective: t.objective,
-    pricingModel: t.pricingModel,
-    bidStrategy: t.bidStrategy,
-    pacing: t.pacing,
-    budgetInr: t.budgetInr,
-    dailyCapInr: t.dailyCapInr,
-    bidInr: t.bidInr,
-    geos: t.geos,
-    deviceTypes: [...t.deviceTypes],
-    freqCap: t.freqCap,
-    freqHours: t.freqHours,
-    brandSafety: t.brandSafety,
+// Fields an objective preset can fill. Picking an objective only fills the
+// ones the advertiser hasn't changed themselves; their own values are kept.
+const PRESET_FIELDS = [
+  'pricingModel',
+  'bidStrategy',
+  'pacing',
+  'budgetInr',
+  'dailyCapInr',
+  'bidInr',
+  'geos',
+  'deviceTypes',
+  'freqCap',
+  'freqHours',
+  'brandSafety',
+] as const satisfies readonly (keyof WizardState & keyof ObjectivePreset)[]
+type PresetField = (typeof PRESET_FIELDS)[number]
+
+function isPresetField(key: string): key is PresetField {
+  return (PRESET_FIELDS as readonly string[]).includes(key)
+}
+
+function withPreset(
+  s: WizardState,
+  t: ObjectivePreset,
+  edited: ReadonlySet<PresetField>,
+): WizardState {
+  const next: WizardState = { ...s, objective: t.objective }
+  for (const key of PRESET_FIELDS) {
+    if (edited.has(key)) continue
+    // Each preset field has the same type in WizardState and ObjectivePreset.
+    Object.assign(next, { [key]: key === 'deviceTypes' ? [...t.deviceTypes] : t[key] })
   }
+  return next
 }
 
 type AdPatch = Partial<Omit<AdDraftForm, 'id'>>
@@ -72,17 +90,25 @@ export interface CampaignWizardState {
 export function useCampaignWizardState(): CampaignWizardState {
   const [state, setState] = useState<WizardState>(INITIAL_WIZARD)
   const [dirty, setDirty] = useState(false)
+  const [edited, setEdited] = useState<ReadonlySet<PresetField>>(new Set())
 
   const update = (patch: Partial<WizardState>): void => {
     setDirty(true)
     setState(s => ({ ...s, ...patch }))
+    const keys = Object.keys(patch).filter(isPresetField)
+    if (keys.length > 0) setEdited(prev => new Set([...prev, ...keys]))
   }
 
   const applyObjective = (objective: Objective): void => {
     const t = getObjectivePreset(objective)
     if (!t) return
     setDirty(true)
-    setState(s => withPreset(s, t))
+    setState(s => withPreset(s, t, edited))
+    if (edited.size > 0) {
+      toast.info(`${t.label} defaults filled in`, {
+        description: `Your own changes to ${edited.size} setting${edited.size === 1 ? '' : 's'} were kept.`,
+      })
+    }
   }
 
   const restore = (draft: WizardState | null): void => {
@@ -90,6 +116,8 @@ export function useCampaignWizardState(): CampaignWizardState {
     setDirty(true)
     // Drafts saved before a field existed fall back to its default.
     setState({ ...INITIAL_WIZARD, ...draft })
+    // A restored draft holds the advertiser's own values: never overwrite them.
+    setEdited(new Set(PRESET_FIELDS))
   }
 
   return { state, dirty, update, applyObjective, restore }

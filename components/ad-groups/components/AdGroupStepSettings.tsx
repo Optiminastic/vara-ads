@@ -9,19 +9,20 @@ import {
 } from '@/components/campaigns/components/form-fields'
 import { Card, CardContent } from '@/components/ui/card'
 import type { AdGroupFormState } from '@/hooks/useAdGroupForm'
+import { offerableOptions } from '@/lib/conversionTracking'
 
 interface Props {
   state: AdGroupFormState
   update: (patch: Partial<AdGroupFormState>) => void
 }
 
-const PRICING_MODELS = [
+const PRICING_MODELS = offerableOptions([
   { value: 'CPM' as PricingModel, label: 'CPM', desc: 'Pay per 1,000 impressions' },
   { value: 'CPC' as PricingModel, label: 'CPC', desc: 'Pay per click' },
   { value: 'CPA' as PricingModel, label: 'CPA', desc: 'Pay per conversion' },
-]
+])
 
-const BID_STRATEGIES = [
+const BID_STRATEGIES = offerableOptions([
   { value: 'MANUAL' as BidStrategy, label: 'Manual', desc: 'Fixed bid you control' },
   { value: 'AUTO' as BidStrategy, label: 'Auto', desc: 'Engine adjusts within budget' },
   {
@@ -29,7 +30,7 @@ const BID_STRATEGIES = [
     label: 'Max conversions',
     desc: 'Maximise conversion volume',
   },
-]
+])
 
 const DEVICES: { value: DeviceType; label: string }[] = [
   { value: 'DESKTOP', label: 'Desktop' },

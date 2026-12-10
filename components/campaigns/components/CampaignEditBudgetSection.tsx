@@ -2,24 +2,25 @@
 
 import type { BidStrategy, Pacing, PricingModel } from '@prisma/client'
 
+import { offerableOptions } from '@/lib/conversionTracking'
 import { formatInr } from '@/lib/money'
 
 import { CampaignEditSection } from './CampaignEditSection'
 import type { CampaignEditFormState } from './campaignEditFormState'
 import { SegmentedField, TextField } from './form-fields'
 
-const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = [
+const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = offerableOptions([
   { value: 'CPM', label: 'CPM', desc: 'Pay per 1,000 impressions' },
   { value: 'CPC', label: 'CPC', desc: 'Pay per click' },
   { value: 'CPA', label: 'CPA', desc: 'Pay per conversion' },
-]
+])
 
-const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = [
+const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = offerableOptions([
   { value: 'MANUAL', label: 'Manual', desc: 'Fixed bid you control' },
   { value: 'AUTO', label: 'Auto', desc: 'Engine adjusts within budget' },
   { value: 'MAX_CONVERSIONS', label: 'Max conversions', desc: 'Spend for max conversions' },
   { value: 'TARGET_CPA', label: 'Target CPA', desc: 'Hit a target cost-per-action' },
-]
+])
 
 const PACINGS: { value: Pacing; label: string; desc: string }[] = [
   { value: 'STANDARD', label: 'Standard', desc: 'Smooth spend across the day' },
