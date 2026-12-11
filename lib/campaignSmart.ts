@@ -47,60 +47,6 @@ export function recommendationsFor(objective: Objective): ObjectiveRecs {
   return RECS[objective]
 }
 
-export interface ForecastInput {
-  budgetInr: number
-  bidInr: number
-  pricingModel: PricingModel
-  geosCount: number
-  deviceCount: number
-  freqCap: number
-}
-
-export interface Forecast {
-  impressions: number
-  clicks: number
-  conversions: number
-  reach: number
-  ctrPct: number
-  cpa: number
-  confidence: 'low' | 'medium' | 'high'
-}
-
-const BASE_CTR = 0.018
-const BASE_CONV_RATE = 0.045
-
-function impressionsFromBudget(budget: number, bid: number, model: PricingModel): number {
-  if (budget <= 0 || bid <= 0) return 0
-  if (model === 'CPM') return Math.round((budget / bid) * 1000)
-  if (model === 'CPC') return Math.round(budget / bid / BASE_CTR)
-  return Math.round(budget / bid / (BASE_CTR * BASE_CONV_RATE))
-}
-
-function targetingMultiplier(geos: number, devices: number): number {
-  const g = geos === 0 ? 1 : Math.min(1, 0.5 + geos * 0.05)
-  // Only one device type reaches about 70% of the inventory.
-  const d = devices === 1 ? 0.7 : 1
-  return g * d
-}
-
-function confidenceFor(rawImpressions: number): Forecast['confidence'] {
-  if (rawImpressions < 20000) return 'low'
-  return rawImpressions > 250000 ? 'high' : 'medium'
-}
-
-export function forecast(input: ForecastInput): Forecast {
-  const rawImp = impressionsFromBudget(input.budgetInr, input.bidInr, input.pricingModel)
-  const tMul = targetingMultiplier(input.geosCount, input.deviceCount)
-  const impressions = Math.round(rawImp * tMul)
-  const clicks = Math.round(impressions * BASE_CTR)
-  const conversions = Math.round(clicks * BASE_CONV_RATE)
-  const freqDivisor = input.freqCap > 0 ? input.freqCap : 5
-  const reach = Math.round(impressions / freqDivisor)
-  const ctrPct = impressions ? (clicks / impressions) * 100 : 0
-  const cpa = conversions ? input.budgetInr / conversions : 0
-  return { impressions, clicks, conversions, reach, ctrPct, cpa, confidence: confidenceFor(rawImp) }
-}
-
 export interface SetupCheck {
   key: string
   label: string
