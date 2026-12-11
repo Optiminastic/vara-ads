@@ -6,7 +6,6 @@ import { useEffect, useMemo, useState } from 'react'
 import type {
   BidStrategy,
   CampaignStatus,
-  CreativeFormat,
   DeviceType,
   Objective,
   Pacing,
@@ -19,14 +18,14 @@ import { useWizardAutosave } from '@/hooks/useWizardAutosave'
 import { useWizardSteps } from '@/hooks/useWizardSteps'
 import { type SetupCheck, setupChecks, setupScore } from '@/lib/campaignSmart'
 import { adsValid, buildPayload, geoCount, validateStep } from '@/lib/campaignWizard'
+import type { CreativeDraft } from '@/lib/creativeDraft'
 import { createCampaignWizard } from '@/services/campaigns'
 
-export interface AdDraftForm {
+/** One ad in the wizard: its name and click URL plus what it shows. */
+export interface AdDraftForm extends CreativeDraft {
   id: string
   name: string
-  format: CreativeFormat
   clickUrl: string
-  assetUrl: string
 }
 
 export interface WizardState {

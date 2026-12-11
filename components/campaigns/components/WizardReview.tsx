@@ -180,7 +180,7 @@ function CreativesSection({ state }: SectionStateProps): React.JSX.Element {
             >
               <span className="truncate text-[12px] font-medium text-[#37322F]">{ad.name}</span>
               <span className="text-muted-foreground shrink-0 text-[10px] tracking-widest uppercase">
-                {FORMAT_LABELS[ad.format]}
+                {FORMAT_LABELS[ad.format]} · {ad.size.replace('x', '×')}
               </span>
             </div>
           ))}

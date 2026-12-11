@@ -9,6 +9,7 @@ import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { fitToObjective } from '@/lib/campaignBidding'
 import { type ObjectivePreset, getObjectivePreset } from '@/lib/campaignTemplates'
 import { INITIAL_WIZARD } from '@/lib/campaignWizard'
+import { EMPTY_NATIVE, emptyCreative } from '@/lib/creativeDraft'
 
 // Fields an objective preset can fill. Picking an objective only fills the
 // ones the advertiser hasn't changed themselves; their own values are kept.
@@ -62,11 +63,10 @@ export function useWizardAds(
     if (ads.length >= 3) return
     const id = Math.random().toString(36).slice(2)
     const newAd: AdDraftForm = {
+      ...emptyCreative(),
       id,
       name: `Ad ${ads.length + 1}`,
-      format: 'BANNER',
       clickUrl: '',
-      assetUrl: '',
     }
     update({ ads: [...ads, newAd] })
   }
@@ -117,7 +117,12 @@ export function useCampaignWizardState(): CampaignWizardState {
     if (!draft) return
     setDirty(true)
     // Drafts saved before a field existed fall back to its default.
-    setState({ ...INITIAL_WIZARD, ...draft })
+    const ads = (draft.ads ?? []).map(a => ({
+      ...emptyCreative(a.format),
+      ...a,
+      native: { ...EMPTY_NATIVE, ...a.native },
+    }))
+    setState({ ...INITIAL_WIZARD, ...draft, ads })
     // A restored draft holds the advertiser's own values: never overwrite them.
     setEdited(new Set(PRESET_FIELDS))
   }

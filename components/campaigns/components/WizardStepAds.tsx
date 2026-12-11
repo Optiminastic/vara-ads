@@ -1,23 +1,13 @@
 'use client'
 
-import type { CreativeFormat } from '@prisma/client'
-
+import { CreativeContentFields } from '@/components/creatives/CreativeContentFields'
+import { CreativePreview } from '@/components/creatives/CreativePreview'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select'
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { BoxPlusIcon, CircleXmarkIcon, ImageSparkleIcon } from '@/icons'
-import { FORMAT_LABELS } from '@/lib/creatives'
 
-import { WizardAdPreview } from './WizardAdPreview'
+import { TextField } from './form-fields'
 
 export interface AdHandlers {
   addAd: () => void
@@ -30,70 +20,27 @@ interface Props {
   handlers: AdHandlers
 }
 
-const FORMATS = Object.entries(FORMAT_LABELS) as [CreativeFormat, string][]
-
 interface FieldsProps {
   ad: AdDraftForm
   onUpdate: (patch: Partial<Omit<AdDraftForm, 'id'>>) => void
 }
 
-function NameFormatFields({ ad, onUpdate }: FieldsProps): React.JSX.Element {
+function NameClickFields({ ad, onUpdate }: FieldsProps): React.JSX.Element {
   return (
     <>
-      <div className="space-y-1">
-        <Label className="text-[10px] tracking-widest uppercase">Ad name</Label>
-        <Input
-          value={ad.name}
-          onChange={e => onUpdate({ name: e.target.value })}
-          placeholder="Ad 1"
-          className="h-8 text-xs"
-        />
-      </div>
-      <div className="space-y-1">
-        <Label className="text-[10px] tracking-widest uppercase">Format</Label>
-        <Select value={ad.format} onValueChange={v => onUpdate({ format: v as CreativeFormat })}>
-          <SelectTrigger className="h-8 text-xs">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {FORMATS.map(([val, lbl]) => (
-              <SelectItem key={val} value={val} className="text-xs">
-                {lbl}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
-    </>
-  )
-}
-
-function UrlFields({ ad, onUpdate }: FieldsProps): React.JSX.Element {
-  return (
-    <>
-      <div className="col-span-2 space-y-1">
-        <Label className="text-[10px] tracking-widest uppercase">Click URL</Label>
-        <Input
-          type="url"
-          value={ad.clickUrl}
-          onChange={e => onUpdate({ clickUrl: e.target.value })}
-          placeholder="https://your-project.io/mint"
-          className="h-8 text-xs"
-        />
-      </div>
-      <div className="col-span-2 space-y-1">
-        <Label className="text-[10px] tracking-widest uppercase">Creative asset URL</Label>
-        <Input
-          type="url"
-          value={ad.assetUrl}
-          onChange={e => onUpdate({ assetUrl: e.target.value })}
-          placeholder="https://cdn.your-project.io/banner.png"
-          className="h-8 text-xs"
-        />
-        <p className="text-muted-foreground text-[10px]">
-          Direct link to your image or video file.
-        </p>
-      </div>
+      <TextField
+        label="Ad name"
+        value={ad.name}
+        onChange={v => onUpdate({ name: v })}
+        placeholder="Ad 1"
+      />
+      <TextField
+        label="Click URL"
+        type="url"
+        value={ad.clickUrl}
+        onChange={v => onUpdate({ clickUrl: v })}
+        placeholder="https://your-site.com/offer"
+      />
     </>
   )
 }
@@ -115,12 +62,12 @@ function AdCard({ ad, onUpdate, onRemove }: CardProps): React.JSX.Element {
       >
         <CircleXmarkIcon className="size-3" />
       </button>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-[1fr_220px]">
-        <div className="grid grid-cols-2 gap-3 self-start pr-6">
-          <NameFormatFields ad={ad} onUpdate={onUpdate} />
-          <UrlFields ad={ad} onUpdate={onUpdate} />
-        </div>
-        <WizardAdPreview ad={ad} />
+      <div className="grid grid-cols-2 gap-3 pr-6">
+        <NameClickFields ad={ad} onUpdate={onUpdate} />
+        <CreativeContentFields draft={ad} onChange={onUpdate} />
+      </div>
+      <div className="mt-4">
+        <CreativePreview draft={ad} name={ad.name} clickUrl={ad.clickUrl} />
       </div>
     </div>
   )

@@ -37,3 +37,8 @@ export async function readMediaSize(file: File): Promise<MediaSize | null> {
     URL.revokeObjectURL(url)
   }
 }
+
+/** Loads a link in the browser and reads its size; null when it isn't an image/video. */
+export function measureUrl(url: string, video: boolean): Promise<MediaSize | null> {
+  return video ? videoSize(url) : imageSize(url)
+}

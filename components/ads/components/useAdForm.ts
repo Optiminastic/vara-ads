@@ -3,16 +3,19 @@
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
-import type { CreativeFormat } from '@prisma/client'
 import { toast } from 'sonner'
 
+import {
+  type CreativeDraft,
+  creativeIssue,
+  creativePayload,
+  emptyCreative,
+} from '@/lib/creativeDraft'
 import { createCreative } from '@/services/creatives'
 
-export interface AdFormState {
+export interface AdFormState extends CreativeDraft {
   campaignId: string
   name: string
-  format: CreativeFormat
-  assetUrl: string
   clickUrl: string
 }
 
@@ -27,9 +30,8 @@ interface AdFormHook {
 function validateAdForm(state: AdFormState): string | null {
   if (!state.campaignId) return 'Select a campaign'
   if (!state.name.trim()) return 'Creative name is required'
-  if (!state.assetUrl) return 'Asset URL is required'
   if (!state.clickUrl) return 'Click URL is required'
-  return null
+  return creativeIssue(state) || null
 }
 
 /** State and submit handler for the new-creative form. */
@@ -38,10 +40,9 @@ export function useAdForm(defaultCampaignId: string): AdFormHook {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [state, setState] = useState<AdFormState>({
+    ...emptyCreative(),
     campaignId: defaultCampaignId,
     name: '',
-    format: 'BANNER',
-    assetUrl: '',
     clickUrl: '',
   })
 
@@ -59,9 +60,8 @@ export function useAdForm(defaultCampaignId: string): AdFormHook {
       await createCreative({
         campaignId: state.campaignId,
         name: state.name,
-        format: state.format,
-        assetUrl: state.assetUrl,
         clickUrl: state.clickUrl,
+        ...creativePayload(state),
       })
       toast.success('Creative created', {
         description: 'It will serve once its campaign is active.',

@@ -59,6 +59,8 @@ export function CreativeTile({
         format={creative.format}
         assetUrl={creative.assetUrl}
         name={creative.name}
+        width={creative.width}
+        height={creative.height}
         compact
       />
       <span className="truncate text-[11px] font-medium text-[#37322F]" title={creative.name}>

@@ -649,6 +649,12 @@ model Creative {
   height     Int
   assetUrl   String
   clickUrl   String
+  // Native ads only (audit #26); null for other formats.
+  headline    String?
+  description String?
+  ctaText     String?
+  brandName   String?
+  logoUrl     String?
 
   campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   campaignLinks CampaignCreative[]

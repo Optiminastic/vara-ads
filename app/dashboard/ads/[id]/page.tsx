@@ -9,7 +9,6 @@ import { StatusBadge } from '@/components/campaigns/components/StatusBadge'
 import { Card, CardContent } from '@/components/ui/card'
 import { ChevronLeftIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
-import { FORMAT_DIMS } from '@/lib/creatives'
 import { prisma } from '@/lib/prisma'
 import { safeHref } from '@/lib/safeUrl'
 import { getCachedSession } from '@/lib/session'
@@ -76,7 +75,6 @@ function AdHeader({ creative }: CreativeProps): React.JSX.Element {
 }
 
 function AdDetailsCard({ creative }: CreativeProps): React.JSX.Element {
-  const { width, height } = FORMAT_DIMS[creative.format]
   return (
     <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
       <div className="border-b border-[rgba(55,50,47,0.12)] px-3.5 py-2">
@@ -86,7 +84,7 @@ function AdDetailsCard({ creative }: CreativeProps): React.JSX.Element {
       </div>
       <CardContent className="grid grid-cols-2 gap-x-6 gap-y-3 p-3.5">
         <Field label="Format" value={creative.format} />
-        <Field label="Dimensions" value={`${width} × ${height} px`} />
+        <Field label="Dimensions" value={`${creative.width} × ${creative.height} px`} />
         <Field label="Created" value={dateLabel(creative.createdAt)} />
         <UrlField label="Asset URL" url={creative.assetUrl} />
         <UrlField label="Click URL" url={creative.clickUrl} />
@@ -116,7 +114,13 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
           <p className="text-muted-foreground text-[10px] font-medium tracking-widest uppercase">
             Preview
           </p>
-          <AdPreview format={creative.format} assetUrl={creative.assetUrl} name={creative.name} />
+          <AdPreview
+            format={creative.format}
+            assetUrl={creative.assetUrl}
+            name={creative.name}
+            width={creative.width}
+            height={creative.height}
+          />
         </div>
 
         <AdDetailsCard creative={creative} />

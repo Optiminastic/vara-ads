@@ -111,14 +111,27 @@ interface CreativeRowProps {
   creative: ActiveCreative
 }
 
+function RowThumb({ creative: cr }: CreativeRowProps): React.JSX.Element {
+  return (
+    <Link href={`/dashboard/ads/${cr.id}`} className="group/preview w-24 shrink-0">
+      <div className="transition-transform group-hover/preview:scale-[1.02]">
+        <AdPreview
+          format={cr.format}
+          assetUrl={cr.assetUrl}
+          name={cr.name}
+          width={cr.width}
+          height={cr.height}
+          compact
+        />
+      </div>
+    </Link>
+  )
+}
+
 function CreativeRow({ creative: cr }: CreativeRowProps): React.JSX.Element {
   return (
     <div className="flex items-center gap-3 px-3 py-2.5 transition-colors hover:bg-[rgba(55,50,47,0.02)]">
-      <Link href={`/dashboard/ads/${cr.id}`} className="group/preview w-24 shrink-0">
-        <div className="transition-transform group-hover/preview:scale-[1.02]">
-          <AdPreview format={cr.format} assetUrl={cr.assetUrl} name={cr.name} compact />
-        </div>
-      </Link>
+      <RowThumb creative={cr} />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Link

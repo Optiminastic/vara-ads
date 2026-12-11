@@ -52,8 +52,11 @@ export type TargetingInput = z.infer<typeof TargetingSchema>
 export const AdDraftSchema = z.object({
   name: z.string().min(1).max(100),
   format: CreativeFormatEnum,
+  size: z.string().regex(/^\d+x\d+$/),
   clickUrl: z.string().refine(isHttpsUrl, CLICK_URL_ERROR),
-  assetUrl: z.string().url('Must be a valid URL'),
+  assetUrl: z.string().url('Must be a valid URL').optional(),
+  assetId: z.string().min(1).optional(),
+  native: z.record(z.string(), z.string()).optional(),
 })
 export type AdDraft = z.infer<typeof AdDraftSchema>
 

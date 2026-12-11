@@ -7,7 +7,10 @@ export const CreateCreativeSchema = z.object({
   campaignId: z.string().min(1, 'Campaign is required'),
   name: z.string().min(1, 'Name is required').max(120),
   format: z.nativeEnum(CreativeFormat),
-  assetUrl: z.string().url('Must be a valid URL'),
+  size: z.string().regex(/^\d+x\d+$/),
+  assetUrl: z.string().url('Must be a valid URL').optional(),
+  assetId: z.string().min(1).optional(),
+  native: z.record(z.string(), z.string()).optional(),
   clickUrl: z.string().refine(isHttpsUrl, CLICK_URL_ERROR),
 })
 export type CreateCreativeInput = z.infer<typeof CreateCreativeSchema>

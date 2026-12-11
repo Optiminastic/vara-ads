@@ -30,13 +30,15 @@ export async function createAssetFolder(name: string): Promise<CreatedFolder> {
 
 export interface UploadAssetInput {
   file: File
+  /** Empty: the file goes to the library without a folder. */
   folderId: string
   size: MediaSize | null
 }
 
 /** Sends the raw file as the request body; metadata goes in the query string. */
 export async function uploadAsset({ file, folderId, size }: UploadAssetInput): Promise<string> {
-  const params = new URLSearchParams({ folderId, name: file.name })
+  const params = new URLSearchParams({ name: file.name })
+  if (folderId) params.set('folderId', folderId)
   if (size) {
     params.set('width', String(size.width))
     params.set('height', String(size.height))

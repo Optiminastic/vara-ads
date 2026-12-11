@@ -55,7 +55,14 @@ function GalleryCard({ cr }: GalleryCardProps): React.JSX.Element {
       className="group block rounded-lg border border-[rgba(55,50,47,0.12)] bg-white p-2 transition-all hover:border-[rgba(55,50,47,0.32)] hover:shadow-[0_4px_12px_-6px_rgba(55,50,47,0.18)]"
     >
       <div className="overflow-hidden rounded-md">
-        <AdPreview format={cr.format} assetUrl={cr.assetUrl} name={cr.name} compact />
+        <AdPreview
+          format={cr.format}
+          assetUrl={cr.assetUrl}
+          name={cr.name}
+          width={cr.width}
+          height={cr.height}
+          compact
+        />
       </div>
       <div className="mt-2 flex items-start justify-between gap-2">
         <div className="min-w-0 flex-1">

@@ -1,6 +1,7 @@
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { campaignRuleError } from '@/lib/campaignRules'
 import { recommendationsFor } from '@/lib/campaignSmart'
+import { creativeIssue, creativePayload } from '@/lib/creativeDraft'
 import { parseGeos } from '@/lib/geo/geoList'
 import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 import type { createCampaignWizard } from '@/services/campaigns'
@@ -60,7 +61,8 @@ function validateTargetingStep(s: WizardState): string {
 function validateAdsStep(s: WizardState): string {
   for (const ad of s.ads) {
     if (!isHttpsUrl(ad.clickUrl)) return `"${ad.name}": ${CLICK_URL_ERROR}`
-    if (!ad.assetUrl || !isValidUrl(ad.assetUrl)) return `"${ad.name}" needs a valid Asset URL`
+    const issue = creativeIssue(ad)
+    if (issue) return `"${ad.name}": ${issue}`
   }
   return ''
 }
@@ -103,14 +105,14 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
       name: s.adGroupName.trim(),
       ...(s.audienceId ? { audienceId: s.audienceId } : {}),
     },
-    ads: s.ads.map(({ id: _id, ...ad }) => ad),
+    ads: s.ads.map(ad => ({ name: ad.name, clickUrl: ad.clickUrl, ...creativePayload(ad) })),
     creativeIds: s.creativeIds,
   }
 }
 
 export function adsValid(ads: AdDraftForm[]): boolean {
   if (ads.length === 0) return false
-  return ads.every(a => isHttpsUrl(a.clickUrl) && isValidUrl(a.assetUrl))
+  return ads.every(a => isHttpsUrl(a.clickUrl) && !creativeIssue(a))
 }
 
 export function geoCount(raw: string): number {
