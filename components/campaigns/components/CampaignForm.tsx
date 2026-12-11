@@ -5,10 +5,13 @@ import { useState } from 'react'
 import { CreativePickerCard } from '@/components/creatives/CreativePickerCard'
 import { Button } from '@/components/ui/button'
 import { type WizardHook, useCampaignWizard } from '@/hooks/useCampaignWizard'
+import { useWalletAvailable } from '@/hooks/useWalletAvailable'
 import { formatSavedAgo } from '@/hooks/useWizardAutosave'
+import { launchFunds } from '@/lib/launchFunds'
 
 import { CampaignFormFooter } from './CampaignFormFooter'
 import { CampaignFormSteps } from './CampaignFormSteps'
+import { WizardLaunchCheck } from './WizardLaunchCheck'
 import { WizardReview } from './WizardReview'
 import { WizardStepAds } from './WizardStepAds'
 import { WizardStepBudget } from './WizardStepBudget'
@@ -102,6 +105,7 @@ export function CampaignForm(): React.JSX.Element {
   const w = useCampaignWizard()
   const banner = useDraftBanner(w)
   const savedLabel = savedLabelFor(w.saving, w.savedAt)
+  const funds = launchFunds(w.state.budgetInr, useWalletAvailable())
 
   return (
     <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
@@ -112,6 +116,7 @@ export function CampaignForm(): React.JSX.Element {
         </div>
 
         <StepContent w={w} />
+        {w.step === 5 && <WizardLaunchCheck funds={funds} />}
 
         {w.error && (
           <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -122,7 +127,7 @@ export function CampaignForm(): React.JSX.Element {
         <CampaignFormFooter
           step={w.step}
           loading={w.loading}
-          launching={w.state.status === 'ACTIVE'}
+          launchBlocked={funds.short ? 'Not enough funds in your wallet to launch' : ''}
           saving={w.saving}
           savedAt={w.savedAt}
           back={w.back}

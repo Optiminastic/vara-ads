@@ -7,6 +7,7 @@ import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
 
 import { CampaignEditBudgetSection } from './CampaignEditBudgetSection'
 import { CampaignEditSection } from './CampaignEditSection'
+import { FrequencyWindowField } from './FrequencyWindowField'
 import type { CampaignEditFormState } from './campaignEditFormState'
 import { DatePickerField, SelectField, TextField } from './form-fields'
 
@@ -86,14 +87,10 @@ function ScheduleSection({ form, patch }: FieldsProps): React.JSX.Element {
           step="1"
           placeholder="Optional"
         />
-        <TextField
-          label="Frequency window (hours)"
+        <FrequencyWindowField
           value={form.frequencyCapHours}
           onChange={v => patch({ frequencyCapHours: v })}
-          type="number"
-          min={1}
-          step="1"
-          placeholder="Optional"
+          enabled={form.frequencyCapPerUser !== ''}
         />
       </div>
     </CampaignEditSection>

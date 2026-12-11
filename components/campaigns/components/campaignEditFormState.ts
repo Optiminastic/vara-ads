@@ -104,7 +104,10 @@ export function toUpdateInput(form: CampaignEditFormState): UpdateInput {
     frequencyCapPerUser: form.frequencyCapPerUser
       ? parseInt(form.frequencyCapPerUser, 10)
       : undefined,
-    frequencyCapHours: form.frequencyCapHours ? parseInt(form.frequencyCapHours, 10) : undefined,
+    // The window picker shows "Per day" until changed, so that is what gets saved.
+    frequencyCapHours: form.frequencyCapPerUser
+      ? parseInt(form.frequencyCapHours || '24', 10)
+      : undefined,
     startDate: new Date(form.startDate),
     endDate: form.endDate ? new Date(form.endDate) : undefined,
     brandSafetyKeywords: keywords,

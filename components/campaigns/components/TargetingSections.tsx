@@ -1,18 +1,13 @@
-"use client"
+'use client'
 
-import type { DeviceType } from "@prisma/client"
-import {
-  BoxIcon,
-  MonitorIcon,
-  PhoneIcon,
-} from "@/icons"
-import {
-  Section,
-  Pill,
-  FieldInput,
-} from "./TargetingFormFields"
+import type { DeviceType } from '@prisma/client'
 
-const DEVICES: DeviceType[] = ["DESKTOP", "MOBILE"]
+import { CountryPicker } from '@/components/CountryPicker'
+import { BoxIcon, MonitorIcon, PhoneIcon } from '@/icons'
+
+import { Pill, Section } from './TargetingFormFields'
+
+const DEVICES: DeviceType[] = ['DESKTOP', 'MOBILE']
 
 interface SubLabelProps {
   text: string
@@ -28,10 +23,10 @@ export function SubLabel({ text, hint, icon: Icon }: SubLabelProps): React.JSX.E
           <Icon className="size-3" />
         </span>
       )}
-      <span className="text-[10px] font-medium uppercase tracking-widest text-[#37322F]/75">
+      <span className="text-[10px] font-medium tracking-widest text-[#37322F]/75 uppercase">
         {text}
       </span>
-      {hint && <span className="text-[10px] text-muted-foreground/65">· {hint}</span>}
+      {hint && <span className="text-muted-foreground/65 text-[10px]">· {hint}</span>}
     </div>
   )
 }
@@ -41,6 +36,33 @@ interface WhereProps {
   geos: string
   onToggleDevice: (d: DeviceType) => void
   onChangeGeos: (v: string) => void
+}
+
+interface DevicePillsProps {
+  devices: DeviceType[]
+  onToggleDevice: (d: DeviceType) => void
+}
+
+function DevicePills({ devices, onToggleDevice }: DevicePillsProps): React.JSX.Element {
+  return (
+    <div>
+      <SubLabel text="Devices" hint={devices.length ? `${devices.length} selected` : 'Any'} />
+      <div className="mt-1.5 flex gap-1.5">
+        {DEVICES.map(d => {
+          const Icon = d === 'DESKTOP' ? MonitorIcon : PhoneIcon
+          return (
+            <Pill
+              key={d}
+              label={d.charAt(0) + d.slice(1).toLowerCase()}
+              active={devices.includes(d)}
+              onClick={() => onToggleDevice(d)}
+              icon={<Icon className="size-3.5" />}
+            />
+          )
+        })}
+      </div>
+    </div>
+  )
 }
 
 export function TargetingWhere({
@@ -54,32 +76,14 @@ export function TargetingWhere({
       icon={BoxIcon}
       tint="bg-[#EAF1FF] text-[#1E40AF]"
       title="Where"
-      description="Geographies and device types"
+      description="Countries and device types"
     >
-      <div className="space-y-3">
-        <div className="grid gap-3 sm:grid-cols-2 pt-2">
-          <div>
-            <SubLabel text="Devices" hint={devices.length ? `${devices.length} selected` : "Any"} />
-            <div className="mt-1.5 flex gap-1.5">
-              {DEVICES.map((d) => {
-                const Icon = d === "DESKTOP" ? MonitorIcon : PhoneIcon
-                return (
-                  <Pill
-                    key={d}
-                    label={d.charAt(0) + d.slice(1).toLowerCase()}
-                    active={devices.includes(d)}
-                    onClick={() => onToggleDevice(d)}
-                    icon={<Icon className="size-3.5" />}
-                  />
-                )
-              })}
-            </div>
-          </div>
-          <div>
-            <SubLabel text="Geos" hint="ISO 2-letter, comma-sep" />
-            <div className="mt-1.5">
-              <FieldInput label="" value={geos} onChange={onChangeGeos} placeholder="US, IN, GB" />
-            </div>
+      <div className="grid gap-3 pt-2 sm:grid-cols-2">
+        <DevicePills devices={devices} onToggleDevice={onToggleDevice} />
+        <div>
+          <SubLabel text="Countries" hint="Empty = worldwide" />
+          <div className="mt-1.5">
+            <CountryPicker value={geos} onChange={onChangeGeos} />
           </div>
         </div>
       </div>

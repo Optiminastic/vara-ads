@@ -2,6 +2,7 @@
 
 import type { BidStrategy, DeviceType, PricingModel } from '@prisma/client'
 
+import { CountryPicker } from '@/components/CountryPicker'
 import {
   DatePickerField,
   SegmentedField,
@@ -159,15 +160,14 @@ function ScheduleSection({ state, update }: Props): React.JSX.Element {
 
 function GeoDevicesSection({ state, update }: Props): React.JSX.Element {
   return (
-    <Section title="Geo + Devices" desc="ISO country codes, comma-separated. Empty = worldwide.">
+    <Section title="Geo + Devices" desc="Pick countries, or leave empty for worldwide.">
       <div className="grid grid-cols-2 gap-3">
-        <TextField
-          label="Geos"
-          value={state.geos}
-          onChange={v => update({ geos: v })}
-          placeholder="IN, US, GB"
-          hint="2-letter country codes"
-        />
+        <div className="space-y-1">
+          <div className="text-muted-foreground mb-1.5 text-[10px] tracking-widest uppercase">
+            Countries
+          </div>
+          <CountryPicker value={state.geos} onChange={geos => update({ geos })} />
+        </div>
         <div className="space-y-1">
           <div className="text-muted-foreground mb-1.5 text-[10px] tracking-widest uppercase">
             Devices

@@ -13,6 +13,7 @@ import {
 } from '@/components/assets/types'
 import { useWizardSteps } from '@/hooks/useWizardSteps'
 import { clearAdGroupDraft, loadAdGroupDraft, saveAdGroupDraft } from '@/lib/adGroupDraft'
+import { parseGeos } from '@/lib/geo/geoList'
 import { createAdGroup } from '@/services/ad-groups'
 
 export interface AdGroupFormState {
@@ -99,13 +100,6 @@ function validate(step: number, s: AdGroupFormState): string {
       return 'End date must be after start date'
   }
   return ''
-}
-
-function parseGeos(raw: string): string[] {
-  return raw
-    .split(/[\s,]+/)
-    .map(g => g.trim().toUpperCase())
-    .filter(g => g.length === 2)
 }
 
 function buildAdGroupPayload(state: AdGroupFormState): Parameters<typeof createAdGroup>[0] {

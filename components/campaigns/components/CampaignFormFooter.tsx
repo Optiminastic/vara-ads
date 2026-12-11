@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import { ArrowLeft, ArrowRight, Loader2, Sparkles } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
+import type { LaunchChoice } from '@/hooks/useCampaignWizard'
 import { formatSavedAgo } from '@/hooks/useWizardAutosave'
 
 import { CAMPAIGN_FORM_STEPS } from './CampaignFormSteps'
@@ -67,15 +68,19 @@ function BackButton({ step, back }: BackButtonProps): React.JSX.Element {
 interface ForwardButtonProps {
   step: number
   loading: boolean
-  launching: boolean
+  /** Why Launch is unavailable (e.g. not enough funds), or '' when it can launch. */
+  launchBlocked: string
   next: () => void
-  submit: () => Promise<void>
+  submit: (status: LaunchChoice) => Promise<void>
 }
+
+const SECONDARY_CLASS =
+  'h-8 rounded-full border-[rgba(55,50,47,0.16)] bg-white px-4 text-xs text-[#37322F]'
 
 function ForwardButton({
   step,
   loading,
-  launching,
+  launchBlocked,
   next,
   submit,
 }: ForwardButtonProps): React.JSX.Element {
@@ -87,10 +92,27 @@ function ForwardButton({
     )
   }
   return (
-    <Button size="sm" disabled={loading} className={PRIMARY_CLASS} onClick={() => void submit()}>
-      {loading ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
-      {launching ? 'Launch campaign' : 'Save as draft'}
-    </Button>
+    <div className="flex items-center gap-2">
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={loading}
+        className={SECONDARY_CLASS}
+        onClick={() => void submit('DRAFT')}
+      >
+        Save as draft
+      </Button>
+      <Button
+        size="sm"
+        disabled={loading || launchBlocked !== ''}
+        title={launchBlocked || undefined}
+        className={PRIMARY_CLASS}
+        onClick={() => void submit('ACTIVE')}
+      >
+        {loading ? <Loader2 className="size-3 animate-spin" /> : <Sparkles className="size-3" />}
+        Launch campaign
+      </Button>
+    </div>
   )
 }
 

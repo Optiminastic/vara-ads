@@ -1,6 +1,7 @@
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { campaignRuleError } from '@/lib/campaignRules'
 import { recommendationsFor } from '@/lib/campaignSmart'
+import { parseGeos } from '@/lib/geo/geoList'
 import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 import type { createCampaignWizard } from '@/services/campaigns'
 
@@ -74,11 +75,6 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
       .split(',')
       .map(x => x.trim())
       .filter(Boolean)
-  const parseGeos = (raw: string): string[] =>
-    raw
-      .split(/[\s,]+/)
-      .map(g => g.trim().toUpperCase())
-      .filter(g => g.length === 2)
   return {
     name: s.name,
     description: s.description || undefined,

@@ -4,12 +4,11 @@ import type { Objective, Vertical } from '@prisma/client'
 
 import { Card, CardContent } from '@/components/ui/card'
 import type { WizardState } from '@/hooks/useCampaignWizard'
-import { IdBadgeIcon, PlayIcon } from '@/icons'
+import { IdBadgeIcon } from '@/icons'
 import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
 import { recommendationsFor } from '@/lib/campaignSmart'
 
 import { ObjectiveCards } from './ObjectiveCards'
-import { RecommendedBadge } from './RecommendedBadge'
 import { WizardStepSection as Section } from './WizardStepSection'
 import { SelectField, TextField, TextareaField } from './form-fields'
 
@@ -18,13 +17,6 @@ interface Props {
   applyObjective: (objective: Objective) => void
   update: (patch: Partial<WizardState>) => void
 }
-
-type CampaignStatusDraft = 'DRAFT' | 'ACTIVE'
-
-const STATUS_OPTIONS: { value: CampaignStatusDraft; label: string; desc: string }[] = [
-  { value: 'DRAFT', label: 'Save as draft', desc: 'Review before launching' },
-  { value: 'ACTIVE', label: 'Launch now', desc: 'Start delivering immediately' },
-]
 
 interface ObjectiveTipProps {
   rationale: string
@@ -73,37 +65,6 @@ function IdentityFields({ state, update }: FieldsProps): React.JSX.Element {
   )
 }
 
-function LaunchOptions({ state, update }: FieldsProps): React.JSX.Element {
-  return (
-    <div className="grid grid-cols-2 gap-2">
-      {STATUS_OPTIONS.map(opt => {
-        const active = state.status === opt.value
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            onClick={() => update({ status: opt.value })}
-            className={`rounded-lg border p-2.5 text-left transition-all ${
-              active
-                ? 'border-[#37322F] bg-[#37322F] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(55,50,47,0.18)]'
-                : 'border-[rgba(55,50,47,0.15)] bg-white hover:border-[rgba(55,50,47,0.25)] hover:bg-[#F7F4F1]'
-            }`}
-          >
-            <div className={`text-xs font-semibold ${active ? 'text-white' : 'text-[#37322F]'}`}>
-              {opt.label}
-            </div>
-            <div
-              className={`mt-0.5 text-[10px] leading-tight ${active ? 'text-white/65' : 'text-muted-foreground'}`}
-            >
-              {opt.desc}
-            </div>
-          </button>
-        )
-      })}
-    </div>
-  )
-}
-
 export function WizardStepCampaign({ state, applyObjective, update }: Props): React.JSX.Element {
   const recs = recommendationsFor(state.objective)
 
@@ -122,15 +83,6 @@ export function WizardStepCampaign({ state, applyObjective, update }: Props): Re
         <CardContent className="space-y-3 p-4">
           <Section icon={IdBadgeIcon} tint="bg-[#E3F2EF] text-[#0F766E]" title="Identity">
             <IdentityFields state={state} update={update} />
-          </Section>
-
-          <Section
-            icon={PlayIcon}
-            tint="bg-[#E8F5E9] text-[#15803D]"
-            title="Launch"
-            badge={<RecommendedBadge label="Draft" tone="subtle" />}
-          >
-            <LaunchOptions state={state} update={update} />
           </Section>
         </CardContent>
       </Card>

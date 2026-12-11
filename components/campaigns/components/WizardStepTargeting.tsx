@@ -2,6 +2,7 @@
 
 import type { DeviceType } from '@prisma/client'
 
+import { CountryPicker } from '@/components/CountryPicker'
 import { Card, CardContent } from '@/components/ui/card'
 import type { WizardState } from '@/hooks/useCampaignWizard'
 import {
@@ -13,6 +14,7 @@ import {
   PhoneIcon,
 } from '@/icons'
 
+import { FrequencyWindowField } from './FrequencyWindowField'
 import { TextField } from './form-fields'
 
 interface Props {
@@ -114,15 +116,10 @@ function FrequencyFields({ state, update }: Props): React.JSX.Element {
         suffix="impr."
         hint="Per user"
       />
-      <TextField
-        label="Per window"
+      <FrequencyWindowField
         value={state.freqHours}
-        onChange={v => update({ freqHours: v })}
-        type="number"
-        min={1}
-        suffix="hours"
-        disabled={!state.freqCap}
-        {...(!state.freqCap ? { hint: 'Set impressions first' } : {})}
+        onChange={freqHours => update({ freqHours })}
+        enabled={state.freqCap !== ''}
       />
     </div>
   )
@@ -133,13 +130,7 @@ export function WizardStepTargeting({ state, update }: Props): React.JSX.Element
     <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
       <CardContent className="space-y-3 p-4">
         <Section icon={AudiencesIcon} tint="bg-[#FFE8F0] text-[#BE185D]" title="Geos">
-          <TextField
-            label=""
-            value={state.geos}
-            onChange={v => update({ geos: v })}
-            placeholder="US, GB, IN, DE, SG"
-            hint="ISO country codes. Leave blank for worldwide."
-          />
+          <CountryPicker value={state.geos} onChange={geos => update({ geos })} />
         </Section>
 
         <Section icon={HardDriveIcon} tint="bg-[#E3F2EF] text-[#0F766E]" title="Devices">

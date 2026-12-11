@@ -53,6 +53,8 @@ export interface WizardState {
   creativeIds: string[]
 }
 
+export type LaunchChoice = 'DRAFT' | 'ACTIVE'
+
 export interface WizardHook {
   step: number
   furthestStep: number
@@ -74,7 +76,8 @@ export interface WizardHook {
   applyObjective: (objective: Objective) => void
   restoreDraft: () => void
   discardDraft: () => void
-  submit: () => Promise<void>
+  /** Creates the campaign as a draft or launched, as picked on the Review page. */
+  submit: (status: LaunchChoice) => Promise<void>
 }
 
 function buildChecksInput(s: WizardState): Parameters<typeof setupChecks>[0] {
@@ -111,17 +114,17 @@ interface CampaignSubmitOptions {
 
 interface CampaignSubmit {
   loading: boolean
-  submit: () => Promise<void>
+  submit: (status: LaunchChoice) => Promise<void>
 }
 
 function useCampaignSubmit({ state, onCreated, setError }: CampaignSubmitOptions): CampaignSubmit {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const submit = async (): Promise<void> => {
+  const submit = async (status: LaunchChoice): Promise<void> => {
     setError('')
     setLoading(true)
     try {
-      const { campaign } = await createCampaignWizard(buildPayload(state))
+      const { campaign } = await createCampaignWizard(buildPayload({ ...state, status }))
       onCreated()
       router.push(`/dashboard/campaigns/${campaign.id}`)
     } catch (err) {

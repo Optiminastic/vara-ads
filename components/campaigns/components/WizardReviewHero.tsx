@@ -1,5 +1,5 @@
 import type { WizardState } from '@/hooks/useCampaignWizard'
-import { CalendarCheckIcon, CircleCheckIcon, GaugeIcon, SpendIcon } from '@/icons'
+import { CalendarCheckIcon, GaugeIcon, SpendIcon } from '@/icons'
 import { objectiveLabel, verticalLabel } from '@/lib/campaignOptions'
 import { formatInr, inrToMicros } from '@/lib/money'
 
@@ -86,7 +86,6 @@ function TileCard({ t }: TileCardProps): React.JSX.Element {
 }
 
 export function WizardReviewHero({ state }: Props): React.JSX.Element {
-  const isActive = state.status === 'ACTIVE'
   const tiles = buildTiles(state)
 
   return (
@@ -103,14 +102,6 @@ export function WizardReviewHero({ state }: Props): React.JSX.Element {
             {objectiveLabel(state.objective)} · {verticalLabel(state.vertical)}
           </p>
         </div>
-        <span
-          className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-0.5 text-[10px] font-semibold tracking-widest uppercase ${
-            isActive ? 'bg-[#F0F7EE] text-[#15803D]' : 'bg-[#F0ECE6] text-[#37322F]/70'
-          }`}
-        >
-          {isActive ? <CircleCheckIcon className="size-2.5" /> : null}
-          {isActive ? 'Going live' : 'Saving as draft'}
-        </span>
       </div>
       <div className="grid grid-cols-3 gap-2">
         {tiles.map(t => (
