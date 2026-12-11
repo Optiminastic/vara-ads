@@ -6,6 +6,7 @@ import type { Objective } from '@prisma/client'
 import { toast } from 'sonner'
 
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
+import { fitToObjective } from '@/lib/campaignBidding'
 import { type ObjectivePreset, getObjectivePreset } from '@/lib/campaignTemplates'
 import { INITIAL_WIZARD } from '@/lib/campaignWizard'
 
@@ -41,7 +42,8 @@ function withPreset(
     // Each preset field has the same type in WizardState and ObjectivePreset.
     Object.assign(next, { [key]: key === 'deviceTypes' ? [...t.deviceTypes] : t[key] })
   }
-  return next
+  // Even an edited choice is replaced if it doesn't fit the new objective.
+  return { ...next, ...fitToObjective(next) }
 }
 
 type AdPatch = Partial<Omit<AdDraftForm, 'id'>>

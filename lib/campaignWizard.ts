@@ -1,9 +1,12 @@
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { campaignRuleError } from '@/lib/campaignRules'
+import { recommendationsFor } from '@/lib/campaignSmart'
 import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 import type { createCampaignWizard } from '@/services/campaigns'
 
 const today = new Date().toISOString().slice(0, 10)
+// Start on the setup the wizard recommends, so its tip and the defaults agree.
+const START_RECS = recommendationsFor('AWARENESS')
 
 export const INITIAL_WIZARD: WizardState = {
   name: '',
@@ -14,9 +17,9 @@ export const INITIAL_WIZARD: WizardState = {
   budgetInr: '10000',
   dailyCapInr: '',
   bidInr: '100',
-  pricingModel: 'CPM',
-  bidStrategy: 'MANUAL',
-  pacing: 'STANDARD',
+  pricingModel: START_RECS.pricingModel,
+  bidStrategy: START_RECS.bidStrategy,
+  pacing: START_RECS.pacing,
   startDate: today,
   endDate: '',
   geos: '',

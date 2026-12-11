@@ -2,11 +2,13 @@ import type {
   BidStrategy,
   Campaign,
   CampaignStatus,
+  Objective,
   Pacing,
   PricingModel,
   Vertical,
 } from '@prisma/client'
 
+import { fitsObjective } from '@/lib/campaignBidding'
 import { campaignRuleError } from '@/lib/campaignRules'
 import { microsToInr } from '@/lib/money'
 import type { updateCampaign } from '@/services/campaigns'
@@ -16,6 +18,8 @@ export interface CampaignEditFormState {
   description: string
   vertical: Vertical
   status: CampaignStatus
+  /** Read-only here: decides which pricing models and strategies are offered. */
+  objective: Objective
   pricingModel: PricingModel
   bidStrategy: BidStrategy
   pacing: Pacing
@@ -42,6 +46,7 @@ export type EditableCampaign = Pick<
   | 'description'
   | 'vertical'
   | 'status'
+  | 'objective'
   | 'pricingModel'
   | 'bidStrategy'
   | 'pacing'
@@ -62,6 +67,7 @@ export function fromCampaign(c: EditableCampaign): CampaignEditFormState {
     description: c.description ?? '',
     vertical: c.vertical,
     status: c.status,
+    objective: c.objective,
     pricingModel: c.pricingModel,
     bidStrategy: c.bidStrategy,
     pacing: c.pacing,
@@ -107,6 +113,12 @@ export function toUpdateInput(form: CampaignEditFormState): UpdateInput {
 
 /** First broken campaign rule in the edit form, or '' when it can be saved. */
 export function validateEditForm(form: CampaignEditFormState): string {
+  if (!fitsObjective(form.pricingModel, form.objective)) {
+    return "Pick a pricing model: the saved one isn't available for this objective."
+  }
+  if (!fitsObjective(form.bidStrategy, form.objective)) {
+    return "Pick a bid strategy: the saved one isn't available for this objective."
+  }
   return campaignRuleError({
     budgetInr: form.budgetInr,
     dailyCapInr: form.dailyCapInr,

@@ -24,6 +24,7 @@ function toEditable(c: Campaign): EditableCampaign {
     description: c.description,
     vertical: c.vertical,
     status: c.status,
+    objective: c.objective,
     pricingModel: c.pricingModel,
     bidStrategy: c.bidStrategy,
     pacing: c.pacing,

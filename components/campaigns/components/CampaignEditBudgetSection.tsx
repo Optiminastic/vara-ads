@@ -2,25 +2,25 @@
 
 import type { BidStrategy, Pacing, PricingModel } from '@prisma/client'
 
-import { offerableOptions } from '@/lib/conversionTracking'
+import { bidFieldFor, optionsForObjective } from '@/lib/campaignBidding'
 import { formatInr } from '@/lib/money'
 
 import { CampaignEditSection } from './CampaignEditSection'
 import type { CampaignEditFormState } from './campaignEditFormState'
 import { SegmentedField, TextField } from './form-fields'
 
-const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = offerableOptions([
+const PRICING_MODELS: { value: PricingModel; label: string; desc: string }[] = [
   { value: 'CPM', label: 'CPM', desc: 'Pay per 1,000 impressions' },
   { value: 'CPC', label: 'CPC', desc: 'Pay per click' },
   { value: 'CPA', label: 'CPA', desc: 'Pay per conversion' },
-])
+]
 
-const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = offerableOptions([
+const BID_STRATEGIES: { value: BidStrategy; label: string; desc: string }[] = [
   { value: 'MANUAL', label: 'Manual', desc: 'Fixed bid you control' },
   { value: 'AUTO', label: 'Auto', desc: 'Engine adjusts within budget' },
   { value: 'MAX_CONVERSIONS', label: 'Max conversions', desc: 'Spend for max conversions' },
   { value: 'TARGET_CPA', label: 'Target CPA', desc: 'Hit a target cost-per-action' },
-])
+]
 
 const PACINGS: { value: Pacing; label: string; desc: string }[] = [
   { value: 'STANDARD', label: 'Standard', desc: 'Smooth spend across the day' },
@@ -37,32 +37,43 @@ interface CampaignEditBudgetSectionProps extends FieldsProps {
   reservedMicros: number
 }
 
+function EditBidField({ form, patch }: FieldsProps): React.JSX.Element {
+  const field = bidFieldFor(form.bidStrategy)
+  if (!field.show) {
+    return <p className="text-muted-foreground col-span-2 text-[10px]">{field.hint}</p>
+  }
+  return (
+    <TextField
+      label={field.label}
+      value={form.bidInr}
+      onChange={v => patch({ bidInr: v })}
+      type="number"
+      min={1}
+      step="0.01"
+      prefix="₹"
+      suffix={form.pricingModel}
+      hint={field.hint}
+      required
+    />
+  )
+}
+
 function BidFields({ form, patch }: FieldsProps): React.JSX.Element {
   return (
     <>
-      <TextField
-        label="Bid"
-        value={form.bidInr}
-        onChange={v => patch({ bidInr: v })}
-        type="number"
-        min={1}
-        step="0.01"
-        prefix="₹"
-        suffix={form.pricingModel}
-        required
-      />
+      <EditBidField form={form} patch={patch} />
       <SegmentedField
         label="Pricing model"
         value={form.pricingModel}
         onChange={v => patch({ pricingModel: v as PricingModel })}
-        options={PRICING_MODELS}
+        options={optionsForObjective(PRICING_MODELS, form.objective)}
         span={2}
       />
       <SegmentedField
         label="Bid strategy"
         value={form.bidStrategy}
         onChange={v => patch({ bidStrategy: v as BidStrategy })}
-        options={BID_STRATEGIES}
+        options={optionsForObjective(BID_STRATEGIES, form.objective)}
         span={2}
         columns={4}
       />
