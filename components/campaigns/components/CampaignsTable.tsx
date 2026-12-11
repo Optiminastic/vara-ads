@@ -1,11 +1,23 @@
-import Link from "next/link"
-import { formatInr, formatCompact } from "@/lib/money"
-import { verticalLabel } from "@/lib/campaignOptions"
-import { Badge } from "@/components/ui/badge"
-import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { StatusBadge } from "./StatusBadge"
-import { StatusDot } from "./StatusDot"
-import type { CampaignStatus, Vertical } from "@prisma/client"
+import Link from 'next/link'
+
+import type { CampaignStatus, PricingModel, Vertical } from '@prisma/client'
+
+import { Badge } from '@/components/ui/badge'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { bidLabel } from '@/lib/campaignLabels'
+import { verticalLabel } from '@/lib/campaignOptions'
+import { formatCompact, formatInr } from '@/lib/money'
+
+import { StatusBadge } from './StatusBadge'
+import { StatusDot } from './StatusDot'
 
 export interface CampaignRow {
   id: string
@@ -14,6 +26,7 @@ export interface CampaignRow {
   vertical: Vertical
   budgetMicros: number
   bidMicros: number
+  pricingModel: PricingModel
   creativesCount: number
   impressions: number
   clicks: number
@@ -25,98 +38,151 @@ interface Props {
 }
 
 function ctr(impressions: number, clicks: number): string {
-  if (impressions <= 0) return "—"
+  if (impressions <= 0) return '—'
   return `${((clicks / impressions) * 100).toFixed(2)}%`
 }
 
-const TH = "h-7 text-[10px] uppercase tracking-wider text-muted-foreground font-medium"
+const TH = 'h-7 text-[10px] uppercase tracking-wider text-muted-foreground font-medium'
 const THR = `${TH} text-right`
-const TD_NUM = "py-2 text-xs tabular-nums text-right"
+const TD_NUM = 'py-2 text-xs tabular-nums text-right'
 
-export function CampaignsTable({ rows }: Props): React.JSX.Element {
-  const totals = rows.reduce(
-    (acc, r) => {
-      acc.impressions += r.impressions
-      acc.clicks += r.clicks
-      acc.spend += r.spendMicros
-      acc.budget += r.budgetMicros
-      return acc
-    },
+const COLUMNS: { label: string; right?: boolean }[] = [
+  { label: 'Campaign' },
+  { label: 'Vertical' },
+  { label: 'Status' },
+  { label: 'Budget', right: true },
+  { label: 'Bid', right: true },
+  { label: 'Impr.', right: true },
+  { label: 'Clicks', right: true },
+  { label: 'CTR', right: true },
+  { label: 'Spend', right: true },
+  { label: 'Creatives', right: true },
+]
+
+function Dash(): React.JSX.Element {
+  return <span className="text-[rgba(55,50,47,0.35)]">—</span>
+}
+
+function CampaignsTableHead(): React.JSX.Element {
+  return (
+    <TableHeader>
+      <TableRow className="h-7 border-b border-[rgba(55,50,47,0.12)] hover:bg-transparent">
+        {COLUMNS.map(c => (
+          <TableHead key={c.label} className={c.right ? THR : TH}>
+            {c.label}
+          </TableHead>
+        ))}
+      </TableRow>
+    </TableHeader>
+  )
+}
+
+interface RowProps {
+  c: CampaignRow
+}
+
+function CampaignNameCells({ c }: RowProps): React.JSX.Element {
+  return (
+    <>
+      <TableCell className="py-2 text-xs font-medium">
+        <Link
+          href={`/dashboard/campaigns/${c.id}`}
+          className="flex items-center gap-2 text-[#37322F] underline-offset-2 hover:underline"
+        >
+          <StatusDot status={c.status} />
+          <span className="max-w-[220px] truncate">{c.name}</span>
+        </Link>
+      </TableCell>
+      <TableCell className="py-2">
+        <Badge
+          variant="outline"
+          className="h-4 border-[rgba(55,50,47,0.16)] bg-white/60 px-1.5 text-[9px] tracking-wider text-[#37322F] uppercase"
+        >
+          {verticalLabel(c.vertical)}
+        </Badge>
+      </TableCell>
+      <TableCell className="py-2">
+        <StatusBadge status={c.status} />
+      </TableCell>
+    </>
+  )
+}
+
+function CampaignTableRow({ c }: RowProps): React.JSX.Element {
+  return (
+    <TableRow className="h-9 border-b border-[rgba(55,50,47,0.06)] transition-colors hover:bg-[#FAF8F5]">
+      <CampaignNameCells c={c} />
+      <TableCell className={TD_NUM}>{formatInr(c.budgetMicros)}</TableCell>
+      <TableCell className={TD_NUM}>{bidLabel(c.bidMicros, c.pricingModel)}</TableCell>
+      <TableCell className={TD_NUM}>
+        {c.impressions > 0 ? formatCompact(c.impressions) : <Dash />}
+      </TableCell>
+      <TableCell className={TD_NUM}>{c.clicks > 0 ? formatCompact(c.clicks) : <Dash />}</TableCell>
+      <TableCell className={TD_NUM}>{ctr(c.impressions, c.clicks)}</TableCell>
+      <TableCell className={TD_NUM}>
+        {c.spendMicros > 0 ? formatInr(c.spendMicros) : <Dash />}
+      </TableCell>
+      <TableCell className={TD_NUM}>{c.creativesCount}</TableCell>
+    </TableRow>
+  )
+}
+
+interface Totals {
+  impressions: number
+  clicks: number
+  spend: number
+  budget: number
+}
+
+function sumRows(rows: CampaignRow[]): Totals {
+  return rows.reduce(
+    (acc, r) => ({
+      impressions: acc.impressions + r.impressions,
+      clicks: acc.clicks + r.clicks,
+      spend: acc.spend + r.spendMicros,
+      budget: acc.budget + r.budgetMicros,
+    }),
     { impressions: 0, clicks: 0, spend: 0, budget: 0 },
   )
+}
 
+function CampaignsTableTotals({ rows }: Props): React.JSX.Element {
+  const totals = sumRows(rows)
+  return (
+    <TableFooter className="bg-[#FAF8F5]">
+      <TableRow className="border-t border-[rgba(55,50,47,0.12)] hover:bg-transparent">
+        <TableCell
+          className="text-muted-foreground py-2 text-[10px] tracking-widest uppercase"
+          colSpan={3}
+        >
+          Total · {rows.length} {rows.length === 1 ? 'campaign' : 'campaigns'}
+        </TableCell>
+        <TableCell className={TD_NUM}>{formatInr(totals.budget)}</TableCell>
+        <TableCell className={TD_NUM}>—</TableCell>
+        <TableCell className={TD_NUM}>
+          {totals.impressions > 0 ? formatCompact(totals.impressions) : '—'}
+        </TableCell>
+        <TableCell className={TD_NUM}>
+          {totals.clicks > 0 ? formatCompact(totals.clicks) : '—'}
+        </TableCell>
+        <TableCell className={TD_NUM}>{ctr(totals.impressions, totals.clicks)}</TableCell>
+        <TableCell className={TD_NUM}>{totals.spend > 0 ? formatInr(totals.spend) : '—'}</TableCell>
+        <TableCell className={TD_NUM}>—</TableCell>
+      </TableRow>
+    </TableFooter>
+  )
+}
+
+export function CampaignsTable({ rows }: Props): React.JSX.Element {
   return (
     <Table>
-      <TableHeader>
-        <TableRow className="h-7 hover:bg-transparent border-b border-[rgba(55,50,47,0.12)]">
-          <TableHead className={TH}>Campaign</TableHead>
-          <TableHead className={TH}>Vertical</TableHead>
-          <TableHead className={TH}>Status</TableHead>
-          <TableHead className={THR}>Budget</TableHead>
-          <TableHead className={THR}>Bid (CPM)</TableHead>
-          <TableHead className={THR}>Impr.</TableHead>
-          <TableHead className={THR}>Clicks</TableHead>
-          <TableHead className={THR}>CTR</TableHead>
-          <TableHead className={THR}>Spend</TableHead>
-          <TableHead className={THR}>Creatives</TableHead>
-        </TableRow>
-      </TableHeader>
+      <CampaignsTableHead />
       <TableBody>
-        {rows.map((c) => (
-          <TableRow
-            key={c.id}
-            className="h-9 border-b border-[rgba(55,50,47,0.06)] hover:bg-[#FAF8F5] transition-colors"
-          >
-            <TableCell className="py-2 text-xs font-medium">
-              <Link
-                href={`/dashboard/campaigns/${c.id}`}
-                className="flex items-center gap-2 text-[#37322F] hover:underline underline-offset-2"
-              >
-                <StatusDot status={c.status} />
-                <span className="truncate max-w-[220px]">{c.name}</span>
-              </Link>
-            </TableCell>
-            <TableCell className="py-2">
-              <Badge
-                variant="outline"
-                className="h-4 px-1.5 text-[9px] uppercase tracking-wider bg-white/60 border-[rgba(55,50,47,0.16)] text-[#37322F]"
-              >
-                {verticalLabel(c.vertical)}
-              </Badge>
-            </TableCell>
-            <TableCell className="py-2"><StatusBadge status={c.status} /></TableCell>
-            <TableCell className={TD_NUM}>{formatInr(c.budgetMicros)}</TableCell>
-            <TableCell className={TD_NUM}>{formatInr(c.bidMicros)}</TableCell>
-            <TableCell className={TD_NUM}>
-              {c.impressions > 0 ? formatCompact(c.impressions) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
-            </TableCell>
-            <TableCell className={TD_NUM}>
-              {c.clicks > 0 ? formatCompact(c.clicks) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
-            </TableCell>
-            <TableCell className={TD_NUM}>{ctr(c.impressions, c.clicks)}</TableCell>
-            <TableCell className={TD_NUM}>
-              {c.spendMicros > 0 ? formatInr(c.spendMicros) : <span className="text-[rgba(55,50,47,0.35)]">—</span>}
-            </TableCell>
-            <TableCell className={TD_NUM}>{c.creativesCount}</TableCell>
-          </TableRow>
+        {rows.map(c => (
+          <CampaignTableRow key={c.id} c={c} />
         ))}
       </TableBody>
-      {rows.length > 1 && (
-        <TableFooter className="bg-[#FAF8F5]">
-          <TableRow className="border-t border-[rgba(55,50,47,0.12)] hover:bg-transparent">
-            <TableCell className="py-2 text-[10px] uppercase tracking-widest text-muted-foreground" colSpan={3}>
-              Total · {rows.length} {rows.length === 1 ? "campaign" : "campaigns"}
-            </TableCell>
-            <TableCell className={TD_NUM}>{formatInr(totals.budget)}</TableCell>
-            <TableCell className={TD_NUM}>—</TableCell>
-            <TableCell className={TD_NUM}>{totals.impressions > 0 ? formatCompact(totals.impressions) : "—"}</TableCell>
-            <TableCell className={TD_NUM}>{totals.clicks > 0 ? formatCompact(totals.clicks) : "—"}</TableCell>
-            <TableCell className={TD_NUM}>{ctr(totals.impressions, totals.clicks)}</TableCell>
-            <TableCell className={TD_NUM}>{totals.spend > 0 ? formatInr(totals.spend) : "—"}</TableCell>
-            <TableCell className={TD_NUM}>—</TableCell>
-          </TableRow>
-        </TableFooter>
-      )}
+      {rows.length > 1 && <CampaignsTableTotals rows={rows} />}
     </Table>
   )
 }

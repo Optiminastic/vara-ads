@@ -1,6 +1,7 @@
 import type { Campaign, Creative } from '@prisma/client'
 
 import { GearIcon } from '@/icons'
+import { creativesLabel } from '@/lib/campaignLabels'
 import { objectiveLabel } from '@/lib/campaignOptions'
 import { CONVERSION_TRACKING_READY } from '@/lib/conversionTracking'
 import { formatInr } from '@/lib/money'
@@ -54,7 +55,7 @@ function DeliveryFields({ campaign }: ConfigProps): React.JSX.Element {
           value={campaign.conversionWindowDays ? `${campaign.conversionWindowDays} days` : '—'}
         />
       )}
-      <Field label="Creatives" value={`${campaign.creatives.length} live`} />
+      <Field label="Creatives" value={creativesLabel(campaign.creatives.length, campaign.status)} />
       <Field label="Created" value={dateLabel(campaign.createdAt)} />
       <Field
         label="Brand safety"

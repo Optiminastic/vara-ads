@@ -9,6 +9,7 @@ import {
   GoalsIcon,
   SpendIcon,
 } from '@/icons'
+import { hasStarted, realizedCost } from '@/lib/campaignLabels'
 import { formatCompact, formatInr } from '@/lib/money'
 
 import { CampaignOverviewConfig } from './CampaignOverviewConfig'
@@ -79,7 +80,7 @@ function BudgetPacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.El
   const budget = Number(campaign.budgetMicros)
   const spentPct = Math.min(100, Math.round((spent / Math.max(1, budget)) * 100))
   const remaining = Math.max(0, budget - spent)
-  const cpm = metrics.impressions > 0 ? (spent / metrics.impressions) * 1000 : 0
+  const cost = realizedCost(campaign.pricingModel, metrics)
 
   return (
     <PacingCard
@@ -89,8 +90,33 @@ function BudgetPacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.El
       sub={`${formatInr(remaining)} remaining · ${spentPct}% spent`}
       pct={spentPct}
       warn={spentPct >= 90}
-      rightLabel="CPM realized"
-      rightValue={cpm > 0 ? formatInr(Math.round(cpm)) : '—'}
+      rightLabel={cost.label}
+      rightValue={cost.micros !== null ? formatInr(Math.round(cost.micros)) : '—'}
+    />
+  )
+}
+
+function endLabel(end: Date | null): string {
+  return end ? ` · ends ${dateLabel(end)}` : ' · open-ended'
+}
+
+interface NotStartedCardProps {
+  campaign: CampaignWithRel
+}
+
+/** Drafts and campaigns scheduled for later: nothing has run yet. */
+function NotStartedCard({ campaign }: NotStartedCardProps): React.JSX.Element {
+  const when = campaign.status === 'DRAFT' ? 'Planned start' : 'Starts'
+  return (
+    <PacingCard
+      icon={CalendarCheckIcon}
+      label="Schedule pacing"
+      primary="Not started"
+      sub={`${when} ${dateLabel(campaign.startDate)}${endLabel(campaign.endDate)}`}
+      pct={0}
+      neutral
+      rightLabel="CTR"
+      rightValue="—"
     />
   )
 }
@@ -99,6 +125,7 @@ function SchedulePacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.
   const start = campaign.startDate
   const end = campaign.endDate
   const now = Date.now()
+  if (!hasStarted(campaign.status, start, now)) return <NotStartedCard campaign={campaign} />
   const totalMs = end ? Math.max(1, end.getTime() - start.getTime()) : null
   const elapsedMs = Math.max(0, Math.min(totalMs ?? Infinity, now - start.getTime()))
   const timePct = totalMs ? Math.round((elapsedMs / totalMs) * 100) : null
@@ -113,7 +140,7 @@ function SchedulePacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.
       primary={
         daysTotal !== null ? `Day ${daysElapsed} of ${daysTotal}` : `${daysElapsed} days running`
       }
-      sub={`Started ${dateLabel(start)}${end ? ` · ends ${dateLabel(end)}` : ' · open-ended'}`}
+      sub={`Started ${dateLabel(start)}${endLabel(end)}`}
       pct={timePct ?? 0}
       neutral={timePct === null}
       rightLabel="CTR"

@@ -15,6 +15,7 @@ import { TargetingForm } from '@/components/campaigns/components/TargetingForm'
 import { Badge } from '@/components/ui/badge'
 import { ChevronLeftIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
+import { bidLabel } from '@/lib/campaignLabels'
 import { objectiveLabel, verticalLabel } from '@/lib/campaignOptions'
 import { parseRange, rangeSinceDate } from '@/lib/dateRange'
 import { formatInr } from '@/lib/money'
@@ -106,7 +107,7 @@ function CampaignHeader({ campaign }: CampaignHeaderProps): React.JSX.Element {
           </div>
           <p className="text-muted-foreground mt-1.5 text-[11px]">
             {formatInr(Number(campaign.budgetMicros))} budget ·{' '}
-            {formatInr(Number(campaign.bidMicros))} CPM ·{' '}
+            {bidLabel(Number(campaign.bidMicros), campaign.pricingModel)} ·{' '}
             <span>{objectiveLabel(campaign.objective)}</span>
           </p>
         </div>
