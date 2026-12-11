@@ -30,6 +30,8 @@ export const INITIAL_WIZARD: WizardState = {
   brandSafety: '',
   ads: [],
   creativeIds: [],
+  adGroupName: 'Ad group 1',
+  audienceId: '',
 }
 
 export function isValidUrl(url: string): boolean {
@@ -50,6 +52,8 @@ function validateBudgetStep(s: WizardState): string {
 }
 
 function validateTargetingStep(s: WizardState): string {
+  const name = s.adGroupName.trim()
+  if (name.length < 2 || name.length > 120) return 'Ad group name must be 2–120 characters'
   return campaignRuleError({ ...s, budgetInr: '', dailyCapInr: '', endDate: '' })
 }
 
@@ -92,8 +96,13 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
     frequencyCapPerUser: s.freqCap ? Number(s.freqCap) : undefined,
     frequencyCapHours: s.freqCap && s.freqHours ? Number(s.freqHours) : undefined,
     brandSafetyKeywords: parseList(s.brandSafety),
-    geos: parseGeos(s.geos),
-    deviceTypes: s.deviceTypes,
+    // A saved audience brings its own places and devices.
+    geos: s.audienceId ? [] : parseGeos(s.geos),
+    deviceTypes: s.audienceId ? [] : s.deviceTypes,
+    adGroup: {
+      name: s.adGroupName.trim(),
+      ...(s.audienceId ? { audienceId: s.audienceId } : {}),
+    },
     ads: s.ads.map(({ id: _id, ...ad }) => ad),
     creativeIds: s.creativeIds,
   }

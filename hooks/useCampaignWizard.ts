@@ -51,6 +51,10 @@ export interface WizardState {
   ads: AdDraftForm[]
   /** Existing creatives (from the Creatives page) this campaign reuses. */
   creativeIds: string[]
+  /** The ad group the wizard creates with the campaign. */
+  adGroupName: string
+  /** Saved audience for that ad group; '' = use the countries and devices below. */
+  audienceId: string
 }
 
 export type LaunchChoice = 'DRAFT' | 'ACTIVE'

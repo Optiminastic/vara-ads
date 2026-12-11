@@ -2,7 +2,6 @@ import type { Campaign, Creative, Targeting } from '@prisma/client'
 
 import {
   CalendarCheckIcon,
-  CampaignsIcon,
   ClicksIcon,
   EyeScannerIcon,
   GaugeIcon,
@@ -13,11 +12,15 @@ import { hasStarted, realizedCost } from '@/lib/campaignLabels'
 import { formatCompact, formatInr } from '@/lib/money'
 
 import { CampaignOverviewConfig } from './CampaignOverviewConfig'
-import { type Kpi, KpiStrip, PacingCard, SectionCard, dateLabel } from './CampaignOverviewParts'
+import { type Kpi, KpiStrip, PacingCard, dateLabel } from './CampaignOverviewParts'
 import { CampaignTabHeader } from './CampaignTabHeader'
-import { DeviceRow, GeoRow } from './TargetingRows'
+import { type OverviewAdGroup, OverviewTargetingCard } from './OverviewTargetingCard'
 
-type CampaignWithRel = Campaign & { targeting: Targeting | null; creatives: Creative[] }
+type CampaignWithRel = Campaign & {
+  targeting: Targeting | null
+  creatives: Creative[]
+  adGroups?: OverviewAdGroup[]
+}
 
 interface MetricsSum {
   spendMicros: number
@@ -149,25 +152,6 @@ function SchedulePacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.
   )
 }
 
-interface TargetingSummaryProps {
-  targeting: Targeting | null
-}
-
-function TargetingSummary({ targeting }: TargetingSummaryProps): React.JSX.Element {
-  return (
-    <SectionCard icon={CampaignsIcon} title="Targeting summary">
-      {!targeting || isEmpty(targeting) ? (
-        <p className="text-muted-foreground text-[11px]">No targeting configured yet.</p>
-      ) : (
-        <div className="grid gap-2.5 lg:grid-cols-2">
-          <DeviceRow label="Devices" devices={targeting.deviceTypes ?? []} empty="Any" />
-          <GeoRow label="Geos" codes={targeting.geos ?? []} empty="Worldwide" />
-        </div>
-      )}
-    </SectionCard>
-  )
-}
-
 export function CampaignOverview({ campaign, metrics, rangeDays = 30 }: Props): React.JSX.Element {
   return (
     <div className="flex flex-col gap-3">
@@ -183,13 +167,9 @@ export function CampaignOverview({ campaign, metrics, rangeDays = 30 }: Props): 
         <SchedulePacingCard campaign={campaign} metrics={metrics} />
       </div>
 
-      <TargetingSummary targeting={campaign.targeting} />
+      <OverviewTargetingCard targeting={campaign.targeting} adGroups={campaign.adGroups ?? []} />
 
       <CampaignOverviewConfig campaign={campaign} />
     </div>
   )
-}
-
-function isEmpty(t: Targeting): boolean {
-  return t.deviceTypes.length === 0 && t.geos.length === 0
 }

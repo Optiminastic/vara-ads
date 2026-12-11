@@ -21,6 +21,8 @@ interface Props {
   onChange: (audienceId: string) => void
   /** Saves the form and goes to the create-audience page. */
   onCreateNew: () => void
+  /** Text for "no saved audience"; the campaign wizard uses its own countries then. */
+  noneLabel?: string
 }
 
 const NONE = '__none'
@@ -50,17 +52,18 @@ export function AdGroupAudiencePicker({
   value,
   onChange,
   onCreateNew,
+  noneLabel = 'No audience (target everyone)',
 }: Props): React.JSX.Element {
   return (
     <div className="space-y-1">
       <PickerHeader onCreateNew={onCreateNew} />
       <Select value={value || NONE} onValueChange={v => onChange(v === NONE ? '' : v)}>
         <SelectTrigger className="h-8 text-xs">
-          <SelectValue placeholder="No audience (target everyone)" />
+          <SelectValue placeholder={noneLabel} />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value={NONE} className="text-muted-foreground text-xs">
-            No audience (target everyone)
+            {noneLabel}
           </SelectItem>
           {audiences.map(a => (
             <SelectItem key={a.id} value={a.id} className="text-xs">
@@ -74,7 +77,7 @@ export function AdGroupAudiencePicker({
       </Select>
       <p className="text-muted-foreground text-[10px]">
         {audiences.length === 0
-          ? "No saved audiences yet. Create one and you'll return to this form."
+          ? 'No saved audiences yet. Create one to reuse targeting across campaigns.'
           : "Use a saved audience's location, device, language and schedule rules."}
       </p>
     </div>

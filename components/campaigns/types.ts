@@ -79,6 +79,9 @@ export const CreateCampaignWizardSchema = z
     deviceTypes: z.array(DeviceTypeEnum).default([]),
     ads: z.array(AdDraftSchema).max(3).default([]),
     creativeIds: z.array(z.string().min(1)).max(100).optional(),
+    adGroup: z
+      .object({ name: z.string().min(2).max(120), audienceId: z.string().min(1).optional() })
+      .optional(),
   })
   .refine(d => !d.endDate || d.endDate > d.startDate, {
     message: END_BEFORE_START_ERROR,

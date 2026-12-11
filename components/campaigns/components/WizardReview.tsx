@@ -2,8 +2,10 @@ import { DeviceBadge } from '@/components/DeviceBadge'
 import { GeoBadge } from '@/components/GeoBadge'
 import { Card, CardContent } from '@/components/ui/card'
 import type { WizardState } from '@/hooks/useCampaignWizard'
+import { useSavedAudiences } from '@/hooks/useSavedAudiences'
 import { AudiencesIcon, CalendarCheckIcon, SpendIcon } from '@/icons'
 import { FORMAT_LABELS } from '@/lib/creatives'
+import { parseGeos } from '@/lib/geo/geoList'
 import { formatInr, inrToMicros } from '@/lib/money'
 
 import { WizardReviewHero } from './WizardReviewHero'
@@ -107,20 +109,16 @@ function BudgetSection({ state }: SectionStateProps): React.JSX.Element {
   )
 }
 
-function TargetingSection({ state }: SectionStateProps): React.JSX.Element {
-  const geoList = state.geos
-    .split(/[\s,]+/)
-    .map(g => g.trim().toUpperCase())
-    .filter(g => g.length === 2)
-
-  const safetyCount = state.brandSafety
-    ? state.brandSafety.split(',').filter(s => s.trim()).length
-    : 0
-
+function PlacesRows({ state }: SectionStateProps): React.JSX.Element {
+  const audiences = useSavedAudiences()
+  if (state.audienceId) {
+    const name = audiences.find(a => a.id === state.audienceId)?.name ?? 'Saved audience'
+    return <Row label="Audience" value={name} />
+  }
   return (
-    <Section title="Targeting" icon={AudiencesIcon} tint="bg-[#FFE8F0] text-[#BE185D]">
-      <BadgeRow label="Geos" empty="Worldwide">
-        {geoList.map(g => (
+    <>
+      <BadgeRow label="Countries" empty="Worldwide">
+        {parseGeos(state.geos).map(g => (
           <GeoBadge key={g} code={g} size="md" />
         ))}
       </BadgeRow>
@@ -129,6 +127,19 @@ function TargetingSection({ state }: SectionStateProps): React.JSX.Element {
           <DeviceBadge key={d} device={d} size="md" />
         ))}
       </BadgeRow>
+    </>
+  )
+}
+
+function TargetingSection({ state }: SectionStateProps): React.JSX.Element {
+  const safetyCount = state.brandSafety
+    ? state.brandSafety.split(',').filter(s => s.trim()).length
+    : 0
+
+  return (
+    <Section title="Ad group & targeting" icon={AudiencesIcon} tint="bg-[#FFE8F0] text-[#BE185D]">
+      <Row label="Ad group" value={state.adGroupName} />
+      <PlacesRows state={state} />
       <Row
         label="Frequency cap"
         value={state.freqCap ? `${state.freqCap} per user / ${state.freqHours}h` : 'None'}

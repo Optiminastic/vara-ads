@@ -31,6 +31,10 @@ const CAMPAIGN_INCLUDE = {
   targeting: true,
   creatives: true,
   linkedCreatives: { include: { creative: true } },
+  adGroups: {
+    select: { id: true, name: true, audience: { select: { name: true } } },
+    orderBy: { createdAt: 'asc' },
+  },
 } satisfies Prisma.CampaignInclude
 
 type CampaignWithRelations = Prisma.CampaignGetPayload<{ include: typeof CAMPAIGN_INCLUDE }>
