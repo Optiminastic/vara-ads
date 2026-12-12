@@ -1,9 +1,8 @@
-import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
-import { campaignRuleError } from '@/lib/campaignRules'
+import type { WizardState } from '@/hooks/useCampaignWizard'
 import { recommendationsFor } from '@/lib/campaignSmart'
-import { creativeIssue, creativePayload } from '@/lib/creativeDraft'
+import { creativePayload } from '@/lib/creativeDraft'
 import { parseGeos } from '@/lib/geo/geoList'
-import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
+import { stepSummary, wizardFieldErrors } from '@/lib/wizardFieldErrors'
 import type { createCampaignWizard } from '@/services/campaigns'
 
 const today = new Date().toISOString().slice(0, 10)
@@ -44,35 +43,9 @@ export function isValidUrl(url: string): boolean {
   }
 }
 
-function validateBudgetStep(s: WizardState): string {
-  if (Number(s.budgetInr) < 500) return 'Budget must be at least ₹500'
-  if (Number(s.bidInr) < 1) return 'Bid must be at least ₹1'
-  if (s.dailyCapInr && Number(s.dailyCapInr) < 100) return 'Daily cap must be at least ₹100'
-  if (!s.startDate) return 'Start date is required'
-  return campaignRuleError({ ...s, freqCap: '', freqHours: '' })
-}
-
-function validateTargetingStep(s: WizardState): string {
-  const name = s.adGroupName.trim()
-  if (name.length < 2 || name.length > 120) return 'Ad group name must be 2–120 characters'
-  return campaignRuleError({ ...s, budgetInr: '', dailyCapInr: '', endDate: '' })
-}
-
-function validateAdsStep(s: WizardState): string {
-  for (const ad of s.ads) {
-    if (!isHttpsUrl(ad.clickUrl)) return `"${ad.name}": ${CLICK_URL_ERROR}`
-    const issue = creativeIssue(ad)
-    if (issue) return `"${ad.name}": ${issue}`
-  }
-  return ''
-}
-
+/** '' when the step is valid; otherwise what to fix (per-field messages are shown inline). */
 export function validateStep(step: number, s: WizardState): string {
-  if (step === 1 && s.name.trim().length < 2) return 'Campaign name must be at least 2 characters'
-  if (step === 2) return validateBudgetStep(s)
-  if (step === 3) return validateTargetingStep(s)
-  if (step === 4) return validateAdsStep(s)
-  return ''
+  return stepSummary(step, wizardFieldErrors(s))
 }
 
 export function buildPayload(s: WizardState): Parameters<typeof createCampaignWizard>[0] {
@@ -108,11 +81,6 @@ export function buildPayload(s: WizardState): Parameters<typeof createCampaignWi
     ads: s.ads.map(ad => ({ name: ad.name, clickUrl: ad.clickUrl, ...creativePayload(ad) })),
     creativeIds: s.creativeIds,
   }
-}
-
-export function adsValid(ads: AdDraftForm[]): boolean {
-  if (ads.length === 0) return false
-  return ads.every(a => isHttpsUrl(a.clickUrl) && !creativeIssue(a))
 }
 
 export function geoCount(raw: string): number {

@@ -4,6 +4,7 @@ import type { WizardState } from '@/hooks/useCampaignWizard'
 import { CalendarCheckIcon, CampaignsIcon, GaugeIcon, ImageSparkleIcon, SpendIcon } from '@/icons'
 import { objectiveLabel, verticalLabel } from '@/lib/campaignOptions'
 import { formatInr, inrToMicros } from '@/lib/money'
+import type { SetupProgress } from '@/lib/setupProgress'
 
 import { ForecastPanel } from './ForecastPanel'
 import { SetupScoreRing } from './SetupScoreRing'
@@ -12,7 +13,7 @@ import { WizardSummaryRow as Row, WizardSummarySection as Section } from './Wiza
 interface Props {
   state: WizardState
   step: number
-  score: number
+  score: SetupProgress
   savedLabel: string
 }
 
@@ -32,17 +33,20 @@ interface StepSectionsProps {
 }
 
 interface SetupHeaderProps {
-  score: number
+  score: SetupProgress
   savedLabel: string
 }
 
 function SetupHeader({ score, savedLabel }: SetupHeaderProps): React.JSX.Element {
   return (
     <div className="flex items-center gap-2 rounded-xl border border-[rgba(55,50,47,0.1)] bg-[#F7F4F1] px-2 py-1.5">
-      <SetupScoreRing score={score} />
+      <SetupScoreRing score={score.percent} />
       <div className="min-w-0">
         <div className="text-[10px] font-semibold tracking-widest text-[#37322F] uppercase">
           Setup
+        </div>
+        <div className="text-[10px] text-[#37322F]/80">
+          {score.done} of {score.total} steps done
         </div>
         {savedLabel && (
           <div className="text-muted-foreground/80 mt-0.5 truncate text-[9px] leading-tight">

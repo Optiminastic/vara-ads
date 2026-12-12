@@ -7,9 +7,10 @@ import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
 
 import { CampaignEditBudgetSection } from './CampaignEditBudgetSection'
 import { CampaignEditSection } from './CampaignEditSection'
+import { DatePickerField } from './DatePickerField'
 import { FrequencyWindowField } from './FrequencyWindowField'
 import type { CampaignEditFormState } from './campaignEditFormState'
-import { DatePickerField, SelectField, TextField } from './form-fields'
+import { SelectField, TextField } from './form-fields'
 
 const VERTICALS: { value: Vertical; label: string }[] = VERTICAL_OPTIONS.map(
   ({ value, label }) => ({

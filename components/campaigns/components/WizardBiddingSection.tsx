@@ -9,6 +9,7 @@ import { bidFieldFor, optionsForObjective } from '@/lib/campaignBidding'
 import { recommendationsFor } from '@/lib/campaignSmart'
 
 import { RecommendedBadge } from './RecommendedBadge'
+import { useFieldError } from './WizardErrorsContext'
 import { WizardStepSection as Section } from './WizardStepSection'
 import { SegmentedField, TextField } from './form-fields'
 
@@ -126,6 +127,7 @@ function BidStrategyFields({ state, update }: Props): React.JSX.Element {
 /** The bid input, worded for the bid strategy; hidden when bids are set automatically. */
 function WizardBidField({ state, update }: Props): React.JSX.Element {
   const field = bidFieldFor(state.bidStrategy)
+  const bidError = useFieldError('bidInr')
   if (!field.show) {
     return (
       <p className="text-muted-foreground col-span-2 rounded-md border border-dashed border-[rgba(55,50,47,0.16)] px-2 py-1.5 text-[10px]">
@@ -145,6 +147,7 @@ function WizardBidField({ state, update }: Props): React.JSX.Element {
       prefix="₹"
       suffix={state.pricingModel}
       hint={field.hint}
+      error={bidError}
     />
   )
 }

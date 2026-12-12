@@ -18,6 +18,7 @@ import {
 
 import { FrequencyWindowField } from './FrequencyWindowField'
 import { WizardAdGroupSection } from './WizardAdGroupSection'
+import { useFieldError } from './WizardErrorsContext'
 import { TextField } from './form-fields'
 
 interface Props {
@@ -107,6 +108,7 @@ function DevicePills({ state, update }: Props): React.JSX.Element {
 }
 
 function FrequencyFields({ state, update }: Props): React.JSX.Element {
+  const capError = useFieldError('freqCap')
   return (
     <div className="grid grid-cols-2 gap-3">
       <TextField
@@ -118,6 +120,7 @@ function FrequencyFields({ state, update }: Props): React.JSX.Element {
         placeholder="e.g. 5"
         suffix="impr."
         hint="Per user"
+        error={capError}
       />
       <FrequencyWindowField
         value={state.freqHours}

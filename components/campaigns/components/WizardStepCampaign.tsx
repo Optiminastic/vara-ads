@@ -9,6 +9,7 @@ import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
 import { recommendationsFor } from '@/lib/campaignSmart'
 
 import { ObjectiveCards } from './ObjectiveCards'
+import { useFieldError } from './WizardErrorsContext'
 import { WizardStepSection as Section } from './WizardStepSection'
 import { SelectField, TextField, TextareaField } from './form-fields'
 
@@ -37,6 +38,7 @@ interface FieldsProps {
 }
 
 function IdentityFields({ state, update }: FieldsProps): React.JSX.Element {
+  const nameError = useFieldError('name')
   return (
     <div className="grid grid-cols-2 gap-3">
       <TextField
@@ -46,6 +48,7 @@ function IdentityFields({ state, update }: FieldsProps): React.JSX.Element {
         placeholder="Q4 Product Launch"
         required
         span={2}
+        error={nameError}
       />
       <SelectField
         label="Vertical"

@@ -5,6 +5,7 @@ import { ruleSummary } from '@/components/audiences/audienceSummary'
 import type { WizardState } from '@/hooks/useCampaignWizard'
 import type { SavedAudience } from '@/services/audiences'
 
+import { useFieldError } from './WizardErrorsContext'
 import { TextField } from './form-fields'
 
 interface Props {
@@ -34,6 +35,7 @@ function AudienceRules({ audience }: SummaryProps): React.JSX.Element {
 /** Names the ad group the wizard creates and lets it use a saved audience. */
 export function WizardAdGroupSection({ state, update, audiences }: Props): React.JSX.Element {
   const chosen = audiences.find(a => a.id === state.audienceId)
+  const nameError = useFieldError('adGroupName')
   return (
     <div className="grid grid-cols-2 gap-3">
       <TextField
@@ -42,6 +44,7 @@ export function WizardAdGroupSection({ state, update, audiences }: Props): React
         onChange={adGroupName => update({ adGroupName })}
         placeholder="Ad group 1"
         hint="Created with the campaign; add more ad groups later."
+        error={nameError}
       />
       <AdGroupAudiencePicker
         audiences={audiences}

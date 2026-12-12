@@ -2,15 +2,18 @@
 
 import { useState } from 'react'
 
+import { StepScrollFrame } from '@/components/StepScrollFrame'
 import { CreativePickerCard } from '@/components/creatives/CreativePickerCard'
 import { Button } from '@/components/ui/button'
 import { type WizardHook, useCampaignWizard } from '@/hooks/useCampaignWizard'
 import { useWalletAvailable } from '@/hooks/useWalletAvailable'
 import { formatSavedAgo } from '@/hooks/useWizardAutosave'
 import { launchFunds } from '@/lib/launchFunds'
+import { fieldsToFix } from '@/lib/wizardFieldErrors'
 
 import { CampaignFormFooter } from './CampaignFormFooter'
 import { CampaignFormSteps } from './CampaignFormSteps'
+import { WizardErrorsProvider } from './WizardErrorsContext'
 import { WizardLaunchCheck } from './WizardLaunchCheck'
 import { WizardReview } from './WizardReview'
 import { WizardStepAds } from './WizardStepAds'
@@ -20,16 +23,20 @@ import { WizardStepTargeting } from './WizardStepTargeting'
 import { WizardSummary } from './WizardSummary'
 
 interface BannerProps {
+  invalid: number
   onRestore: () => void
   onDiscard: () => void
 }
 
-function DraftBanner({ onRestore, onDiscard }: BannerProps): React.JSX.Element {
+function DraftBanner({ invalid, onRestore, onDiscard }: BannerProps): React.JSX.Element {
   return (
     <div className="flex items-center justify-between gap-2 rounded-md border border-[rgba(55,50,47,0.15)] bg-[#F0ECE6]/70 px-3 py-2 text-[11px]">
       <span className="text-[#37322F]">
         <span className="font-semibold">Unfinished draft found.</span>{' '}
-        <span className="text-muted-foreground">Pick up where you left off?</span>
+        <span className="text-muted-foreground">
+          Pick up where you left off?
+          {invalid > 0 && ` ${fieldsToFix(invalid)}; they'll be highlighted.`}
+        </span>
       </span>
       <div className="flex items-center gap-1.5">
         <Button
@@ -79,9 +86,33 @@ function StepContent({ w }: StepContentProps): React.JSX.Element {
   )
 }
 
-function savedLabelFor(saving: boolean, savedAt: number | null): string {
-  if (saving) return 'Saving…'
-  return savedAt ? `Saved · ${formatSavedAgo(savedAt)}` : ''
+interface StepErrorBarProps {
+  message: string
+}
+
+function StepErrorBar({ message }: StepErrorBarProps): React.JSX.Element {
+  return (
+    <div
+      role="alert"
+      className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700"
+    >
+      {message}
+    </div>
+  )
+}
+
+function StepsBar({ w }: StepContentProps): React.JSX.Element {
+  return (
+    <div className="rounded-xl border border-[rgba(55,50,47,0.12)] bg-white/60 shadow-[0_1px_0_rgba(255,255,255,0.6)]">
+      <CampaignFormSteps current={w.step} furthest={w.furthestStep} goTo={w.goTo} />
+    </div>
+  )
+}
+
+function savedLabelFor(w: WizardHook): string {
+  if (w.saving) return 'Saving…'
+  if (!w.savedAt) return ''
+  return `Saved · ${formatSavedAgo(w.savedAt)}${w.invalidCount ? ` · ${fieldsToFix(w.invalidCount)}` : ''}`
 }
 
 function useDraftBanner(w: WizardHook): {
@@ -104,25 +135,27 @@ function useDraftBanner(w: WizardHook): {
 export function CampaignForm(): React.JSX.Element {
   const w = useCampaignWizard()
   const banner = useDraftBanner(w)
-  const savedLabel = savedLabelFor(w.saving, w.savedAt)
+  const savedLabel = savedLabelFor(w)
   const funds = launchFunds(w.state.budgetInr, useWalletAvailable())
 
   return (
-    <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
+    <StepScrollFrame step={w.step} className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_280px]">
       <div className="flex min-w-0 flex-col gap-3">
-        {banner.show && <DraftBanner onRestore={banner.restore} onDiscard={banner.discard} />}
-        <div className="rounded-xl border border-[rgba(55,50,47,0.12)] bg-white/60 shadow-[0_1px_0_rgba(255,255,255,0.6)]">
-          <CampaignFormSteps current={w.step} furthest={w.furthestStep} goTo={w.goTo} />
-        </div>
+        {banner.show && (
+          <DraftBanner
+            invalid={w.draftInvalidCount()}
+            onRestore={banner.restore}
+            onDiscard={banner.discard}
+          />
+        )}
+        <StepsBar w={w} />
 
-        <StepContent w={w} />
+        <WizardErrorsProvider errors={w.fieldErrors}>
+          <StepContent w={w} />
+        </WizardErrorsProvider>
         {w.step === 5 && <WizardLaunchCheck funds={funds} />}
 
-        {w.error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-            {w.error}
-          </div>
-        )}
+        {w.error && <StepErrorBar message={w.error} />}
 
         <CampaignFormFooter
           step={w.step}
@@ -130,6 +163,7 @@ export function CampaignForm(): React.JSX.Element {
           launchBlocked={funds.short ? 'Not enough funds in your wallet to launch' : ''}
           saving={w.saving}
           savedAt={w.savedAt}
+          invalidCount={w.invalidCount}
           back={w.back}
           next={w.next}
           submit={w.submit}
@@ -139,6 +173,6 @@ export function CampaignForm(): React.JSX.Element {
       <aside className="hidden lg:block">
         <WizardSummary state={w.state} step={w.step} score={w.score} savedLabel={savedLabel} />
       </aside>
-    </div>
+    </StepScrollFrame>
   )
 }

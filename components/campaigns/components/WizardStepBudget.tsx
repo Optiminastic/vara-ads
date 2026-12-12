@@ -5,9 +5,11 @@ import { WalletAvailableHint } from '@/components/wallet/WalletAvailableHint'
 import type { WizardState } from '@/hooks/useCampaignWizard'
 import { CalendarCheckIcon, SpendIcon } from '@/icons'
 
+import { DatePickerField } from './DatePickerField'
 import { WizardBiddingSection } from './WizardBiddingSection'
+import { useFieldError } from './WizardErrorsContext'
 import { WizardStepSection as Section } from './WizardStepSection'
-import { DatePickerField, TextField } from './form-fields'
+import { TextField } from './form-fields'
 
 interface Props {
   state: WizardState
@@ -15,6 +17,8 @@ interface Props {
 }
 
 function BudgetFields({ state, update }: Props): React.JSX.Element {
+  const budgetError = useFieldError('budgetInr')
+  const capError = useFieldError('dailyCapInr')
   return (
     <div className="grid grid-cols-2 gap-3">
       <TextField
@@ -27,6 +31,7 @@ function BudgetFields({ state, update }: Props): React.JSX.Element {
         required
         prefix="₹"
         hint="Minimum ₹500"
+        error={budgetError}
       />
       <TextField
         label="Daily cap"
@@ -38,18 +43,22 @@ function BudgetFields({ state, update }: Props): React.JSX.Element {
         placeholder="Optional"
         prefix="₹"
         hint="Min ₹100 · leave blank for no daily limit"
+        error={capError}
       />
     </div>
   )
 }
 
 function ScheduleFields({ state, update }: Props): React.JSX.Element {
+  const startError = useFieldError('startDate')
+  const endError = useFieldError('endDate')
   return (
     <div className="grid grid-cols-2 gap-3">
       <DatePickerField
         label="Start date"
         value={state.startDate}
         onChange={v => update({ startDate: v })}
+        error={startError}
       />
       <DatePickerField
         label="End date"
@@ -57,6 +66,7 @@ function ScheduleFields({ state, update }: Props): React.JSX.Element {
         onChange={v => update({ endDate: v })}
         placeholder="Open-ended"
         hint="Leave blank to run indefinitely"
+        error={endError}
       />
     </div>
   )

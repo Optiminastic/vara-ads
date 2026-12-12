@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import type { AdDraftForm, WizardState } from '@/hooks/useCampaignWizard'
 import { BoxPlusIcon, CircleXmarkIcon, ImageSparkleIcon } from '@/icons'
 
+import { useFieldError } from './WizardErrorsContext'
 import { TextField } from './form-fields'
 
 export interface AdHandlers {
@@ -26,6 +27,7 @@ interface FieldsProps {
 }
 
 function NameClickFields({ ad, onUpdate }: FieldsProps): React.JSX.Element {
+  const clickError = useFieldError(`ad:${ad.id}:click`)
   return (
     <>
       <TextField
@@ -40,9 +42,24 @@ function NameClickFields({ ad, onUpdate }: FieldsProps): React.JSX.Element {
         value={ad.clickUrl}
         onChange={v => onUpdate({ clickUrl: v })}
         placeholder="https://your-site.com/offer"
+        error={clickError}
       />
     </>
   )
+}
+
+interface AdContentErrorProps {
+  id: string
+}
+
+/** What's still missing from the ad (image, size, native text), once it's been edited or Next was pressed. */
+function AdContentError({ id }: AdContentErrorProps): React.JSX.Element | null {
+  const error = useFieldError(`ad:${id}:content`)
+  return error ? (
+    <p role="alert" className="col-span-2 text-[10px] font-medium text-red-600">
+      {error}
+    </p>
+  ) : null
 }
 
 interface CardProps {
@@ -65,6 +82,7 @@ function AdCard({ ad, onUpdate, onRemove }: CardProps): React.JSX.Element {
       <div className="grid grid-cols-2 gap-3 pr-6">
         <NameClickFields ad={ad} onUpdate={onUpdate} />
         <CreativeContentFields draft={ad} onChange={onUpdate} />
+        <AdContentError id={ad.id} />
       </div>
       <div className="mt-4">
         <CreativePreview draft={ad} name={ad.name} clickUrl={ad.clickUrl} />

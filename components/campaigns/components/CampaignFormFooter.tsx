@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Loader2, Sparkles } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import type { LaunchChoice } from '@/hooks/useCampaignWizard'
 import { formatSavedAgo } from '@/hooks/useWizardAutosave'
+import { fieldsToFix } from '@/lib/wizardFieldErrors'
 
 import { CAMPAIGN_FORM_STEPS } from './CampaignFormSteps'
 
@@ -17,9 +18,10 @@ const PRIMARY_CLASS =
 interface SavedTagProps {
   saving: boolean
   savedAt: number | null
+  invalidCount: number
 }
 
-function SavedTag({ saving, savedAt }: SavedTagProps): React.JSX.Element | null {
+function SavedTag({ saving, savedAt, invalidCount }: SavedTagProps): React.JSX.Element | null {
   const [, force] = useState(0)
   useEffect(() => {
     const t = setInterval(() => force(n => n + 1), 30_000)
@@ -28,7 +30,10 @@ function SavedTag({ saving, savedAt }: SavedTagProps): React.JSX.Element | null 
   if (saving) return <span className="text-muted-foreground text-[10px] italic">Saving…</span>
   if (!savedAt) return null
   return (
-    <span className="text-muted-foreground text-[10px]">Saved · {formatSavedAgo(savedAt)}</span>
+    <span className="text-muted-foreground text-[10px]">
+      Saved · {formatSavedAgo(savedAt)}
+      {invalidCount > 0 && <span className="text-[#B45309]"> · {fieldsToFix(invalidCount)}</span>}
+    </span>
   )
 }
 
@@ -119,6 +124,7 @@ function ForwardButton({
 interface CampaignFormFooterProps extends ForwardButtonProps {
   saving: boolean
   savedAt: number | null
+  invalidCount: number
   back: () => void
 }
 
@@ -126,6 +132,7 @@ interface CampaignFormFooterProps extends ForwardButtonProps {
 export function CampaignFormFooter({
   saving,
   savedAt,
+  invalidCount,
   back,
   ...forward
 }: CampaignFormFooterProps): React.JSX.Element {
@@ -133,7 +140,7 @@ export function CampaignFormFooter({
     <div className="flex items-center justify-between border-t border-[rgba(55,50,47,0.08)] pt-2.5">
       <div className="flex items-center gap-2">
         <BackButton step={forward.step} back={back} />
-        <SavedTag saving={saving} savedAt={savedAt} />
+        <SavedTag saving={saving} savedAt={savedAt} invalidCount={invalidCount} />
       </div>
 
       <ForwardButton {...forward} />

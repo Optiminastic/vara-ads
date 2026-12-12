@@ -2,6 +2,7 @@
 
 import type { Campaign } from '@prisma/client'
 
+import { StepScrollFrame } from '@/components/StepScrollFrame'
 import { AssetPickerCard } from '@/components/assets/AssetPickerCard'
 import { type AdGroupFormState, useAdGroupForm } from '@/hooks/useAdGroupForm'
 
@@ -74,7 +75,7 @@ export function AdGroupForm({
   const { step, state, error, update } = form
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
+    <StepScrollFrame step={step} className="flex max-w-2xl flex-col gap-3">
       <AdGroupStepNav step={step} furthestStep={form.furthestStep} goTo={form.goTo} />
 
       <AdGroupStepContent
@@ -100,6 +101,6 @@ export function AdGroupForm({
         next={form.next}
         submit={form.submit}
       />
-    </div>
+    </StepScrollFrame>
   )
 }

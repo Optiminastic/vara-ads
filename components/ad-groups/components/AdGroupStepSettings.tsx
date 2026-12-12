@@ -3,11 +3,8 @@
 import type { BidStrategy, DeviceType, PricingModel } from '@prisma/client'
 
 import { CountryPicker } from '@/components/CountryPicker'
-import {
-  DatePickerField,
-  SegmentedField,
-  TextField,
-} from '@/components/campaigns/components/form-fields'
+import { DatePickerField } from '@/components/campaigns/components/DatePickerField'
+import { SegmentedField, TextField } from '@/components/campaigns/components/form-fields'
 import { Card, CardContent } from '@/components/ui/card'
 import type { AdGroupFormState } from '@/hooks/useAdGroupForm'
 import { offerableOptions } from '@/lib/conversionTracking'
