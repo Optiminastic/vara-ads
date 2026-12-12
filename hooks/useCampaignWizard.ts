@@ -1,7 +1,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import type {
   BidStrategy,
@@ -70,6 +70,8 @@ export interface WizardHook {
   loading: boolean
   savedAt: number | null
   saving: boolean
+  /** The last autosave to the server failed; it retries automatically (audit #34). */
+  saveFailed: boolean
   /** Completed required steps for the setup ring (audit #32). */
   score: SetupProgress
   hasDraft: boolean
@@ -152,17 +154,6 @@ function trackedEditors(
   }
 }
 
-/** Whether a saved draft existed when the wizard mounted. */
-function useHasDraftOnMount(load: () => WizardState | null): boolean {
-  const [hasDraft, setHasDraft] = useState(false)
-  useEffect(() => {
-    setHasDraft(load() !== null)
-    // run once on mount only — checking persisted draft existence
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-  return hasDraft
-}
-
 interface CampaignSubmitOptions {
   state: WizardState
   onCreated: () => void
@@ -199,7 +190,6 @@ export function useCampaignWizard(): WizardHook {
   const { fields, steps, blocked } = useCheckedSteps(state, setError)
   const nav = { step: steps.step, furthest: steps.furthestStep }
   const autosave = useWizardAutosave({ state, dirty: editor.dirty, invalidOf: invalidFields, nav })
-  const hasDraft = useHasDraftOnMount(autosave.load)
   const score = useMemo(() => setupProgress(state, steps.furthestStep), [state, steps.furthestStep])
   const ads = useWizardAds(state.ads, editor.update)
   const { loading, submit } = useCampaignSubmit({
@@ -219,9 +209,10 @@ export function useCampaignWizard(): WizardHook {
     loading,
     savedAt: autosave.savedAt,
     saving: autosave.saving,
+    saveFailed: autosave.failed,
     score,
     // Editing without restoring overwrites the old draft, so stop offering it (audit #35).
-    hasDraft: hasDraft && !editor.dirty,
+    hasDraft: autosave.hasDraft && !editor.dirty,
     applyObjective: editor.applyObjective,
     ...draftActions({
       autosave,

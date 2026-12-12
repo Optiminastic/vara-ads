@@ -142,10 +142,22 @@ model Advertiser {
   assetFolders   AssetFolder[]
   assetAssignments AssetAssignment[]
   audiences      Audience[]
+  campaignDraft  CampaignDraft?
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
   @@map("advertiser")
+}
+
+/// The advertiser's unfinished new-campaign wizard (audit #34): one per account,
+/// saved as they type so it follows them to any device. Deleted on launch or discard.
+model CampaignDraft {
+  advertiserId String     @id
+  data         Json
+  savedAt      DateTime   @default(now())
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  @@map("campaign_draft")
 }
 
 // Money convention: every amount is stored in INR micros as BIGINT

@@ -2,49 +2,21 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+import { useInitialDraft } from '@/hooks/useInitialDraft'
 import type { WizardNav } from '@/hooks/useWizardSteps'
+import { CampaignDraftSaver, type SaveStatus } from '@/lib/campaignDraftSaver'
 
-const STORAGE_KEY = 'vara:campaign-wizard-draft:v2'
-const SAVE_DEBOUNCE_MS = 600
-
-export interface AutosaveState<T> {
-  savedAt: number | null
-  saving: boolean
+export interface AutosaveState<T> extends SaveStatus {
   /** Fields that were invalid in the last saved draft (audit #31). */
   invalidCount: number
+  /** A saved draft was found on the server when the wizard opened. */
+  hasDraft: boolean
   load: () => T | null
   /** The invalid fields recorded with the saved draft, so they can be highlighted on restore. */
   loadInvalid: () => string[]
   /** Step and furthest step when the draft was saved, if recorded (audit #35). */
   loadNav: () => WizardNav | null
   clear: () => void
-}
-
-interface StoredDraft<T> {
-  state: T
-  savedAt: number
-  invalid?: string[]
-  nav?: WizardNav
-}
-
-function readDraft<T>(): StoredDraft<T> | null {
-  if (typeof window === 'undefined') return null
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw) as StoredDraft<T>
-    return parsed.state ? parsed : null
-  } catch {
-    return null
-  }
-}
-
-function writeDraft<T>(draft: Omit<StoredDraft<T>, 'savedAt'>): number {
-  const savedAt = Date.now()
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, savedAt }))
-  }
-  return savedAt
 }
 
 interface AutosaveOptions<T> {
@@ -54,9 +26,22 @@ interface AutosaveOptions<T> {
   nav: WizardNav
 }
 
+/** Sends any waiting save when the tab closes or the wizard unmounts. */
+function useFlushOnLeave(saver: CampaignDraftSaver): void {
+  useEffect(() => {
+    const flush = (): void => saver.flush()
+    window.addEventListener('pagehide', flush)
+    return (): void => {
+      window.removeEventListener('pagehide', flush)
+      saver.flush()
+    }
+  }, [saver])
+}
+
 /**
- * Saves the wizard to this browser as you type. Invalid values are kept (never
- * silently dropped) but recorded as invalid, so the draft says what needs fixing.
+ * Saves the wizard to the advertiser's account as you type (audit #34), so the draft
+ * follows them to any device. Invalid values are kept (never silently dropped) but
+ * recorded as invalid, so the draft says what needs fixing.
  */
 export function useWizardAutosave<T>({
   state,
@@ -64,43 +49,36 @@ export function useWizardAutosave<T>({
   invalidOf,
   nav,
 }: AutosaveOptions<T>): AutosaveState<T> {
-  const [savedAt, setSavedAt] = useState<number | null>(null)
-  const [saving, setSaving] = useState(false)
+  const [status, setStatus] = useState<SaveStatus>({ savedAt: null, saving: false, failed: false })
+  const [saver] = useState(() => new CampaignDraftSaver(p => setStatus(s => ({ ...s, ...p }))))
   const [invalidCount, setInvalidCount] = useState(0)
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const { step: navStep, furthest: navFurthest } = nav
+  const initial = useInitialDraft<T>()
   const check = useRef(invalidOf)
   check.current = invalidOf
+  const { step, furthest } = nav
 
   useEffect(() => {
     if (!dirty) return
-    setSaving(true)
-    if (timer.current) clearTimeout(timer.current)
-    timer.current = setTimeout(() => {
-      const invalid = check.current(state)
-      setSavedAt(writeDraft({ state, invalid, nav: { step: navStep, furthest: navFurthest } }))
-      setInvalidCount(invalid.length)
-      setSaving(false)
-    }, SAVE_DEBOUNCE_MS)
-    return (): void => {
-      if (timer.current) clearTimeout(timer.current)
-    }
-  }, [state, dirty, navStep, navFurthest])
+    const invalid = check.current(state)
+    setInvalidCount(invalid.length)
+    saver.schedule({ state, invalid, nav: { step, furthest } })
+  }, [state, dirty, step, furthest, saver])
 
-  const clear = (): void => {
-    if (typeof window !== 'undefined') window.localStorage.removeItem(STORAGE_KEY)
-    setSavedAt(null)
-    setInvalidCount(0)
-  }
-  return { savedAt, saving, invalidCount, ...draftReaders<T>(), clear }
-}
+  useFlushOnLeave(saver)
 
-/** Readers of the saved draft; older drafts without `invalid` or `nav` still load. */
-function draftReaders<T>(): Pick<AutosaveState<T>, 'load' | 'loadInvalid' | 'loadNav'> {
+  const { draft } = initial
   return {
-    load: () => readDraft<T>()?.state ?? null,
-    loadInvalid: () => readDraft<T>()?.invalid ?? [],
-    loadNav: () => readDraft<T>()?.nav ?? null,
+    ...status,
+    invalidCount,
+    hasDraft: draft !== null,
+    load: () => draft?.state ?? null,
+    loadInvalid: () => draft?.invalid ?? [],
+    loadNav: () => draft?.nav ?? null,
+    clear: () => {
+      saver.discard()
+      initial.forget()
+      setInvalidCount(0)
+    },
   }
 }
 

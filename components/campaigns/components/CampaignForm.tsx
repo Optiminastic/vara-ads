@@ -110,6 +110,7 @@ function StepsBar({ w }: StepContentProps): React.JSX.Element {
 }
 
 function savedLabelFor(w: WizardHook): string {
+  if (w.saveFailed) return 'Not saved · retrying…'
   if (w.saving) return 'Saving…'
   if (!w.savedAt) return ''
   return `Saved · ${formatSavedAgo(w.savedAt)}${w.invalidCount ? ` · ${fieldsToFix(w.invalidCount)}` : ''}`
@@ -162,6 +163,7 @@ export function CampaignForm(): React.JSX.Element {
           loading={w.loading}
           launchBlocked={funds.short ? 'Not enough funds in your wallet to launch' : ''}
           saving={w.saving}
+          failed={w.saveFailed}
           savedAt={w.savedAt}
           invalidCount={w.invalidCount}
           back={w.back}

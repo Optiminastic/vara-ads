@@ -17,16 +17,29 @@ const PRIMARY_CLASS =
 
 interface SavedTagProps {
   saving: boolean
+  failed: boolean
   savedAt: number | null
   invalidCount: number
 }
 
-function SavedTag({ saving, savedAt, invalidCount }: SavedTagProps): React.JSX.Element | null {
+function SavedTag({
+  saving,
+  failed,
+  savedAt,
+  invalidCount,
+}: SavedTagProps): React.JSX.Element | null {
   const [, force] = useState(0)
   useEffect(() => {
     const t = setInterval(() => force(n => n + 1), 30_000)
     return (): void => clearInterval(t)
   }, [])
+  if (failed) {
+    return (
+      <span role="status" className="text-[10px] font-medium text-[#B45309]">
+        Not saved · retrying…
+      </span>
+    )
+  }
   if (saving) return <span className="text-muted-foreground text-[10px] italic">Saving…</span>
   if (!savedAt) return null
   return (
@@ -123,6 +136,7 @@ function ForwardButton({
 
 interface CampaignFormFooterProps extends ForwardButtonProps {
   saving: boolean
+  failed: boolean
   savedAt: number | null
   invalidCount: number
   back: () => void
@@ -131,6 +145,7 @@ interface CampaignFormFooterProps extends ForwardButtonProps {
 /** Back/Cancel, autosave status and Continue/Launch buttons under the campaign wizard. */
 export function CampaignFormFooter({
   saving,
+  failed,
   savedAt,
   invalidCount,
   back,
@@ -140,7 +155,7 @@ export function CampaignFormFooter({
     <div className="flex items-center justify-between border-t border-[rgba(55,50,47,0.08)] pt-2.5">
       <div className="flex items-center gap-2">
         <BackButton step={forward.step} back={back} />
-        <SavedTag saving={saving} savedAt={savedAt} invalidCount={invalidCount} />
+        <SavedTag saving={saving} failed={failed} savedAt={savedAt} invalidCount={invalidCount} />
       </div>
 
       <ForwardButton {...forward} />
