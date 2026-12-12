@@ -2,14 +2,13 @@ import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { PORTALS, PORTAL_LABEL } from '@/lib/hosts'
 import type { SecurityData } from '@/lib/securityData'
+import { signInMethodLabel } from '@/lib/signInMethods'
 
 interface SecurityOverviewProps {
   email: string
   data: SecurityData
   signOutEverywhereHref: string
 }
-
-const METHOD_LABEL: Record<string, string> = { credential: 'Email & password', google: 'Google' }
 
 /** What the Password row says, in user terms (audit #42). */
 function passwordNote(methods: string[]): string {
@@ -41,7 +40,7 @@ export function SecurityOverview({
         <Row label="Sign-in methods">
           {data.methods.map(m => (
             <Badge key={m} variant="outline" className="h-5 px-2 text-[10px]">
-              {METHOD_LABEL[m] ?? m}
+              {signInMethodLabel(m)}
             </Badge>
           ))}
         </Row>

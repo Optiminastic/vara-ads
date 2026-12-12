@@ -99,10 +99,10 @@ export function SelectField<T extends string>(p: SelectProps<T>): React.JSX.Elem
   const colSpan = p.span === 2 ? 'col-span-2' : ''
   const current = p.options.find(o => o.value === p.value)
   return (
-    <div className={`space-y-1 ${colSpan}`}>
+    <div className={`min-w-0 space-y-1 ${colSpan}`}>
       <Label className="text-[10px] tracking-widest uppercase">{p.label}</Label>
       <Select value={p.value} onValueChange={v => p.onChange(v as T)}>
-        <SelectTrigger className="h-8 text-xs">
+        <SelectTrigger className="h-8 w-full min-w-0 text-xs">
           <SelectValue>{current?.label}</SelectValue>
         </SelectTrigger>
         <SelectContent>

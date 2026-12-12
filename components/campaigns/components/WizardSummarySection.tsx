@@ -32,7 +32,8 @@ interface SectionProps {
 
 function sectionStateClass(active: boolean, done: boolean): string {
   if (active) return 'ring-1 ring-[#37322F]/20'
-  return !done ? 'opacity-70' : ''
+  // Not-done sections get a faint tint instead of fading their text (audit #46).
+  return !done ? 'bg-[rgba(55,50,47,0.025)]' : ''
 }
 
 interface SectionBadgeProps {

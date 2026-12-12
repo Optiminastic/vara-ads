@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
-import { ChevronLeft } from 'lucide-react'
+import { ChevronLeftIcon } from '@/icons'
 
 import { NAV_SECTIONS, activeNav } from './navSections'
 import type { NavGroup, NavItem, NavSection } from './navSections'
@@ -76,10 +76,11 @@ export function DashboardNav({ sectionId, onToggle }: Props): React.JSX.Element 
         <button
           type="button"
           onClick={onToggle}
-          className="flex h-5 w-5 items-center justify-center rounded text-[#37322F]/40 transition-colors hover:bg-[rgba(55,50,47,0.08)] hover:text-[#37322F]"
+          className="flex h-5 w-5 items-center justify-center rounded text-[#37322F]/70 transition-colors hover:bg-[rgba(55,50,47,0.08)] hover:text-[#37322F] max-md:h-11 max-md:w-11"
+          aria-label="Close navigation panel"
           title="Close panel"
         >
-          <ChevronLeft className="size-3" />
+          <ChevronLeftIcon className="size-3" aria-hidden />
         </button>
       </div>
       <div className="flex-1 overflow-y-auto py-1.5">

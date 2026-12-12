@@ -1,95 +1,69 @@
-import Link from "next/link"
-import { getCachedSession } from "@/lib/session"
-import { redirect } from "next/navigation"
-import { prisma } from "@/lib/prisma"
-import { requireAdvertiser } from "@/lib/advertiser"
-import { formatInr } from "@/lib/money"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { StatusBadge } from "@/components/campaigns/components/StatusBadge"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { BoxPlusIcon } from "@/icons"
+import { redirect } from 'next/navigation'
 
-export default async function AdGroupsPage(): Promise<React.JSX.Element> {
+import { EmptyState } from '@/components/EmptyState'
+import { ListCard } from '@/components/ListCard'
+import { ListPageHeader } from '@/components/ListPageHeader'
+import { ListToolbar } from '@/components/ListToolbar'
+import { AdGroupsTable } from '@/components/ad-groups/AdGroupsTable'
+import {
+  AD_GROUP_FILTERS,
+  AD_GROUP_SORT,
+  adGroupsCsv,
+  loadAdGroupsList,
+  parseAdGroupFilters,
+} from '@/lib/adGroupsList'
+import { requireAdvertiser } from '@/lib/advertiser'
+import { getCachedSession } from '@/lib/session'
+
+interface PageProps {
+  searchParams: Promise<Record<string, string | undefined>>
+}
+
+function AdGroupsEmpty({ filtered }: { filtered: boolean }): React.JSX.Element {
+  return (
+    <EmptyState
+      noun="ad groups"
+      filtered={filtered}
+      clearHref="/dashboard/ad-groups"
+      hint="Ad groups split a campaign's budget across different targeting, like regions or devices."
+      action={{ href: '/dashboard/ad-groups/new', label: 'New Ad Group' }}
+    />
+  )
+}
+
+export default async function AdGroupsPage({
+  searchParams,
+}: PageProps): Promise<React.JSX.Element> {
   const session = await getCachedSession()
-  if (!session) redirect("/dsp/sign-in")
+  if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
-
-  const adGroups = await prisma.adGroup.findMany({
-    where: { campaign: { advertiserId: advertiser.id } },
-    orderBy: { createdAt: "desc" },
-    include: { campaign: { select: { id: true, name: true } }, targeting: true },
-  })
-
+  const filters = parseAdGroupFilters(await searchParams)
+  const { rows, total, campaignFilter } = await loadAdGroupsList(advertiser.id, filters)
+  const toolbar = (
+    <ListToolbar
+      searchLabel="ad groups"
+      filters={AD_GROUP_FILTERS(campaignFilter)}
+      sort={AD_GROUP_SORT}
+      csv={adGroupsCsv(rows)}
+    />
+  )
   return (
     <div className="flex flex-col gap-3 p-3">
-      <div className="flex items-end justify-between border-b border-[rgba(55,50,47,0.12)] pb-3 shadow-[0_1px_0_rgba(255,255,255,0.6)]">
-        <div>
-          <h1 className="text-[22px] font-medium tracking-tight text-[#37322F] leading-none">
-            <span className="font-instrument-serif italic font-normal text-[26px]">Ad Groups</span>
-          </h1>
-          <p className="text-[11px] text-muted-foreground mt-1.5">{adGroups.length} total</p>
-        </div>
-        <Button asChild size="sm" className="h-8 gap-1.5 text-xs rounded-full px-4 bg-[#37322F] text-[#FAFAF8] hover:bg-[#2A2520] shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_1px_2px_rgba(55,50,47,0.18)]">
-          <Link href="/dashboard/ad-groups/new">
-            <BoxPlusIcon className="size-3" />New Ad Group
-          </Link>
-        </Button>
-      </div>
-
-      <Card className="gap-0 py-0 border-[rgba(55,50,47,0.12)] shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
-        <CardHeader className="border-b border-[rgba(55,50,47,0.12)] px-3 py-2">
-          <CardTitle className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">All Ad Groups</CardTitle>
-        </CardHeader>
-        <CardContent className="p-0">
-          {adGroups.length === 0 ? (
-            <div className="px-3 py-12 text-center text-xs text-muted-foreground">
-              No ad groups yet.{" "}
-              <Link href="/dashboard/ad-groups/new" className="font-medium text-foreground underline underline-offset-2">
-                Create one
-              </Link>
-              .
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow className="h-7 hover:bg-transparent">
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Name</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Campaign</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Geos</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Bid</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Pricing</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Daily cap</TableHead>
-                  <TableHead className="h-7 text-[10px] uppercase tracking-wider">Status</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {adGroups.map((ag) => (
-                  <TableRow key={ag.id} className="h-8">
-                    <TableCell className="py-1.5 text-xs font-medium">
-                      <Link href={`/dashboard/ad-groups/${ag.id}`} className="hover:underline">{ag.name}</Link>
-                    </TableCell>
-                    <TableCell className="py-1.5 text-xs text-muted-foreground">
-                      <Link href={`/dashboard/campaigns/${ag.campaign.id}`} className="hover:underline text-[#37322F]">
-                        {ag.campaign.name}
-                      </Link>
-                    </TableCell>
-                    <TableCell className="py-1.5 text-xs text-muted-foreground">
-                      {ag.targeting?.geos.length ? ag.targeting.geos.join(", ") : "All"}
-                    </TableCell>
-                    <TableCell className="py-1.5 text-xs tabular-nums">{formatInr(Number(ag.bidMicros))}</TableCell>
-                    <TableCell className="py-1.5 text-xs">{ag.pricingModel}</TableCell>
-                    <TableCell className="py-1.5 text-xs tabular-nums">
-                      {ag.dailyCapMicros ? formatInr(Number(ag.dailyCapMicros)) : "—"}
-                    </TableCell>
-                    <TableCell className="py-1.5"><StatusBadge status={ag.status} /></TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      <ListPageHeader
+        title="Ad Groups"
+        shown={rows.length}
+        total={total}
+        newHref="/dashboard/ad-groups/new"
+        newLabel="New Ad Group"
+        toolbar={toolbar}
+      />
+      <ListCard title="All Ad Groups">
+        {rows.length === 0 ? (
+          <AdGroupsEmpty filtered={filters.filtered} />
+        ) : (
+          <AdGroupsTable rows={rows} />
+        )}
+      </ListCard>
     </div>
   )
 }

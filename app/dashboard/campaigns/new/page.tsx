@@ -15,7 +15,7 @@ export default async function NewCampaignPage(): Promise<React.JSX.Element> {
   const advertiser = await requireAdvertiser(session.user.id)
   const creatives = await loadCreativeOptions(advertiser.id)
   return (
-    <div className="flex max-w-6xl flex-col gap-3 p-3">
+    <div className="flex w-full flex-col gap-3 p-3 sm:p-4">
       <div className="flex items-baseline justify-between border-b border-[rgba(55,50,47,0.12)] pb-2 shadow-[0_1px_0_rgba(255,255,255,0.6)]">
         <h1 className="text-[22px] leading-none font-medium tracking-tight text-[#37322F]">
           <span className="font-instrument-serif text-[26px] font-normal italic">New </span>

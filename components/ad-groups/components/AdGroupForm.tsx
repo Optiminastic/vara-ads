@@ -75,7 +75,7 @@ export function AdGroupForm({
   const { step, state, error, update } = form
 
   return (
-    <StepScrollFrame step={step} className="flex max-w-2xl flex-col gap-3">
+    <StepScrollFrame step={step} className="flex w-full flex-col gap-3">
       <AdGroupStepNav step={step} furthestStep={form.furthestStep} goTo={form.goTo} />
 
       <AdGroupStepContent

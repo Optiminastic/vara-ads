@@ -27,7 +27,7 @@ function ObjectiveTip({ rationale }: ObjectiveTipProps): React.JSX.Element {
   return (
     <p className="rounded-md border border-[#E0D4FF] bg-[#F5EFFF] px-2 py-1.5 text-[10px] leading-snug text-[#115E59]">
       <span className="font-semibold">Tip · </span>
-      <span className="opacity-80">{rationale}</span>
+      <span>{rationale}</span>
     </p>
   )
 }

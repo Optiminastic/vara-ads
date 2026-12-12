@@ -7,10 +7,11 @@ import { useEffect, useState } from 'react'
 import type { Advertiser, User } from '@prisma/client'
 
 import { DashboardNav } from '@/components/dashboard/DashboardNav'
+import { HeaderSearch } from '@/components/dashboard/HeaderSearch'
 import { IconRail } from '@/components/dashboard/IconRail'
+import { NotificationsBell } from '@/components/dashboard/NotificationsBell'
 import { activeNav, sectionHome } from '@/components/dashboard/navSections'
-import { Input } from '@/components/ui/input'
-import { SearchIcon, WalletIcon } from '@/icons'
+import { WalletIcon } from '@/icons'
 import { formatInr } from '@/lib/money'
 import { logoutApp } from '@/services/auth'
 
@@ -32,21 +33,9 @@ interface TopBarProps {
 function TopBar({ walletBalanceMicros }: TopBarProps): React.JSX.Element {
   return (
     <header className="flex h-11 shrink-0 items-center gap-2 border-b border-[rgba(55,50,47,0.12)] bg-[#F7F5F3] px-3 whitespace-nowrap shadow-[0_1px_0_rgba(255,255,255,0.6)] max-md:h-14">
-      <form
-        action="/dashboard/campaigns"
-        role="search"
-        className="relative hidden max-w-sm flex-1 sm:block"
-      >
-        <SearchIcon className="text-muted-foreground absolute top-1/2 left-2.5 size-3 -translate-y-1/2" />
-        <Input
-          name="q"
-          type="search"
-          aria-label="Search campaigns by name"
-          placeholder="Search campaigns by name…"
-          className="h-7 border-[rgba(55,50,47,0.12)] bg-white pl-7 text-xs focus-visible:border-[rgba(55,50,47,0.32)] focus-visible:ring-[rgba(55,50,47,0.06)]"
-        />
-      </form>
+      <HeaderSearch />
       <div className="ml-auto flex items-center gap-2">
+        <NotificationsBell />
         <Link
           href="/dashboard/billing"
           title="Ad wallet · INR"

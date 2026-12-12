@@ -46,11 +46,11 @@ interface StatProps {
 function Stat({ label, value, hint, tint, valueClass }: StatProps): React.JSX.Element {
   return (
     <div className={`rounded-md border border-[rgba(55,50,47,0.06)] px-2 py-1.5 ${tint}`}>
-      <div className="text-[8px] leading-none tracking-widest uppercase opacity-70">{label}</div>
+      <div className="text-[8px] leading-none tracking-widest uppercase">{label}</div>
       <div className={`mt-0.5 text-[13px] leading-tight font-semibold tabular-nums ${valueClass}`}>
         {value}
       </div>
-      {hint && <div className="mt-0.5 text-[9px] leading-none opacity-60">{hint}</div>}
+      {hint && <div className="mt-0.5 text-[9px] leading-none">{hint}</div>}
     </div>
   )
 }
@@ -96,21 +96,21 @@ function ForecastStats({ f, state }: ForecastStatsProps): React.JSX.Element {
           label="Reach"
           value={fmtRange(f.reach, fmtNum)}
           hint="Unique users"
-          tint="bg-[#E3F2EF] text-[#0F766E]"
+          tint="bg-[#E3F2EF] text-[#115E59]"
           valueClass="text-[#115E59]"
         />
         <Stat
           label="Clicks"
           value={fmtRange(f.clicks, fmtNum)}
           hint="Per week"
-          tint="bg-[#FFF3E8] text-[#C2410C]"
+          tint="bg-[#FFF3E8] text-[#9A3412]"
           valueClass="text-[#9A3412]"
         />
         <Stat
           label="Cost per click"
           value={fmtRange(f.costPerClickInr, inr)}
           hint={`Spend ${fmtRange(f.spendInr, inr)} / week`}
-          tint="bg-[#E8F5E9] text-[#15803D]"
+          tint="bg-[#E8F5E9] text-[#166534]"
           valueClass="text-[#166534]"
         />
       </div>

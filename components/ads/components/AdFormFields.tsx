@@ -29,7 +29,7 @@ function CampaignField({ state, update, campaigns }: AdFormFieldsProps): React.J
     <div className="col-span-2 space-y-1">
       <Label className="text-[10px] tracking-widest uppercase">Campaign</Label>
       <Select value={state.campaignId} onValueChange={v => update({ campaignId: v })}>
-        <SelectTrigger className="h-8 text-xs">
+        <SelectTrigger className="h-8 w-full min-w-0 text-xs">
           <SelectValue placeholder="Select campaign…" />
         </SelectTrigger>
         <SelectContent>

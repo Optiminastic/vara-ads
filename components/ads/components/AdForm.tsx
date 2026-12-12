@@ -56,9 +56,10 @@ export function AdForm({ campaigns, defaultCampaignId = '' }: Props): React.JSX.
   const { state, error, loading, update, submit } = useAdForm(defaultCampaignId)
 
   return (
-    <div className="flex max-w-2xl flex-col gap-3">
+    <div className="flex w-full flex-col gap-3">
       <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
-        <CardContent className="space-y-5 p-4">
+        {/* Fields and the live preview sit side by side on wide screens (audit #47). */}
+        <CardContent className="grid gap-5 p-4 lg:grid-cols-2 lg:items-start">
           <AdFormFields state={state} update={update} campaigns={campaigns} />
           <CreativePreview draft={state} name={state.name} clickUrl={state.clickUrl} />
         </CardContent>

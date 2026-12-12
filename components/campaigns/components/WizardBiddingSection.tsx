@@ -65,7 +65,7 @@ function RecRow({ matches, recLabel, onApply }: RecRowProps): React.JSX.Element 
     return (
       <div className="col-span-2 flex items-center gap-1.5 rounded-md border border-[#BBE3C0] bg-[#F0FAF1] px-2 py-1.5 text-[10px] text-[#15803D]">
         <RecommendedBadge label="Optimized" tone="subtle" />
-        <span className="opacity-80">Matches recommended setup.</span>
+        <span>Matches recommended setup.</span>
       </div>
     )
   }

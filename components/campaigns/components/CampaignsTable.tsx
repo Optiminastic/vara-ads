@@ -60,7 +60,11 @@ const COLUMNS: { label: string; right?: boolean }[] = [
 ]
 
 function Dash(): React.JSX.Element {
-  return <span className="text-[rgba(55,50,47,0.35)]">—</span>
+  return (
+    <span className="text-muted-foreground" title="No data yet">
+      —
+    </span>
+  )
 }
 
 function CampaignsTableHead(): React.JSX.Element {

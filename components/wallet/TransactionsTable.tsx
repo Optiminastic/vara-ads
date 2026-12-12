@@ -36,7 +36,7 @@ const TYPE_LABEL: Record<WalletTxRow['type'], string> = {
 }
 
 const TYPE_TINT: Record<WalletTxRow['type'], string> = {
-  DEPOSIT: 'bg-[#E8F5E9] text-[#15803D] border-[rgba(21,128,61,0.2)]',
+  DEPOSIT: 'bg-[#E8F5E9] text-[#166534] border-[rgba(21,128,61,0.2)]',
   AD_SPEND: 'bg-[#EAF1FF] text-[#1E40AF] border-[rgba(30,64,175,0.2)]',
   REFUND: 'bg-[#F3E8FF] text-[#6B21A8] border-[rgba(107,33,168,0.2)]',
   WITHDRAWAL: 'bg-[#FFF3E8] text-[#C2410C] border-[rgba(194,65,12,0.2)]',

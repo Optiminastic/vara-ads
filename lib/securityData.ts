@@ -1,4 +1,4 @@
-import { accountTypes, type AccountTypes } from '@/lib/accounts'
+import { type AccountTypes, accountTypes } from '@/lib/accounts'
 import { appSessionCounts } from '@/lib/appSession'
 import { type Portal } from '@/lib/hosts'
 import { prisma } from '@/lib/prisma'
@@ -10,14 +10,24 @@ export interface SecurityData {
   sessions: Record<Portal, number>
 }
 
+/** Provider ids the user can sign in with ("credential", "google"). The one source for every screen. */
+export async function loadSignInMethods(userId: string): Promise<string[]> {
+  const rows = await prisma.account.findMany({
+    where: { userId },
+    select: { providerId: true },
+    distinct: ['providerId'],
+  })
+  return rows.map(m => m.providerId)
+}
+
 /** What the Access & security pages show for a user (read-only). */
 export async function loadSecurityData(userId: string): Promise<SecurityData> {
   const [methods, workspaces, sessions] = await Promise.all([
-    prisma.account.findMany({ where: { userId }, select: { providerId: true }, distinct: ['providerId'] }),
+    loadSignInMethods(userId),
     accountTypes(userId),
     appSessionCounts(userId),
   ])
-  return { methods: methods.map((m) => m.providerId), workspaces, sessions }
+  return { methods, workspaces, sessions }
 }
 
 /** True if this app session was created recently enough for sensitive actions. */

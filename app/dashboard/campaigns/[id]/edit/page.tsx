@@ -87,8 +87,8 @@ export default async function CampaignEditPage({ params }: PageProps): Promise<R
   const ownCreativeIds = creatives.filter(c => c.campaignId === campaign.id).map(c => c.id)
 
   return (
-    // Centered, narrower column so form fields don't stretch across wide screens.
-    <div className="mx-auto flex w-full max-w-4xl flex-col gap-3 px-3 py-3 sm:px-4">
+    // Full width like the other pages (audit #47); the form lays itself out in columns.
+    <div className="flex w-full flex-col gap-3 px-3 py-3 sm:px-4">
       <EditHeader campaignId={campaign.id} campaignName={campaign.name} />
 
       <CreativeOptionsProvider creatives={creatives}>
