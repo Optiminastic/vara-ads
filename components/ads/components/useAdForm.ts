@@ -15,6 +15,8 @@ import { createCreative } from '@/services/creatives'
 
 export interface AdFormState extends CreativeDraft {
   campaignId: string
+  /** Empty means the whole campaign (audit #23). */
+  adGroupId: string
   name: string
   clickUrl: string
 }
@@ -35,13 +37,14 @@ function validateAdForm(state: AdFormState): string | null {
 }
 
 /** State and submit handler for the new-creative form. */
-export function useAdForm(defaultCampaignId: string): AdFormHook {
+export function useAdForm(defaultCampaignId: string, defaultAdGroupId = ''): AdFormHook {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [state, setState] = useState<AdFormState>({
     ...emptyCreative(),
     campaignId: defaultCampaignId,
+    adGroupId: defaultCampaignId ? defaultAdGroupId : '',
     name: '',
     clickUrl: '',
   })
@@ -59,6 +62,7 @@ export function useAdForm(defaultCampaignId: string): AdFormHook {
     try {
       await createCreative({
         campaignId: state.campaignId,
+        ...(state.adGroupId && { adGroupId: state.adGroupId }),
         name: state.name,
         clickUrl: state.clickUrl,
         ...creativePayload(state),

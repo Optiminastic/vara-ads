@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 
+import { AdGroupField, type AdGroupOption } from './AdGroupField'
 import type { AdFormState } from './useAdForm'
 
 interface FieldProps {
@@ -20,15 +21,21 @@ interface FieldProps {
   update: (patch: Partial<AdFormState>) => void
 }
 
+export type AdFormCampaign = Pick<Campaign, 'id' | 'name'> & { adGroups: AdGroupOption[] }
+
 interface AdFormFieldsProps extends FieldProps {
-  campaigns: Pick<Campaign, 'id' | 'name'>[]
+  campaigns: AdFormCampaign[]
 }
 
 function CampaignField({ state, update, campaigns }: AdFormFieldsProps): React.JSX.Element {
   return (
     <div className="col-span-2 space-y-1">
       <Label className="text-[10px] tracking-widest uppercase">Campaign</Label>
-      <Select value={state.campaignId} onValueChange={v => update({ campaignId: v })}>
+      <Select
+        value={state.campaignId}
+        // A different campaign has different ad groups, so start campaign-wide again.
+        onValueChange={v => update({ campaignId: v, adGroupId: '' })}
+      >
         <SelectTrigger className="h-8 w-full min-w-0 text-xs">
           <SelectValue placeholder="Select campaign…" />
         </SelectTrigger>
@@ -66,6 +73,12 @@ export function AdFormFields({ state, update, campaigns }: AdFormFieldsProps): R
   return (
     <div className="grid grid-cols-2 gap-3">
       <CampaignField state={state} update={update} campaigns={campaigns} />
+      <AdGroupField
+        value={state.adGroupId}
+        onChange={adGroupId => update({ adGroupId })}
+        adGroups={campaigns.find(c => c.id === state.campaignId)?.adGroups ?? []}
+        disabled={!state.campaignId}
+      />
       <div className="space-y-1">
         <Label className="text-[10px] tracking-widest uppercase">Creative name</Label>
         <Input

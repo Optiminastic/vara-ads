@@ -143,6 +143,13 @@ export function WizardStepAds({ state, handlers }: Props): React.JSX.Element {
     <Card className="gap-0 border-[rgba(55,50,47,0.12)] py-0 shadow-[0_1px_0_rgba(255,255,255,0.6),0_4px_12px_-8px_rgba(55,50,47,0.08)]">
       <CardContent className="space-y-3 p-4">
         <AdsHeader canAdd={canAdd} addAd={addAd} />
+        <p className="text-muted-foreground text-[11px]">
+          These ads go into the ad group{' '}
+          <span className="font-medium text-[#37322F]">
+            {state.adGroupName.trim() || 'from the Ad Group step'}
+          </span>
+          . Existing creatives you reuse serve across the whole campaign.
+        </p>
 
         {state.ads.length === 0 ? (
           <EmptyAds />

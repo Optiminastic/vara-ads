@@ -2,19 +2,18 @@
 
 import { useRouter } from 'next/navigation'
 
-import type { Campaign } from '@prisma/client'
-
 import { CreativePreview } from '@/components/creatives/CreativePreview'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { HourglassStartIcon, SquareWandSparkleIcon } from '@/icons'
 
-import { AdFormFields } from './AdFormFields'
+import { type AdFormCampaign, AdFormFields } from './AdFormFields'
 import { useAdForm } from './useAdForm'
 
 interface Props {
-  campaigns: Pick<Campaign, 'id' | 'name'>[]
+  campaigns: AdFormCampaign[]
   defaultCampaignId?: string
+  defaultAdGroupId?: string
 }
 
 interface FooterProps {
@@ -52,8 +51,12 @@ function AdFormFooter({ loading, submit }: FooterProps): React.JSX.Element {
   )
 }
 
-export function AdForm({ campaigns, defaultCampaignId = '' }: Props): React.JSX.Element {
-  const { state, error, loading, update, submit } = useAdForm(defaultCampaignId)
+export function AdForm({
+  campaigns,
+  defaultCampaignId = '',
+  defaultAdGroupId = '',
+}: Props): React.JSX.Element {
+  const { state, error, loading, update, submit } = useAdForm(defaultCampaignId, defaultAdGroupId)
 
   return (
     <div className="flex w-full flex-col gap-3">

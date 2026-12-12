@@ -6,6 +6,7 @@ import type { Prisma } from '@prisma/client'
 
 import { AdActions } from '@/components/ads/components/AdActions'
 import { AdPreview } from '@/components/ads/components/AdPreview'
+import { CreativeAdGroupPicker } from '@/components/ads/components/CreativeAdGroupPicker'
 import { StatusBadge } from '@/components/campaigns/components/StatusBadge'
 import { Card, CardContent } from '@/components/ui/card'
 import { ChevronLeftIcon } from '@/icons'
@@ -28,7 +29,14 @@ const FORMAT_STYLE: Record<string, string> = {
 }
 
 const CREATIVE_INCLUDE = {
-  campaign: { select: { id: true, name: true, status: true } },
+  campaign: {
+    select: {
+      id: true,
+      name: true,
+      status: true,
+      adGroups: { select: { id: true, name: true }, orderBy: { createdAt: 'asc' } },
+    },
+  },
 } satisfies Prisma.CreativeInclude
 
 type CreativeDetail = Prisma.CreativeGetPayload<{ include: typeof CREATIVE_INCLUDE }>
@@ -91,6 +99,11 @@ function AdDetailsCard({ creative }: CreativeProps): React.JSX.Element {
         <Field label="Created" value={dateLabel(creative.createdAt)} />
         <UrlField label="Asset URL" url={creative.assetUrl} />
         <UrlField label="Click URL" url={creative.clickUrl} />
+        <CreativeAdGroupPicker
+          creativeId={creative.id}
+          adGroupId={creative.adGroupId}
+          adGroups={creative.campaign.adGroups}
+        />
       </CardContent>
     </Card>
   )

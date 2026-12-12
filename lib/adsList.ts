@@ -44,7 +44,11 @@ export function parseAdsFilters(p: Record<string, string | undefined>): AdsFilte
 }
 
 type CampaignSummary = Pick<Campaign, 'id' | 'name' | 'status'>
-export type ListedCreative = Creative & { campaign: CampaignSummary }
+export type ListedCreative = Creative & {
+  campaign: CampaignSummary
+  /** Null when the ad serves campaign-wide, or is shown under a campaign that reuses it (audit #23). */
+  adGroup: { id: string; name: string } | null
+}
 
 const ORDER: Record<AdsFilters['sort'], Prisma.CreativeOrderByWithRelationInput> = {
   newest: { createdAt: 'desc' },
@@ -74,6 +78,7 @@ export async function loadActiveCreatives(
     },
     include: {
       campaign: SUMMARY,
+      adGroup: { select: { id: true, name: true } },
       campaignLinks: { where: { campaign: live }, select: { campaign: SUMMARY } },
     },
     orderBy: ORDER[f.sort],
@@ -82,7 +87,9 @@ export async function loadActiveCreatives(
   return found.map(({ campaignLinks, ...cr }) => {
     const ownLive =
       cr.campaign.status === 'ACTIVE' && (!f.campaign || cr.campaign.id === f.campaign)
-    return { ...cr, campaign: ownLive ? cr.campaign : (campaignLinks[0]?.campaign ?? cr.campaign) }
+    const campaign = ownLive ? cr.campaign : (campaignLinks[0]?.campaign ?? cr.campaign)
+    // Its ad group belongs to its own campaign, so only show it there.
+    return { ...cr, campaign, adGroup: campaign.id === cr.campaignId ? cr.adGroup : null }
   })
 }
 
@@ -111,12 +118,22 @@ export async function adsCampaignFilter(advertiserId: string): Promise<ListFilte
 export function adsCsv(rows: ListedCreative[]): CsvTable {
   return {
     filename: 'ads',
-    headers: ['Name', 'Format', 'Size', 'Campaign', 'Campaign status', 'Click URL', 'Created'],
+    headers: [
+      'Name',
+      'Format',
+      'Size',
+      'Campaign',
+      'Ad group',
+      'Campaign status',
+      'Click URL',
+      'Created',
+    ],
     rows: rows.map(c => [
       c.name,
       c.format,
       `${c.width}x${c.height}`,
       c.campaign.name,
+      c.adGroup?.name ?? 'Whole campaign',
       c.campaign.status,
       c.clickUrl,
       c.createdAt.toISOString().split('T')[0] ?? '',

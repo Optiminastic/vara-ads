@@ -143,6 +143,8 @@ model Advertiser {
   assetAssignments AssetAssignment[]
   audiences      Audience[]
   campaignDraft  CampaignDraft?
+  billingProfile BillingProfile?
+  billingDocuments BillingDocument[]
   createdAt      DateTime   @default(now())
   updatedAt      DateTime   @updatedAt
 
@@ -158,6 +160,45 @@ model CampaignDraft {
   advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
 
   @@map("campaign_draft")
+}
+
+/// Who receipts are made out to (audit #40). The GSTIN is only recorded and
+/// printed; no tax is calculated.
+model BillingProfile {
+  advertiserId String     @id
+  legalName    String
+  gstin        String?
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String
+  postalCode   String
+  country      String     @default("IN")
+  updatedAt    DateTime   @default(now())
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  @@map("billing_profile")
+}
+
+/// A numbered receipt (top-up) or refund note (audit #40). It keeps its own copy
+/// of the amount, date, reference and billing details as they were when issued.
+model BillingDocument {
+  id                  String             @id
+  advertiserId        String
+  /// RECEIPT or REFUND (checked in the database).
+  kind                String
+  number              String             @unique
+  walletTransactionId String?            @unique
+  amountMicros        BigInt
+  paidAt              DateTime
+  reference           String?
+  billedTo            Json
+  issuedAt            DateTime           @default(now())
+  advertiser          Advertiser         @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  walletTransaction   WalletTransaction? @relation(fields: [walletTransactionId], references: [id], onDelete: SetNull)
+
+  @@index([advertiserId, paidAt])
+  @@map("billing_document")
 }
 
 // Money convention: every amount is stored in INR micros as BIGINT
@@ -193,6 +234,7 @@ model WalletTransaction {
   reference    String?
   occurredAt   DateTime       @default(now())
   wallet       Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  billingDocument BillingDocument?
 
   @@index([walletId, occurredAt])
   @@map("wallet_transaction")
@@ -633,6 +675,7 @@ model AdGroup {
   audience       Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
   targeting      AdGroupTargeting?
   ads            Ad[]
+  creatives      Creative[]
   assetAssignments AssetAssignment[]
   createdAt      DateTime          @default(now())
   updatedAt      DateTime          @updatedAt
@@ -655,6 +698,8 @@ model AdGroupTargeting {
 model Creative {
   id         String         @id @default(cuid())
   campaignId String
+  // The ad group it belongs to; null serves in every ad group of the campaign (audit #23).
+  adGroupId  String?
   name       String
   format     CreativeFormat
   width      Int
@@ -669,10 +714,12 @@ model Creative {
   logoUrl     String?
 
   campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  adGroup   AdGroup? @relation(fields: [adGroupId], references: [id], onDelete: SetNull)
   campaignLinks CampaignCreative[]
   createdAt DateTime @default(now())
 
   @@index([campaignId])
+  @@index([adGroupId])
   @@map("creative")
 }
 

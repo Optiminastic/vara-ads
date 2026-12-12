@@ -5,6 +5,8 @@ import { CLICK_URL_ERROR, isHttpsUrl } from '@/lib/safeUrl'
 
 export const CreateCreativeSchema = z.object({
   campaignId: z.string().min(1, 'Campaign is required'),
+  // Optional ad group of the same campaign; absent means campaign-wide (audit #23).
+  adGroupId: z.string().min(1).optional(),
   name: z.string().min(1, 'Name is required').max(120),
   format: z.nativeEnum(CreativeFormat),
   size: z.string().regex(/^\d+x\d+$/),

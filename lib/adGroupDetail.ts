@@ -10,6 +10,7 @@ const AD_GROUP_INCLUDE = {
       creatives: {
         select: {
           id: true,
+          adGroupId: true,
           name: true,
           format: true,
           assetUrl: true,
@@ -23,6 +24,7 @@ const AD_GROUP_INCLUDE = {
           creative: {
             select: {
               id: true,
+              adGroupId: true,
               name: true,
               format: true,
               assetUrl: true,

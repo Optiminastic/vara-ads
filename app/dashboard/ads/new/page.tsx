@@ -9,20 +9,28 @@ import { getCachedSession } from '@/lib/session'
 export const metadata: Metadata = { title: 'New creative' }
 
 interface Props {
-  searchParams: Promise<{ campaign?: string }>
+  searchParams: Promise<{ campaign?: string; adGroup?: string }>
 }
 
 export default async function NewAdPage({ searchParams }: Props): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
-  const { campaign: defaultCampaignId = '' } = await searchParams
+  const { campaign: defaultCampaignId = '', adGroup: wantedAdGroup = '' } = await searchParams
 
   const campaigns = await prisma.campaign.findMany({
     where: { advertiserId: advertiser.id },
-    select: { id: true, name: true },
+    select: {
+      id: true,
+      name: true,
+      adGroups: { select: { id: true, name: true }, orderBy: { createdAt: 'asc' } },
+    },
     orderBy: { createdAt: 'desc' },
   })
+  // Only preselect an ad group that really belongs to the preselected campaign.
+  const defaultAdGroupId =
+    campaigns.find(c => c.id === defaultCampaignId)?.adGroups.find(g => g.id === wantedAdGroup)
+      ?.id ?? ''
 
   return (
     <div className="flex flex-col gap-3 p-3">
@@ -33,7 +41,11 @@ export default async function NewAdPage({ searchParams }: Props): Promise<React.
         </h1>
         <p className="text-muted-foreground text-[10px]">Creative · Preview</p>
       </div>
-      <AdForm campaigns={campaigns} defaultCampaignId={defaultCampaignId} />
+      <AdForm
+        campaigns={campaigns}
+        defaultCampaignId={defaultCampaignId}
+        defaultAdGroupId={defaultAdGroupId}
+      />
     </div>
   )
 }
