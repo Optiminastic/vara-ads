@@ -1,14 +1,31 @@
-import { Lora, Merriweather, Open_Sans, Poppins, Roboto, Ubuntu } from 'next/font/google'
+import localFont from 'next/font/local'
 
 import type { AdFont } from '@/components/ssp/inventory/types'
 
-// Self-hosted at build time by next/font; only loaded where this module is used (the in-article editor).
-const lora = Lora({ subsets: ['latin'], weight: ['400'], display: 'swap' })
-const openSans = Open_Sans({ subsets: ['latin'], weight: ['300', '400'], display: 'swap' })
-const ubuntu = Ubuntu({ subsets: ['latin'], weight: ['400'], display: 'swap' })
-const roboto = Roboto({ subsets: ['latin'], weight: ['300', '400'], display: 'swap' })
-const merriweather = Merriweather({ subsets: ['latin'], weight: ['400'], display: 'swap' })
-const poppins = Poppins({ subsets: ['latin'], weight: ['400'], display: 'swap' })
+// Self-hosted from app/fonts (latin subset), so builds never fetch from Google Fonts.
+// Only loaded where this module is used (the in-article editor and its previews).
+const lora = localFont({ src: '../app/fonts/lora-400.woff2', weight: '400', display: 'swap' })
+const openSans = localFont({
+  src: [
+    { path: '../app/fonts/open-sans-300.woff2', weight: '300' },
+    { path: '../app/fonts/open-sans-400.woff2', weight: '400' },
+  ],
+  display: 'swap',
+})
+const ubuntu = localFont({ src: '../app/fonts/ubuntu-400.woff2', weight: '400', display: 'swap' })
+const roboto = localFont({
+  src: [
+    { path: '../app/fonts/roboto-300.woff2', weight: '300' },
+    { path: '../app/fonts/roboto-400.woff2', weight: '400' },
+  ],
+  display: 'swap',
+})
+const merriweather = localFont({
+  src: '../app/fonts/merriweather-400.woff2',
+  weight: '400',
+  display: 'swap',
+})
+const poppins = localFont({ src: '../app/fonts/poppins-400.woff2', weight: '400', display: 'swap' })
 
 export interface FontFace {
   fontFamily: string
