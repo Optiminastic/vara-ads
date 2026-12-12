@@ -10,6 +10,7 @@ import {
 } from '@/icons'
 import { hasStarted, realizedCost } from '@/lib/campaignLabels'
 import { formatCompact, formatInr } from '@/lib/money'
+import { plural } from '@/lib/plural'
 
 import { CampaignOverviewConfig } from './CampaignOverviewConfig'
 import { type Kpi, KpiStrip, PacingCard, dateLabel } from './CampaignOverviewParts'
@@ -141,7 +142,9 @@ function SchedulePacingCard({ campaign, metrics }: PacingCardsProps): React.JSX.
       icon={CalendarCheckIcon}
       label="Schedule pacing"
       primary={
-        daysTotal !== null ? `Day ${daysElapsed} of ${daysTotal}` : `${daysElapsed} days running`
+        daysTotal !== null
+          ? `Day ${daysElapsed} of ${daysTotal}`
+          : `${plural(daysElapsed, 'day')} running`
       }
       sub={`Started ${dateLabel(start)}${endLabel(end)}`}
       pct={timePct ?? 0}

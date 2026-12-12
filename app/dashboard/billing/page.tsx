@@ -1,17 +1,21 @@
-import Link from "next/link"
-import { redirect } from "next/navigation"
-import { getCachedSession } from "@/lib/session"
-import { requireAdvertiser } from "@/lib/advertiser"
-import { loadWalletPageData } from "@/lib/wallet"
-import { PageHeading } from "@/components/dashboard/PageHeading"
-import { WalletBalanceCard } from "@/components/wallet/WalletBalanceCard"
-import { TransactionsTable } from "@/components/wallet/TransactionsTable"
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+
+import { PageHeading } from '@/components/dashboard/PageHeading'
+import { TransactionsTable } from '@/components/wallet/TransactionsTable'
+import { WalletBalanceCard } from '@/components/wallet/WalletBalanceCard'
+import { requireAdvertiser } from '@/lib/advertiser'
+import { getCachedSession } from '@/lib/session'
+import { loadWalletPageData } from '@/lib/wallet'
+
+export const metadata: Metadata = { title: 'Billing' }
 
 const RECENT = 5
 
 export default async function BillingSummaryPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
-  if (!session) redirect("/dsp/sign-in")
+  if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
   const { wallet, transactions } = await loadWalletPageData(advertiser.id)
 
@@ -22,7 +26,10 @@ export default async function BillingSummaryPage(): Promise<React.JSX.Element> {
         accent="summary"
         subtitle="Prepaid INR ad wallet: balance, funds and recent activity."
         action={
-          <Link href="/dashboard/billing/transactions" className="text-[11px] font-medium text-[#37322F] underline underline-offset-2">
+          <Link
+            href="/dashboard/billing/transactions"
+            className="text-[11px] font-medium text-[#37322F] underline underline-offset-2"
+          >
             All transactions
           </Link>
         }

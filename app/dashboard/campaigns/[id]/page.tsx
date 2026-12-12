@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -21,6 +22,8 @@ import { parseRange, rangeSinceDate } from '@/lib/dateRange'
 import { formatInr } from '@/lib/money'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Campaign' }
 
 interface PageProps {
   params: Promise<{ id: string }>

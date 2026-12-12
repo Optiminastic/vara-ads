@@ -1,4 +1,5 @@
 import { BoxIcon, HardDriveIcon } from '@/icons'
+import { plural } from '@/lib/plural'
 
 interface Props {
   devices: number
@@ -16,7 +17,7 @@ export function TargetingSummary({ devices, geos }: Props): React.JSX.Element {
     {
       icon: BoxIcon,
       label: 'Geos',
-      value: geos > 0 ? `${geos} markets` : 'Any',
+      value: geos > 0 ? plural(geos, 'market') : 'Any',
       tint: 'bg-[#FFF7E0] text-[#A16207]',
     },
   ]

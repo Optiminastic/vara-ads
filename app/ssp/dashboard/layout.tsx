@@ -1,8 +1,14 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { SspDashboardShell } from '@/components/ssp/SspDashboardShell'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = {
+  title: { template: '%s · Varaads SSP', default: 'Varaads SSP · Publisher dashboard' },
+  description: 'Varaads SSP: add your site, place ad units and get paid for your ad space.',
+}
 
 export default async function SspDashboardLayout({
   children,

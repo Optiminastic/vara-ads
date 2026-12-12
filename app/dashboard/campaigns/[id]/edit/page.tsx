@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -11,6 +12,8 @@ import { requireAdvertiser } from '@/lib/advertiser'
 import { loadCreativeOptions, loadLinkedCreativeIds } from '@/lib/creativeOptions'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Edit campaign' }
 
 interface PageProps {
   params: Promise<{ id: string }>

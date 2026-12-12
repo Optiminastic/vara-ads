@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -15,6 +16,8 @@ import { isVertical } from '@/lib/campaignOptions'
 import { formatInr } from '@/lib/money'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Campaigns' }
 
 const VALID_STATUSES = new Set(['DRAFT', 'ACTIVE', 'PAUSED', 'ENDED'])
 

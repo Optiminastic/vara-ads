@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import type { Payout, Placement, PublisherPaymentProfile } from '@prisma/client'
@@ -12,6 +13,8 @@ import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getOrCreatePublisherWallet } from '@/lib/publisherWallet'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: { absolute: 'Overview · Varaads SSP' } }
 
 type DashboardData = [
   Placement[],

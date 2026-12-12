@@ -5,6 +5,7 @@ import { creativesLabel } from '@/lib/campaignLabels'
 import { objectiveLabel } from '@/lib/campaignOptions'
 import { CONVERSION_TRACKING_READY } from '@/lib/conversionTracking'
 import { formatInr } from '@/lib/money'
+import { plural } from '@/lib/plural'
 
 import { Field, SectionCard, dateLabel } from './CampaignOverviewParts'
 
@@ -52,7 +53,7 @@ function DeliveryFields({ campaign }: ConfigProps): React.JSX.Element {
       {CONVERSION_TRACKING_READY && (
         <Field
           label="Attribution window"
-          value={campaign.conversionWindowDays ? `${campaign.conversionWindowDays} days` : '—'}
+          value={campaign.conversionWindowDays ? plural(campaign.conversionWindowDays, 'day') : '—'}
         />
       )}
       <Field label="Creatives" value={creativesLabel(campaign.creatives.length, campaign.status)} />
@@ -61,7 +62,7 @@ function DeliveryFields({ campaign }: ConfigProps): React.JSX.Element {
         label="Brand safety"
         value={
           campaign.brandSafetyKeywords.length
-            ? `${campaign.brandSafetyKeywords.length} keywords`
+            ? plural(campaign.brandSafetyKeywords.length, 'keyword')
             : '—'
         }
       />

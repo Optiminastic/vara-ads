@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { PageHeading } from '@/components/dashboard/PageHeading'
@@ -7,6 +8,8 @@ import { appStartUrl } from '@/lib/hosts'
 import { requirePublisher } from '@/lib/publisher'
 import { isRecentLogin } from '@/lib/securityData'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Sign out everywhere' }
 
 const SELF = '/dashboard/account/sign-out-everywhere'
 

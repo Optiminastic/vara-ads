@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { SspPageHeader } from '@/components/ssp/SspPageHeader'
@@ -5,6 +6,8 @@ import { BrandSafetyForm } from '@/components/ssp/brand-safety/BrandSafetyForm'
 import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Brand safety' }
 
 // ssp.varaads.com/dashboard/brand-safety: ads the publisher doesn't want.
 export default async function SspBrandSafetyPage(): Promise<React.JSX.Element> {

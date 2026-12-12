@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { SspPageHeader } from '@/components/ssp/SspPageHeader'
@@ -8,6 +9,8 @@ import { MonitorIcon } from '@/icons'
 import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Sites' }
 
 // ssp.varaads.com/dashboard/sites: websites the publisher shows ads on.
 export default async function SspSitesPage(): Promise<React.JSX.Element> {

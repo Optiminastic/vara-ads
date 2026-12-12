@@ -15,6 +15,13 @@ export interface WizardSteps {
   next: () => void
   back: () => void
   goTo: (target: number) => void
+  /** Reopens a restored draft on its step, with the steps it had reached unlocked (audit #35). */
+  restoreTo: (nav: WizardNav) => void
+}
+
+export interface WizardNav {
+  step: number
+  furthest: number
 }
 
 /** Step, furthest-reached step and next/back/jump navigation for a multi-step form. */
@@ -47,5 +54,12 @@ export function useWizardSteps({ maxStep, validate, setError }: WizardStepsOptio
     setStep(target)
   }
 
-  return { step, furthestStep, next, back, goTo }
+  const restoreTo = ({ step: at, furthest }: WizardNav): void => {
+    const top = Math.min(Math.max(Math.round(furthest) || 1, 1), maxStep)
+    setFurthestStep(top)
+    setStep(Math.min(Math.max(Math.round(at) || 1, 1), top))
+    setError('')
+  }
+
+  return { step, furthestStep, next, back, goTo, restoreTo }
 }

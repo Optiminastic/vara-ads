@@ -1,25 +1,31 @@
-import Link from "next/link"
-import { redirect } from "next/navigation"
-import { getCachedSession } from "@/lib/session"
-import { prisma } from "@/lib/prisma"
-import { requireAdvertiser } from "@/lib/advertiser"
-import { PageHeading } from "@/components/dashboard/PageHeading"
-import { AudiencesTable, type AudienceRow } from "@/components/audiences/AudiencesTable"
-import { AudienceRulesSchema } from "@/components/audiences/types"
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import { redirect } from 'next/navigation'
+
+import { type AudienceRow, AudiencesTable } from '@/components/audiences/AudiencesTable'
+import { AudienceRulesSchema } from '@/components/audiences/types'
+import { PageHeading } from '@/components/dashboard/PageHeading'
+import { requireAdvertiser } from '@/lib/advertiser'
+import { prisma } from '@/lib/prisma'
+import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Audiences' }
 
 export default async function AudiencesPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
-  if (!session) redirect("/dsp/sign-in")
+  if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
 
   const audiences = await prisma.audience.findMany({
     where: { advertiserId: advertiser.id },
-    orderBy: { createdAt: "desc" },
+    orderBy: { createdAt: 'desc' },
     take: 200,
   })
-  const rows: AudienceRow[] = audiences.flatMap((a) => {
+  const rows: AudienceRow[] = audiences.flatMap(a => {
     const rules = AudienceRulesSchema.safeParse(a.rules)
-    return rules.success ? [{ id: a.id, name: a.name, createdAt: a.createdAt.toISOString(), rules: rules.data }] : []
+    return rules.success
+      ? [{ id: a.id, name: a.name, createdAt: a.createdAt.toISOString(), rules: rules.data }]
+      : []
   })
 
   return (
@@ -27,7 +33,7 @@ export default async function AudiencesPage(): Promise<React.JSX.Element> {
       <PageHeading
         title="Saved"
         accent="audiences"
-        subtitle={`${rows.length} saved ${rows.length === 1 ? "audience" : "audiences"} — reusable location, device, language and schedule targeting.`}
+        subtitle={`${rows.length} saved ${rows.length === 1 ? 'audience' : 'audiences'} — reusable location, device, language and schedule targeting.`}
         action={
           <Link
             href="/dashboard/audiences/new"

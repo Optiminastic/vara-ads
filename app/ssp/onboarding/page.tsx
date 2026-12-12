@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { SspGetStartedForm } from '@/components/ssp/onboarding/SspGetStartedForm'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Set up your site' }
 
 export default async function SspOnboardingPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()

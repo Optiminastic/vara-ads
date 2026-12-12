@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -11,6 +12,8 @@ import { BoxPlusIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Creatives' }
 
 interface PageProps {
   searchParams: Promise<{ campaign?: string }>

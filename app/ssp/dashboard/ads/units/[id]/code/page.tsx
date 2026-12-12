@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
 import { AdUnitCodeScreen } from '@/components/ssp/inventory/AdUnitCodeScreen'
 import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Ad code' }
 
 interface PageProps {
   params: Promise<{ id: string }>

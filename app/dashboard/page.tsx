@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
@@ -13,6 +14,8 @@ import { formatCompact, formatInr } from '@/lib/money'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
 import { getOrCreateWallet } from '@/lib/wallet'
+
+export const metadata: Metadata = { title: { absolute: 'Overview · Varaads DSP' } }
 
 interface PageProps {
   searchParams: Promise<Record<string, string | undefined>>

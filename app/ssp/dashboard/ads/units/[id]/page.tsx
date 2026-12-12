@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
 import { AdUnitViewScreen } from '@/components/ssp/inventory/AdUnitViewScreen'
@@ -5,6 +6,8 @@ import { InArticleStyleSchema } from '@/components/ssp/inventory/types'
 import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Ad unit' }
 
 interface PageProps {
   params: Promise<{ id: string }>

@@ -4,6 +4,7 @@ import type { WizardState } from '@/hooks/useCampaignWizard'
 import { CalendarCheckIcon, CampaignsIcon, GaugeIcon, ImageSparkleIcon, SpendIcon } from '@/icons'
 import { objectiveLabel, verticalLabel } from '@/lib/campaignOptions'
 import { formatInr, inrToMicros } from '@/lib/money'
+import { plural } from '@/lib/plural'
 import type { SetupProgress } from '@/lib/setupProgress'
 
 import { ForecastPanel } from './ForecastPanel'
@@ -131,12 +132,12 @@ function AdGroupSection({ state, step }: StepSectionsProps): React.JSX.Element {
     >
       <Row
         label="Geos"
-        value={geoCount ? `${geoCount} countries` : 'Worldwide'}
+        value={geoCount ? plural(geoCount, 'country', 'countries') : 'Worldwide'}
         muted={geoCount === 0}
       />
       <Row
         label="Devices"
-        value={state.deviceTypes.length ? `${state.deviceTypes.length} type(s)` : 'All'}
+        value={state.deviceTypes.length ? plural(state.deviceTypes.length, 'device type') : 'All'}
         muted={state.deviceTypes.length === 0}
       />
       <Row

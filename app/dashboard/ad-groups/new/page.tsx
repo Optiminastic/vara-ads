@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { AdGroupForm } from '@/components/ad-groups/components/AdGroupForm'
@@ -6,6 +7,8 @@ import { requireAdvertiser } from '@/lib/advertiser'
 import { loadAssetLibrary } from '@/lib/assetLibraryData'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'New ad group' }
 
 interface Props {
   searchParams: Promise<{ campaign?: string; audience?: string; resume?: string }>

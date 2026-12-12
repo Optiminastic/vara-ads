@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { SspPageHeader } from '@/components/ssp/SspPageHeader'
@@ -10,6 +11,8 @@ import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
 import { toSiteAdsRow } from '@/lib/siteAds'
+
+export const metadata: Metadata = { title: 'Ads' }
 
 interface PageProps {
   searchParams: Promise<{ tab?: string }>

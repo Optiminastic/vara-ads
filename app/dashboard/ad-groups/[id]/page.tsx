@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -15,6 +16,8 @@ import { requireAdvertiser } from '@/lib/advertiser'
 import { loadAssetLibrary, loadAssetSelection } from '@/lib/assetLibraryData'
 import { formatInr } from '@/lib/money'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Ad group' }
 
 interface Props {
   params: Promise<{ id: string }>

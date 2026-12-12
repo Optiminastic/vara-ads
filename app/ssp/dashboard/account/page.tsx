@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { PageHeading } from '@/components/dashboard/PageHeading'
@@ -6,6 +7,8 @@ import { AccountDetailsCard } from '@/components/ssp/AccountDetailsCard'
 import { requirePublisher } from '@/lib/publisher'
 import { loadSecurityData } from '@/lib/securityData'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Account' }
 
 // ssp.varaads.com/dashboard/account: access & security for the publisher app.
 export default async function SspAccountPage(): Promise<React.JSX.Element> {

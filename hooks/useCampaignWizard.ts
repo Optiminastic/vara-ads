@@ -14,9 +14,9 @@ import type {
 } from '@prisma/client'
 
 import { useCampaignWizardState, useWizardAds } from '@/hooks/useCampaignWizardState'
+import { useCheckedSteps } from '@/hooks/useCheckedSteps'
 import { type AutosaveState, useWizardAutosave } from '@/hooks/useWizardAutosave'
-import { useWizardFieldErrors } from '@/hooks/useWizardFieldErrors'
-import { useWizardSteps } from '@/hooks/useWizardSteps'
+import type { WizardNav } from '@/hooks/useWizardSteps'
 import { buildPayload, validateStep } from '@/lib/campaignWizard'
 import type { CreativeDraft } from '@/lib/creativeDraft'
 import { type SetupProgress, setupProgress } from '@/lib/setupProgress'
@@ -98,17 +98,6 @@ function adFieldsOf(id: string, patch: Partial<Omit<AdDraftForm, 'id'>>): string
   return keys.some(k => k !== 'clickUrl' && k !== 'name') ? [...out, `ad:${id}:content`] : out
 }
 
-/** Steps report only "blocked or not"; the bar text is then computed live from the errors. */
-function stepErrorSetter(
-  setBlocked: (blocked: boolean) => void,
-  setError: (error: string) => void,
-): (error: string) => void {
-  return error => {
-    setBlocked(error !== '')
-    setError('')
-  }
-}
-
 /** Keys of the fields that are invalid now; stored with each autosave (audit #31). */
 function invalidFields(s: WizardState): string[] {
   return Object.keys(wizardFieldErrors(s))
@@ -120,15 +109,22 @@ type DraftActions = Pick<
 >
 
 /** Restore highlights the fields the draft recorded as invalid (audit #31). */
-function draftActions(
-  autosave: AutosaveState<WizardState>,
-  restore: (draft: WizardState | null) => void,
-  touch: (fields: string[]) => void,
-): DraftActions {
+interface DraftActionOptions {
+  autosave: AutosaveState<WizardState>
+  restore: (draft: WizardState | null) => void
+  touch: (fields: string[]) => void
+  restoreTo: (nav: WizardNav) => void
+}
+
+/** Restore reopens on the saved step and highlights the invalid fields (audits #31, #35). */
+function draftActions({ autosave, restore, touch, restoreTo }: DraftActionOptions): DraftActions {
   return {
     restoreDraft: () => {
-      restore(autosave.load())
+      const draft = autosave.load()
+      if (!draft) return
+      restore(draft)
       touch(autosave.loadInvalid())
+      restoreTo(autosave.loadNav() ?? { step: 1, furthest: 1 })
     },
     discardDraft: () => autosave.clear(),
     draftInvalidCount: () => autosave.loadInvalid().length,
@@ -200,16 +196,10 @@ export function useCampaignWizard(): WizardHook {
   const editor = useCampaignWizardState()
   const { state } = editor
   const [error, setError] = useState('')
-  const [blocked, setBlocked] = useState(false)
-  const autosave = useWizardAutosave<WizardState>(state, editor.dirty, invalidFields)
+  const { fields, steps, blocked } = useCheckedSteps(state, setError)
+  const nav = { step: steps.step, furthest: steps.furthestStep }
+  const autosave = useWizardAutosave({ state, dirty: editor.dirty, invalidOf: invalidFields, nav })
   const hasDraft = useHasDraftOnMount(autosave.load)
-  const fields = useWizardFieldErrors(state)
-  const validate = (n: number): string => (fields.attempt(n), validateStep(n, state))
-  const steps = useWizardSteps({
-    maxStep: 5,
-    validate,
-    setError: stepErrorSetter(setBlocked, setError),
-  })
   const score = useMemo(() => setupProgress(state, steps.furthestStep), [state, steps.furthestStep])
   const ads = useWizardAds(state.ads, editor.update)
   const { loading, submit } = useCampaignSubmit({
@@ -230,9 +220,15 @@ export function useCampaignWizard(): WizardHook {
     savedAt: autosave.savedAt,
     saving: autosave.saving,
     score,
-    hasDraft,
+    // Editing without restoring overwrites the old draft, so stop offering it (audit #35).
+    hasDraft: hasDraft && !editor.dirty,
     applyObjective: editor.applyObjective,
-    ...draftActions(autosave, editor.restore, fields.touch),
+    ...draftActions({
+      autosave,
+      restore: editor.restore,
+      touch: fields.touch,
+      restoreTo: steps.restoreTo,
+    }),
     submit,
   }
 }

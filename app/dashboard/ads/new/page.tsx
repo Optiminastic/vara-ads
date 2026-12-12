@@ -1,9 +1,12 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { AdForm } from '@/components/ads/components/AdForm'
 import { requireAdvertiser } from '@/lib/advertiser'
 import { prisma } from '@/lib/prisma'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'New creative' }
 
 interface Props {
   searchParams: Promise<{ campaign?: string }>

@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 
@@ -12,6 +13,8 @@ import { requireAdvertiser } from '@/lib/advertiser'
 import { prisma } from '@/lib/prisma'
 import { safeHref } from '@/lib/safeUrl'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'Creative' }
 
 interface Props {
   params: Promise<{ id: string }>

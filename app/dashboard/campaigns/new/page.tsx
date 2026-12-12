@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 
 import { CampaignForm } from '@/components/campaigns/components/CampaignForm'
@@ -5,6 +6,8 @@ import { CreativeOptionsProvider } from '@/components/creatives/CreativeOptionsC
 import { requireAdvertiser } from '@/lib/advertiser'
 import { loadCreativeOptions } from '@/lib/creativeOptions'
 import { getCachedSession } from '@/lib/session'
+
+export const metadata: Metadata = { title: 'New campaign' }
 
 export default async function NewCampaignPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()

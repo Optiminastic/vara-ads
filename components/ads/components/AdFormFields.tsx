@@ -53,7 +53,7 @@ function UrlFields({ state, update }: FieldProps): React.JSX.Element {
           type="url"
           value={state.clickUrl}
           onChange={e => update({ clickUrl: e.target.value })}
-          placeholder="https://your-project.io"
+          placeholder="https://your-site.com/offer"
           className="h-8 text-xs"
         />
       </div>

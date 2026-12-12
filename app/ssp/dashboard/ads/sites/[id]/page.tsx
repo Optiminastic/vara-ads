@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 
 import { SitePreviewScreen } from '@/components/ssp/site-ads/SitePreviewScreen'
@@ -5,6 +6,8 @@ import { prisma } from '@/lib/prisma'
 import { requirePublisher } from '@/lib/publisher'
 import { getCachedSession } from '@/lib/session'
 import { toSiteAdsRow } from '@/lib/siteAds'
+
+export const metadata: Metadata = { title: 'Site ads' }
 
 interface PageProps {
   params: Promise<{ id: string }>
