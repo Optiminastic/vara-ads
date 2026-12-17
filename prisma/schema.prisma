@@ -123,30 +123,32 @@ model RateLimit {
 // ===================== Vara Ads DSP =====================
 
 model Advertiser {
-  id             String     @id @default(cuid())
-  userId         String     @unique
-  projectName    String
-  websiteUrl     String?
-  contactEmail   String?
-  telegramHandle String?
-  discordHandle  String?
-  businessType   String?
-  onboardedAt    DateTime?
-  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeForUser  User?      @relation("UserActiveAdvertiser")
-  campaigns      Campaign[]
-  wallet         Wallet?
-  ledgerAccount  LedgerAccount?
-  paymentOrders  PaymentOrder[]
-  assets         Asset[]
-  assetFolders   AssetFolder[]
-  assetAssignments AssetAssignment[]
-  audiences      Audience[]
-  campaignDraft  CampaignDraft?
-  billingProfile BillingProfile?
-  billingDocuments BillingDocument[]
-  createdAt      DateTime   @default(now())
-  updatedAt      DateTime   @updatedAt
+  id                   String                @id @default(cuid())
+  userId               String                @unique
+  projectName          String
+  websiteUrl           String?
+  contactEmail         String?
+  telegramHandle       String?
+  discordHandle        String?
+  businessType         String?
+  onboardedAt          DateTime?
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeForUser        User?                 @relation("UserActiveAdvertiser")
+  campaigns            Campaign[]
+  wallet               Wallet?
+  ledgerAccount        LedgerAccount?
+  paymentOrders        PaymentOrder[]
+  assets               Asset[]
+  assetFolders         AssetFolder[]
+  assetAssignments     AssetAssignment[]
+  audiences            Audience[]
+  campaignDraft        CampaignDraft?
+  billingProfile       BillingProfile?
+  billingDocuments     BillingDocument[]
+  googleAdsConnection  GoogleAdsConnection?
+  googleAdsOAuthStates GoogleAdsOAuthState[]
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
   @@map("advertiser")
 }
@@ -223,17 +225,17 @@ model Wallet {
 }
 
 model WalletTransaction {
-  id           String         @id @default(cuid())
-  walletId     String
-  type         WalletTxType
-  status       WalletTxStatus @default(COMPLETED)
-  amountMicros BigInt
-  description  String
-  source       String
+  id              String           @id @default(cuid())
+  walletId        String
+  type            WalletTxType
+  status          WalletTxStatus   @default(COMPLETED)
+  amountMicros    BigInt
+  description     String
+  source          String
   // Payment-provider reference (e.g. Razorpay payment id) when applicable.
-  reference    String?
-  occurredAt   DateTime       @default(now())
-  wallet       Wallet         @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  reference       String?
+  occurredAt      DateTime         @default(now())
+  wallet          Wallet           @relation(fields: [walletId], references: [id], onDelete: Cascade)
   billingDocument BillingDocument?
 
   @@index([walletId, occurredAt])
@@ -244,21 +246,21 @@ model WalletTransaction {
 // immutable transfers; CHECK constraints and the immutability trigger live in
 // migration 20261204120000_wallet_ledger.
 model LedgerAccount {
-  id                   String      @id
+  id                   String           @id
   code                 String
-  advertiserId         String?     @unique
+  advertiserId         String?          @unique
   publisherId          String?
-  noNegative           Boolean     @default(false)
-  debitsPostedMicros   BigInt      @default(0)
-  creditsPostedMicros  BigInt      @default(0)
-  debitsPendingMicros  BigInt      @default(0)
-  creditsPendingMicros BigInt      @default(0)
-  advertiser           Advertiser? @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
-  publisher            Publisher?  @relation(fields: [publisherId], references: [id], onDelete: Restrict)
+  noNegative           Boolean          @default(false)
+  debitsPostedMicros   BigInt           @default(0)
+  creditsPostedMicros  BigInt           @default(0)
+  debitsPendingMicros  BigInt           @default(0)
+  creditsPendingMicros BigInt           @default(0)
+  advertiser           Advertiser?      @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
+  publisher            Publisher?       @relation(fields: [publisherId], references: [id], onDelete: Restrict)
   debits               LedgerTransfer[] @relation("LedgerDebit")
   credits              LedgerTransfer[] @relation("LedgerCredit")
-  createdAt            DateTime    @default(now())
-  updatedAt            DateTime    @default(now())
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @default(now())
 
   @@unique([publisherId, code])
   @@map("ledger_account")
@@ -376,11 +378,11 @@ enum WalletTxStatus {
 // ===================== Vara Ads SSP =====================
 
 model Publisher {
-  id         String            @id @default(cuid())
-  userId     String            @unique
-  siteName   String
-  primaryUrl String?
-  category   InventoryCategory @default(OTHER)
+  id               String                   @id @default(cuid())
+  userId           String                   @unique
+  siteName         String
+  primaryUrl       String?
+  category         InventoryCategory        @default(OTHER)
   /// Set when the publisher finishes "Let's get you started". Null = must onboard first.
   onboardedAt      DateTime?
   termsAcceptedAt  DateTime?
@@ -388,38 +390,38 @@ model Publisher {
   /// ISO country code payouts go to. Fixed after onboarding.
   paymentCountry   String?
   wantsSuggestions Boolean?
-  user       User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  placements Placement[]
-  sites      PublisherSite[]
-  brandSafety PublisherBrandSafety?
-  paymentProfile PublisherPaymentProfile?
-  wallet     PublisherWallet?
-  ledgerAccounts LedgerAccount[]
-  createdAt  DateTime          @default(now())
-  updatedAt  DateTime          @updatedAt
+  user             User                     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  placements       Placement[]
+  sites            PublisherSite[]
+  brandSafety      PublisherBrandSafety?
+  paymentProfile   PublisherPaymentProfile?
+  wallet           PublisherWallet?
+  ledgerAccounts   LedgerAccount[]
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
 
   @@map("publisher")
 }
 
 /// A website a publisher shows ads on (SSP "Sites" page).
 model PublisherSite {
-  id          String    @id @default(cuid())
-  publisherId String
+  id             String    @id @default(cuid())
+  publisherId    String
   /// Lower-case host without "www.", e.g. "example.com".
-  domain      String
-  url         String
+  domain         String
+  url            String
   /// GETTING_READY | READY | NEEDS_ATTENTION
-  status      String    @default("GETTING_READY")
+  status         String    @default("GETTING_READY")
   /// Last time the Varaads ad code was found on the site's home page.
   codeVerifiedAt DateTime?
   /// Last "Verify" attempt (used to slow down repeated checks).
   lastCheckedAt  DateTime?
   /// Site-wide ad formats ("By site" settings); only used when autoAds is on.
-  autoAds     Boolean   @default(false)
+  autoAds        Boolean   @default(false)
   /// Subset of SIDE_RAILS, ANCHOR, TOP_ANCHOR, VIGNETTE, IN_PAGE
-  adFormats   String[]  @default([])
-  publisher   Publisher @relation(fields: [publisherId], references: [id], onDelete: Cascade)
-  createdAt   DateTime  @default(now())
+  adFormats      String[]  @default([])
+  publisher      Publisher @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  createdAt      DateTime  @default(now())
 
   @@unique([publisherId, domain])
   @@map("publisher_site")
@@ -613,28 +615,28 @@ enum InventoryCategory {
 }
 
 model Campaign {
-  id                  String         @id @default(cuid())
+  id                  String          @id @default(cuid())
   advertiserId        String
   name                String
   description         String?
   vertical            Vertical
-  status              CampaignStatus @default(DRAFT)
+  status              CampaignStatus  @default(DRAFT)
   objective           Objective
-  pricingModel        PricingModel   @default(CPM)
-  bidStrategy         BidStrategy    @default(MANUAL)
-  pacing              Pacing         @default(STANDARD)
+  pricingModel        PricingModel    @default(CPM)
+  bidStrategy         BidStrategy     @default(MANUAL)
+  pacing              Pacing          @default(STANDARD)
   budgetMicros        BigInt
   // Budget reservation owned by Vara-Be src/helpers/wallet_escrow.rs:
   //   reservedMicros = funds locked against this campaign right now
   //                    (invariant: equals max(0, budget - spent) while ACTIVE)
   //   spentMicros    = cumulative spend recorded against this campaign
   // BE writes both via INSERT/UPDATE; FE only ever reads them.
-  reservedMicros      BigInt         @default(0)
+  reservedMicros      BigInt          @default(0)
   // Current ledger hold (a pending transfer) backing reservedMicros.
-  holdTransferId      String?        @unique
+  holdTransferId      String?         @unique
   holdTransfer        LedgerTransfer? @relation("CampaignHold", fields: [holdTransferId], references: [id], onDelete: Restrict)
   spendBatches        AdSpendBatch[]
-  spentMicros         BigInt         @default(0)
+  spentMicros         BigInt          @default(0)
   dailyCapMicros      BigInt?
   // CPM bid: price per 1,000 impressions. CPC bid: price per click.
   bidMicros           BigInt
@@ -645,40 +647,41 @@ model Campaign {
 
   conversionWindowDays Int?
   brandSafetyKeywords  String[]
-  advertiser           Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  advertiser           Advertiser          @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
   creatives            Creative[]
   linkedCreatives      CampaignCreative[]
   targeting            Targeting?
+  googleAdsCopies      GoogleAdsCampaign[]
   adGroups             AdGroup[]
   assetAssignments     AssetAssignment[]
   metrics              MetricDaily[]
-  createdAt            DateTime      @default(now())
-  updatedAt            DateTime      @updatedAt
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
 
   @@index([advertiserId, status])
   @@map("campaign")
 }
 
 model AdGroup {
-  id             String            @id @default(cuid())
-  campaignId     String
-  name           String
-  status         CampaignStatus    @default(DRAFT)
-  bidMicros      BigInt
-  pricingModel   PricingModel      @default(CPM)
-  bidStrategy    BidStrategy       @default(MANUAL)
-  dailyCapMicros BigInt?
-  startDate      DateTime?
-  endDate        DateTime?
-  audienceId     String?
-  campaign       Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  audience       Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
-  targeting      AdGroupTargeting?
-  ads            Ad[]
-  creatives      Creative[]
+  id               String            @id @default(cuid())
+  campaignId       String
+  name             String
+  status           CampaignStatus    @default(DRAFT)
+  bidMicros        BigInt
+  pricingModel     PricingModel      @default(CPM)
+  bidStrategy      BidStrategy       @default(MANUAL)
+  dailyCapMicros   BigInt?
+  startDate        DateTime?
+  endDate          DateTime?
+  audienceId       String?
+  campaign         Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  audience         Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
+  targeting        AdGroupTargeting?
+  ads              Ad[]
+  creatives        Creative[]
   assetAssignments AssetAssignment[]
-  createdAt      DateTime          @default(now())
-  updatedAt      DateTime          @updatedAt
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   @@index([campaignId])
   @@index([audienceId])
@@ -696,27 +699,27 @@ model AdGroupTargeting {
 }
 
 model Creative {
-  id         String         @id @default(cuid())
-  campaignId String
+  id              String               @id @default(cuid())
+  campaignId      String
   // The ad group it belongs to; null serves in every ad group of the campaign (audit #23).
-  adGroupId  String?
-  name       String
-  format     CreativeFormat
-  width      Int
-  height     Int
-  assetUrl   String
-  clickUrl   String
+  adGroupId       String?
+  name            String
+  format          CreativeFormat
+  width           Int
+  height          Int
+  assetUrl        String
+  clickUrl        String
   // Native ads only (audit #26); null for other formats.
-  headline    String?
-  description String?
-  ctaText     String?
-  brandName   String?
-  logoUrl     String?
+  headline        String?
+  description     String?
+  ctaText         String?
+  brandName       String?
+  logoUrl         String?
 
-  campaign  Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
-  adGroup   AdGroup? @relation(fields: [adGroupId], references: [id], onDelete: SetNull)
+  campaign      Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  adGroup       AdGroup?           @relation(fields: [adGroupId], references: [id], onDelete: SetNull)
   campaignLinks CampaignCreative[]
-  createdAt DateTime @default(now())
+  createdAt     DateTime           @default(now())
 
   @@index([campaignId])
   @@index([adGroupId])
@@ -783,16 +786,16 @@ model Asset {
   rejectionReason String?
 
   // Library fields: display name (original file name) and optional folder.
-  name            String?
-  folderId        String?
+  name     String?
+  folderId String?
 
-  advertiser Advertiser    @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
-  folder     AssetFolder?  @relation(fields: [folderId], references: [id], onDelete: SetNull)
-  blob       AssetBlob?
+  advertiser  Advertiser        @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  folder      AssetFolder?      @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  blob        AssetBlob?
   assignments AssetAssignment[]
-  links      AdAssetLink[]
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
+  links       AdAssetLink[]
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
 
   @@index([advertiserId, type, status])
   @@index([folderId])
@@ -801,14 +804,14 @@ model Asset {
 
 /// A folder in the advertiser's asset library. Names are unique per advertiser.
 model AssetFolder {
-  id           String     @id @default(cuid())
+  id           String            @id @default(cuid())
   advertiserId String
   name         String
-  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  advertiser   Advertiser        @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
   assets       Asset[]
   assignments  AssetAssignment[]
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @default(now()) @updatedAt
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @default(now()) @updatedAt
 
   @@unique([advertiserId, name])
   @@map("asset_folder")
@@ -1074,4 +1077,147 @@ enum AttrEventType {
   IMPRESSION
   CLICK
   CONVERSION
+}
+
+// ===================== Google Ads import (read-only) =====================
+
+/// An advertiser's connected Google account. The refresh token is encrypted by
+/// the backend and must never be selected by the frontend.
+model GoogleAdsConnection {
+  id                String             @id
+  advertiserId      String             @unique
+  googleEmail       String?
+  refreshTokenEnc   String
+  scope             String
+  /// ACTIVE or NEEDS_RECONNECT (checked in the database).
+  status            String             @default("ACTIVE")
+  lastError         String?
+  connectedByUserId String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @default(now())
+  advertiser        Advertiser         @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  accounts          GoogleAdsAccount[]
+
+  @@map("google_ads_connection")
+}
+
+/// One-time Google sign-in state (10 minutes); only its hash is stored.
+model GoogleAdsOAuthState {
+  stateHash    String     @id
+  advertiserId String
+  userId       String
+  codeVerifier String
+  expiresAt    DateTime
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  @@map("google_ads_oauth_state")
+}
+
+model GoogleAdsAccount {
+  id                String              @id
+  connectionId      String
+  customerId        String
+  /// Manager account used to reach this account, if any (login-customer-id).
+  loginCustomerId   String?
+  name              String
+  currencyCode      String
+  timeZone          String?
+  isTestAccount     Boolean             @default(false)
+  importEnabled     Boolean             @default(false)
+  lastSyncAttemptAt DateTime?
+  lastSyncedAt      DateTime?
+  lastSyncError     String?
+  createdAt         DateTime            @default(now())
+  connection        GoogleAdsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  campaigns         GoogleAdsCampaign[]
+  assets            GoogleAdsAsset[]
+
+  @@unique([connectionId, customerId])
+  @@map("google_ads_account")
+}
+
+/// Imported campaign; metrics cover the last 30 days (excluding today), in the account currency.
+model GoogleAdsCampaign {
+  id                  String             @id
+  accountId           String
+  googleId            String
+  name                String
+  status              String
+  channelType         String
+  biddingStrategyType String
+  budgetMicros        BigInt?
+  /// DAILY (budgetMicros per day) or CUSTOM_PERIOD (budgetMicros is the total).
+  budgetPeriod        String?
+  startDate           String?
+  endDate             String?
+  impressions         BigInt             @default(0)
+  clicks              BigInt             @default(0)
+  costMicros          BigInt             @default(0)
+  conversions         Float              @default(0)
+  /// [{name, countryCode, negative}]
+  locations           Json               @default("[]")
+  excludedDevices     String[]           @default([])
+  copiedCampaignId    String?
+  copiedAt            DateTime?
+  copiedCampaign      Campaign?          @relation(fields: [copiedCampaignId], references: [id], onDelete: SetNull)
+  account             GoogleAdsAccount   @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  adGroups            GoogleAdsAdGroup[]
+
+  @@unique([accountId, googleId])
+  @@map("google_ads_campaign")
+}
+
+model GoogleAdsAdGroup {
+  id           String            @id
+  campaignId   String
+  googleId     String
+  name         String
+  status       String
+  type         String
+  cpcBidMicros BigInt?
+  cpmBidMicros BigInt?
+  campaign     GoogleAdsCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ads          GoogleAdsAd[]
+
+  @@unique([campaignId, googleId])
+  @@map("google_ads_ad_group")
+}
+
+model GoogleAdsAd {
+  id                  String           @id
+  adGroupId           String
+  googleId            String
+  name                String?
+  type                String
+  status              String
+  headlines           String[]         @default([])
+  descriptions        String[]         @default([])
+  finalUrls           String[]         @default([])
+  imageUrl            String?
+  width               Int?
+  height              Int?
+  businessName        String?
+  ctaText             String?
+  longHeadline        String?
+  imageAssetIds       String[]         @default([])
+  squareImageAssetIds String[]         @default([])
+  logoAssetIds        String[]         @default([])
+  adGroup             GoogleAdsAdGroup @relation(fields: [adGroupId], references: [id], onDelete: Cascade)
+
+  @@unique([adGroupId, googleId])
+  @@map("google_ads_ad")
+}
+
+model GoogleAdsAsset {
+  id        String           @id
+  accountId String
+  googleId  String
+  name      String?
+  imageUrl  String
+  width     Int?
+  height    Int?
+  account   GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, googleId])
+  @@map("google_ads_asset")
 }
