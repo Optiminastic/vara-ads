@@ -38,11 +38,17 @@ export async function disconnectGoogleAds(): Promise<void> {
 }
 
 /** Look again for the Google Ads accounts this Google login can reach. */
-export async function refreshGoogleAdsAccounts(): Promise<number> {
+export interface FoundAccounts {
+  found: number
+  /** Accounts Google listed but refused to open (usually not set up yet). */
+  skipped: number
+}
+
+export async function refreshGoogleAdsAccounts(): Promise<FoundAccounts> {
   const body = z
-    .object({ found: z.number() })
+    .object({ found: z.number(), skipped: z.array(z.string()).default([]) })
     .parse(await send('/accounts/refresh', { method: 'POST' }))
-  return body.found
+  return { found: body.found, skipped: body.skipped.length }
 }
 
 /** Include or exclude one account from importing. */

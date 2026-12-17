@@ -8,6 +8,7 @@ import { useGoogleAdsActions, useGoogleAdsStatus } from '@/hooks/useGoogleAds'
 import { NavChannelPerformanceIcon } from '@/icons'
 
 import { DisconnectGoogleAdsButton } from './DisconnectGoogleAdsButton'
+import { DiscoveryNote } from './DiscoveryNote'
 import { GoogleAdsAccountRow } from './GoogleAdsAccountRow'
 import type { GoogleAdsStatus } from './types'
 
@@ -44,8 +45,11 @@ function AccountList({
   status: GoogleAdsStatus
   actions: Actions
 }): React.JSX.Element {
+  const note = status.connection?.status === 'ACTIVE' ? status.connection.lastError : null
   if (status.accounts.length === 0) {
-    return (
+    return note ? (
+      <DiscoveryNote note={note} />
+    ) : (
       <p className="text-muted-foreground text-xs">
         No Google Ads accounts found for this Google login. Create one in Google Ads, then press
         Find accounts.
@@ -53,17 +57,20 @@ function AccountList({
     )
   }
   return (
-    <ul className="divide-y divide-[rgba(55,50,47,0.08)]">
-      {status.accounts.map(a => (
-        <GoogleAdsAccountRow
-          key={a.id}
-          account={a}
-          busy={busyOf(actions)}
-          onToggle={on => actions.toggle.mutate({ id: a.id, on })}
-          onImport={() => actions.importNow.mutate(a.id)}
-        />
-      ))}
-    </ul>
+    <>
+      <DiscoveryNote note={note} />
+      <ul className="divide-y divide-[rgba(55,50,47,0.08)]">
+        {status.accounts.map(a => (
+          <GoogleAdsAccountRow
+            key={a.id}
+            account={a}
+            busy={busyOf(actions)}
+            onToggle={on => actions.toggle.mutate({ id: a.id, on })}
+            onImport={() => actions.importNow.mutate(a.id)}
+          />
+        ))}
+      </ul>
+    </>
   )
 }
 

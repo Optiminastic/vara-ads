@@ -13,6 +13,7 @@ import { toast } from 'sonner'
 
 import type { GoogleAdsStatus, ImportResult } from '@/components/google-ads/types'
 import {
+  type FoundAccounts,
   disconnectGoogleAds,
   getGoogleAdsStatus,
   importGoogleAdsAccount,
@@ -30,13 +31,23 @@ export function useGoogleAdsStatus(): UseQueryResult<GoogleAdsStatus> {
 interface GoogleAdsActions {
   connect: UseMutationResult<string, Error, void>
   disconnect: UseMutationResult<void, Error, void>
-  refresh: UseMutationResult<number, Error, void>
+  refresh: UseMutationResult<FoundAccounts, Error, void>
   toggle: UseMutationResult<void, Error, { id: string; on: boolean }>
   importNow: UseMutationResult<ImportResult, Error, string>
 }
 
 function plural(n: number, one: string): string {
   return `${n} ${one}${n === 1 ? '' : 's'}`
+}
+
+function toastFound({ found, skipped }: FoundAccounts): void {
+  if (skipped === 0) {
+    toast.success(`Found ${plural(found, 'account')}`)
+    return
+  }
+  toast.warning(
+    `Found ${plural(found, 'usable account')}; Google refused ${skipped} (see the note)`,
+  )
 }
 
 function useSettle(): () => void {
@@ -70,8 +81,8 @@ function useConnectionActions({
     }),
     refresh: useMutation({
       mutationFn: refreshGoogleAdsAccounts,
-      onSuccess: n => {
-        toast.success(`Found ${plural(n, 'account')}`)
+      onSuccess: r => {
+        toastFound(r)
         settle()
       },
       onError,
