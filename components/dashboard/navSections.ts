@@ -56,6 +56,7 @@ export const NAV_SECTIONS: NavSection[] = [
         label: 'Imported',
         items: [
           { label: 'Google Ads', href: '/dashboard/google-ads', icon: NavChannelPerformanceIcon },
+          { label: 'Meta Ads', href: '/dashboard/meta-ads', icon: NavChannelPerformanceIcon },
         ],
       },
     ],

@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import type { useCopyGoogleAdsCampaign } from '@/hooks/useCopyGoogleAdsCampaign'
+import type { CopyRun } from '@/hooks/useCopyImportedCampaign'
 import { VERTICAL_OPTIONS } from '@/lib/campaignOptions'
 
 import type { CopyFormInput, CopyFormValues } from './importedTypes'
@@ -22,7 +22,7 @@ type Form = UseFormReturn<CopyFormInput, unknown, CopyFormValues>
 
 interface Props {
   form: Form
-  run: ReturnType<typeof useCopyGoogleAdsCampaign>
+  run: CopyRun
   onCancel: () => void
 }
 
@@ -92,7 +92,7 @@ function BudgetField({ form }: { form: Form }): React.JSX.Element {
   )
 }
 
-/** The two things Google Ads can't tell us: the industry and a rupee budget. */
+/** The two things an ad platform can't tell us: the industry and a rupee budget. */
 export function CopyCampaignForm({ form, run, onCancel }: Props): React.JSX.Element {
   return (
     <form className="flex flex-col gap-3" onSubmit={e => void form.handleSubmit(run.copy)(e)}>

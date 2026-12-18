@@ -16,10 +16,16 @@ import { Button } from '@/components/ui/button'
 interface Props {
   busy: boolean
   onConfirm: () => void
+  /** "Google Ads" or "Meta Ads". */
+  platform?: string
 }
 
-/** "Disconnect" for Google Ads, confirmed in a dialog. */
-export function DisconnectGoogleAdsButton({ busy, onConfirm }: Props): React.JSX.Element {
+/** "Disconnect" for an ad platform, confirmed in a dialog. */
+export function DisconnectGoogleAdsButton({
+  busy,
+  onConfirm,
+  platform = 'Google Ads',
+}: Props): React.JSX.Element {
   return (
     <AlertDialog>
       <AlertDialogTrigger asChild>
@@ -34,10 +40,10 @@ export function DisconnectGoogleAdsButton({ busy, onConfirm }: Props): React.JSX
       </AlertDialogTrigger>
       <AlertDialogContent className="sm:max-w-[420px]">
         <AlertDialogHeader>
-          <AlertDialogTitle className="text-[14px]">Disconnect Google Ads?</AlertDialogTitle>
+          <AlertDialogTitle className="text-[14px]">Disconnect {platform}?</AlertDialogTitle>
           <AlertDialogDescription className="text-xs">
             Varaads stops importing and deletes the campaigns, ads and images it copied. Nothing
-            changes in your Google Ads account.
+            changes in your {platform} account.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

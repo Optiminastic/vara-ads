@@ -147,6 +147,8 @@ model Advertiser {
   billingDocuments     BillingDocument[]
   googleAdsConnection  GoogleAdsConnection?
   googleAdsOAuthStates GoogleAdsOAuthState[]
+  metaAdsConnection    MetaAdsConnection?
+  metaAdsOAuthStates   MetaAdsOAuthState[]
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 
@@ -652,6 +654,7 @@ model Campaign {
   linkedCreatives      CampaignCreative[]
   targeting            Targeting?
   googleAdsCopies      GoogleAdsCampaign[]
+  metaAdsCopies        MetaAdsCampaign[]
   adGroups             AdGroup[]
   assetAssignments     AssetAssignment[]
   metrics              MetricDaily[]
@@ -1220,4 +1223,138 @@ model GoogleAdsAsset {
 
   @@unique([accountId, googleId])
   @@map("google_ads_asset")
+}
+
+model MetaAdsConnection {
+  id                String           @id
+  advertiserId      String           @unique
+  metaUserId        String?
+  metaUserName      String?
+  accessTokenEnc    String
+  /// Meta tokens last about 60 days; the advertiser reconnects after that.
+  tokenExpiresAt    DateTime?
+  scope             String
+  /// ACTIVE or NEEDS_RECONNECT (checked in the database).
+  status            String           @default("ACTIVE")
+  lastError         String?
+  connectedByUserId String
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @default(now())
+  advertiser        Advertiser       @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  accounts          MetaAdsAccount[]
+
+  @@map("meta_ads_connection")
+}
+
+/// One-time Facebook Login state (10 minutes); only its hash is stored.
+model MetaAdsOAuthState {
+  stateHash         String     @id
+  advertiserId      String
+  userId            String
+  /// Composio connected account created for this sign-in (Composio logins only).
+  composioAccountId String?
+  expiresAt         DateTime
+  advertiser        Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+
+  @@map("meta_ads_oauth_state")
+}
+
+model MetaAdsAccount {
+  id                String            @id
+  connectionId      String
+  /// Meta's numeric ad account id (without "act_").
+  accountId         String
+  name              String
+  currencyCode      String
+  timeZone          String?
+  /// ACTIVE, DISABLED, UNPAID, IN_REVIEW, CLOSED or OTHER.
+  accountStatus     String
+  businessName      String?
+  importEnabled     Boolean           @default(false)
+  lastSyncAttemptAt DateTime?
+  lastSyncedAt      DateTime?
+  lastSyncError     String?
+  createdAt         DateTime          @default(now())
+  connection        MetaAdsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  campaigns         MetaAdsCampaign[]
+
+  @@unique([connectionId, accountId])
+  @@map("meta_ads_account")
+}
+
+/// Imported campaign; metrics cover the last 30 days, in the account currency.
+model MetaAdsCampaign {
+  id                   String         @id
+  accountId            String
+  metaId               String
+  name                 String
+  status               String
+  objective            String
+  bidStrategy          String?
+  /// Campaign budget, or its ad sets' budgets added up (micros).
+  budgetMicros         BigInt?
+  /// true: budgetMicros is for the whole run; false: per day.
+  budgetIsTotal        Boolean        @default(false)
+  startDate            String?
+  endDate              String?
+  impressions          BigInt         @default(0)
+  clicks               BigInt         @default(0)
+  costMicros           BigInt         @default(0)
+  conversions          Float          @default(0)
+  /// [{name, countryCode, negative}]
+  locations            Json           @default("[]")
+  excludedDevices      String[]       @default([])
+  /// Targeting Varaads can't copy, in words.
+  unsupportedTargeting String[]       @default([])
+  copiedCampaignId     String?
+  copiedAt             DateTime?
+  copiedCampaign       Campaign?      @relation(fields: [copiedCampaignId], references: [id], onDelete: SetNull)
+  account              MetaAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  adSets               MetaAdsAdSet[]
+
+  @@unique([accountId, metaId])
+  @@map("meta_ads_campaign")
+}
+
+model MetaAdsAdSet {
+  id               String          @id
+  campaignId       String
+  metaId           String
+  name             String
+  status           String
+  optimizationGoal String?
+  billingEvent     String?
+  bidStrategy      String?
+  bidAmountMicros  BigInt?
+  campaign         MetaAdsCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  ads              MetaAdsAd[]
+
+  @@unique([campaignId, metaId])
+  @@map("meta_ads_ad_set")
+}
+
+model MetaAdsAd {
+  id           String       @id
+  adSetId      String
+  metaId       String
+  name         String
+  status       String
+  /// IMAGE, CAROUSEL, VIDEO, CATALOG or POST.
+  kind         String
+  headlines    String[]     @default([])
+  bodies       String[]     @default([])
+  descriptions String[]     @default([])
+  linkUrl      String?
+  ctaType      String?
+  imageUrl     String?
+  width        Int?
+  height       Int?
+  pageName     String?
+  logoUrl      String?
+  /// Carousel cards: [{headline, description, link, imageUrl, width, height}]
+  cards        Json         @default("[]")
+  adSet        MetaAdsAdSet @relation(fields: [adSetId], references: [id], onDelete: Cascade)
+
+  @@unique([adSetId, metaId])
+  @@map("meta_ads_ad")
 }
