@@ -1,5 +1,6 @@
 import { enumLabel } from '@/components/google-ads/format'
 
+import { MetaAdMedia, videoName } from './MetaAdMedia'
 import type { MetaImportedAd } from './importedTypes'
 
 const CAN_COPY = new Set(['IMAGE', 'CAROUSEL'])
@@ -19,29 +20,27 @@ function AdText({ ad }: { ad: MetaImportedAd }): React.JSX.Element {
     <div className="min-w-0 text-xs">
       <p className="font-medium text-[#37322F]">{ad.name || enumLabel(ad.kind)}</p>
       <p className="text-muted-foreground text-[11px]">{kindLabel(ad)}</p>
+      {ad.kind === 'VIDEO' && (
+        <p className="mt-1 text-[11px] text-[#37322F]">
+          Video: {videoName(ad.video)} · stays on Meta; upload it in Varaads to run this ad.
+        </p>
+      )}
       {ad.headlines.length > 0 && <p className="mt-1 text-[#37322F]">{ad.headlines.join(' | ')}</p>}
-      {ad.bodies.length > 0 && <p className="text-muted-foreground line-clamp-3">{ad.bodies[0]}</p>}
+      {ad.bodies.map((b, i) => (
+        <p key={i} className="text-muted-foreground line-clamp-3">
+          {b}
+        </p>
+      ))}
       {ad.linkUrl && <p className="text-muted-foreground truncate text-[11px]">{ad.linkUrl}</p>}
     </div>
   )
 }
 
-/** One imported Meta ad: its texts, website link and image (read-only). */
+/** One imported Meta ad: its image or video, texts and website link (read-only). */
 export function MetaAdCard({ ad }: { ad: MetaImportedAd }): React.JSX.Element {
-  const picture = ad.imageUrl ?? ad.cards.find(c => c.imageUrl)?.imageUrl ?? null
   return (
     <li className="flex gap-3 rounded-md border border-[rgba(55,50,47,0.1)] p-3">
-      {picture && (
-        // Meta-hosted preview; the copy itself downloads the image into Varaads.
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={picture}
-          alt=""
-          className="size-16 shrink-0 rounded object-contain"
-          loading="lazy"
-          referrerPolicy="no-referrer"
-        />
-      )}
+      <MetaAdMedia ad={ad} />
       <AdText ad={ad} />
     </li>
   )

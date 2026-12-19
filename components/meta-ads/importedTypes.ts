@@ -1,3 +1,5 @@
+import type { DetailRow, MetaVideo } from '@/lib/importedSettings'
+
 /** One imported Meta campaign, as shown in Varaads (read-only). */
 export interface MetaCampaignRow {
   id: string
@@ -45,6 +47,8 @@ export interface MetaImportedAd {
   width: number | null
   height: number | null
   cards: MetaCard[]
+  /** Video ads: Meta-hosted links, never downloaded into Varaads. */
+  video: MetaVideo | null
 }
 
 export interface MetaImportedAdSet {
@@ -52,6 +56,14 @@ export interface MetaImportedAdSet {
   name: string
   status: string
   optimizationGoal: string | null
+  billingEvent: string | null
+  bidStrategy: string | null
+  budgetMicros: number | null
+  budgetIsTotal: boolean
+  startDate: string | null
+  endDate: string | null
+  /** Meta's full targeting as readable rows. */
+  targeting: DetailRow[]
   ads: MetaImportedAd[]
 }
 
@@ -64,10 +76,29 @@ export interface MetaCampaignDetail extends MetaCampaignRow {
   adSets: MetaImportedAdSet[]
 }
 
-/** A starting total budget: about 30 days of the Meta daily budget for rupee accounts. */
-export function suggestedMetaBudgetInr(row: MetaCampaignRow, currency: string): number {
-  if (currency !== 'INR' || row.budgetMicros === null || row.budgetIsTotal) return 5000
-  return Math.max(500, Math.round((row.budgetMicros / 1_000_000) * 30))
+const DAY_MS = 86_400_000
+
+/** Whole days from today (or the start date, if later) to the end date; 30 if there's no end. */
+function daysToRun(row: MetaCampaignRow, now: Date): number {
+  if (!row.endDate) return 30
+  const start = Math.max(now.getTime(), row.startDate ? Date.parse(row.startDate) : 0)
+  const days = Math.ceil((Date.parse(row.endDate) + DAY_MS - start) / DAY_MS)
+  return Number.isFinite(days) && days > 0 ? days : 30
+}
+
+/**
+ * A starting total budget for rupee accounts: Meta's total budget as it is, or
+ * its daily budget × the days left until Meta's end date (× 30 with no end).
+ */
+export function suggestedMetaBudgetInr(
+  row: MetaCampaignRow,
+  currency: string,
+  now = new Date(),
+): number {
+  if (currency !== 'INR' || row.budgetMicros === null) return 5000
+  const rupees = row.budgetMicros / 1_000_000
+  const total = row.budgetIsTotal ? rupees : rupees * daysToRun(row, now)
+  return Math.max(500, Math.round(total))
 }
 
 export function metaBudgetLabel(amount: string, row: MetaCampaignRow): string {

@@ -46,7 +46,7 @@ export function MetaCampaignFacts({
       <Fact label="Devices left out">
         {c.excludedDevices.length ? c.excludedDevices.map(enumLabel).join(', ') : 'None'}
       </Fact>
-      <Fact label="Not copied to Varaads">
+      <Fact label="Kept for reference only">
         {c.unsupportedTargeting.length ? c.unsupportedTargeting.join(', ') : 'Nothing'}
       </Fact>
       <Fact label="Last 30 days">

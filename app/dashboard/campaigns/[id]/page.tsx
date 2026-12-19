@@ -13,6 +13,11 @@ import { CampaignTabs } from '@/components/campaigns/components/CampaignTabs'
 import { MetricsPanel } from '@/components/campaigns/components/MetricsPanel'
 import { StatusBadge } from '@/components/campaigns/components/StatusBadge'
 import { TargetingForm } from '@/components/campaigns/components/TargetingForm'
+import {
+  type KeptGroup,
+  KeptSettingsPanel,
+  VideoAdsNotice,
+} from '@/components/imported/KeptSettingsPanel'
 import { Badge } from '@/components/ui/badge'
 import { ChevronLeftIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
@@ -35,7 +40,7 @@ const CAMPAIGN_INCLUDE = {
   creatives: true,
   linkedCreatives: { include: { creative: true } },
   adGroups: {
-    select: { id: true, name: true, audience: { select: { name: true } } },
+    select: { id: true, name: true, importedSettings: true, audience: { select: { name: true } } },
     orderBy: { createdAt: 'asc' },
   },
 } satisfies Prisma.CampaignInclude
@@ -130,12 +135,24 @@ function CampaignHeader({ campaign }: CampaignHeaderProps): React.JSX.Element {
 interface CreativesTabProps {
   campaignId: string
   creatives: Creative[]
+  groups: KeptGroup[]
 }
 
-function CreativesTab({ campaignId, creatives }: CreativesTabProps): React.JSX.Element {
+/** Varaads targeting, plus what a copied campaign kept from Google/Meta. */
+function TargetingTab({ campaign }: { campaign: CampaignWithRelations }): React.JSX.Element {
+  return (
+    <>
+      <TargetingForm campaignId={campaign.id} initial={campaign.targeting} />
+      <KeptSettingsPanel groups={campaign.adGroups} />
+    </>
+  )
+}
+
+function CreativesTab({ campaignId, creatives, groups }: CreativesTabProps): React.JSX.Element {
   const creativeCount = creatives.length
   return (
     <div className="flex flex-col gap-3">
+      <VideoAdsNotice groups={groups} />
       <CampaignTabHeader
         title="Creatives"
         description={
@@ -200,8 +217,10 @@ export default async function CampaignDetailPage({
             rangeDays={rangeDays}
           />
         }
-        targeting={<TargetingForm campaignId={campaign.id} initial={campaign.targeting} />}
-        creatives={<CreativesTab campaignId={campaign.id} creatives={creatives} />}
+        targeting={<TargetingTab campaign={campaign} />}
+        creatives={
+          <CreativesTab campaignId={campaign.id} creatives={creatives} groups={campaign.adGroups} />
+        }
         reporting={<ReportingTab campaignId={campaign.id} rangeDays={rangeDays} />}
       />
     </div>

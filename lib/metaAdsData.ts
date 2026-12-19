@@ -6,6 +6,7 @@ import type {
   MetaCard,
   MetaImportedAccount,
 } from '@/components/meta-ads/importedTypes'
+import { parseTargetingRows, parseVideo } from '@/lib/importedSettings'
 import { prisma } from '@/lib/prisma'
 
 // Never select the connection's accessTokenEnc here: these loaders feed pages.
@@ -117,6 +118,13 @@ const DETAIL_SELECT = {
       name: true,
       status: true,
       optimizationGoal: true,
+      billingEvent: true,
+      bidStrategy: true,
+      budgetMicros: true,
+      budgetIsTotal: true,
+      startDate: true,
+      endDate: true,
+      targeting: true,
       ads: {
         orderBy: { metaId: 'asc' },
         select: {
@@ -131,6 +139,7 @@ const DETAIL_SELECT = {
           width: true,
           height: true,
           cards: true,
+          video: true,
         },
       },
     },
@@ -154,6 +163,11 @@ export async function loadMetaCampaign(
     locations: toLocations(c.locations),
     excludedDevices: c.excludedDevices,
     unsupportedTargeting: c.unsupportedTargeting,
-    adSets: c.adSets.map(s => ({ ...s, ads: s.ads.map(a => ({ ...a, cards: toCards(a.cards) })) })),
+    adSets: c.adSets.map(s => ({
+      ...s,
+      budgetMicros: s.budgetMicros === null ? null : Number(s.budgetMicros),
+      targeting: parseTargetingRows(s.targeting),
+      ads: s.ads.map(a => ({ ...a, cards: toCards(a.cards), video: parseVideo(a.video) })),
+    })),
   }
 }

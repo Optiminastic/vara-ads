@@ -41,7 +41,7 @@ export default async function MetaCampaignPage({ params }: Props): Promise<React
       />
       <MetaCampaignFacts campaign={c} />
       {c.adSets.map(s => (
-        <MetaAdSetCard key={s.id} adSet={s} />
+        <MetaAdSetCard key={s.id} adSet={s} currency={c.currencyCode} />
       ))}
     </div>
   )

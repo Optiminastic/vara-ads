@@ -677,6 +677,9 @@ model AdGroup {
   startDate        DateTime?
   endDate          DateTime?
   audienceId       String?
+  /// Set on copies of Google/Meta campaigns: the source ad set's settings and
+  /// full targeting, kept for reference (Varaads delivers by country and device).
+  importedSettings Json?
   campaign         Campaign          @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   audience         Audience?         @relation(fields: [audienceId], references: [id], onDelete: SetNull)
   targeting        AdGroupTargeting?
@@ -1326,6 +1329,12 @@ model MetaAdsAdSet {
   billingEvent     String?
   bidStrategy      String?
   bidAmountMicros  BigInt?
+  budgetMicros     BigInt?
+  budgetIsTotal    Boolean         @default(false)
+  startDate        String?
+  endDate          String?
+  /// {"rows": [{"label", "values"}], "raw": Meta's targeting object}
+  targeting        Json            @default("{}")
   campaign         MetaAdsCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   ads              MetaAdsAd[]
 
@@ -1353,6 +1362,8 @@ model MetaAdsAd {
   logoUrl      String?
   /// Carousel cards: [{headline, description, link, imageUrl, width, height}]
   cards        Json         @default("[]")
+  /// Video ads: {id, title, url, thumbUrl, seconds}. Meta's links, never downloaded.
+  video        Json?
   adSet        MetaAdsAdSet @relation(fields: [adSetId], references: [id], onDelete: Cascade)
 
   @@unique([adSetId, metaId])
