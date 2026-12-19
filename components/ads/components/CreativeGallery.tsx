@@ -3,12 +3,16 @@ import Link from 'next/link'
 import type { Creative } from '@prisma/client'
 
 import { AdPreview } from '@/components/ads/components/AdPreview'
+import { ReviewStatusBadge } from '@/components/creatives/ReviewStatusBadge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { BoxPlusIcon, ImageSparkleIcon } from '@/icons'
 
 interface Props {
-  creatives: Pick<Creative, 'id' | 'name' | 'format' | 'assetUrl' | 'width' | 'height'>[]
+  creatives: Pick<
+    Creative,
+    'id' | 'name' | 'format' | 'assetUrl' | 'width' | 'height' | 'reviewStatus'
+  >[]
   newAdHref: string
   emptyTitle?: string
 }
@@ -69,8 +73,9 @@ function GalleryCard({ cr }: GalleryCardProps): React.JSX.Element {
           <div className="truncate text-xs font-medium text-[#37322F] underline-offset-2 group-hover:underline">
             {cr.name}
           </div>
-          <div className="text-muted-foreground mt-0.5 text-[10px] tabular-nums">
+          <div className="text-muted-foreground mt-0.5 flex items-center gap-1.5 text-[10px] tabular-nums">
             {cr.width}×{cr.height}
+            <ReviewStatusBadge status={cr.reviewStatus} />
           </div>
         </div>
         <Badge

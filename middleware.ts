@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server'
+
 import { ORIGINS, type Portal, hostRole } from '@/lib/hosts'
 
 // One deployment serves every Varaads web host; this routes by hostname.
@@ -14,17 +15,32 @@ import { ORIGINS, type Portal, hostRole } from '@/lib/hosts'
 // validate the session (type, workspace, expiry) themselves.
 
 const CENTRAL_AUTH_ROUTES = new Set([
-  '/auth/authorize', '/auth/login', '/auth/register', '/auth/social',
+  '/auth/authorize',
+  '/auth/login',
+  '/auth/register',
+  '/auth/social',
   '/auth/continue',
 ])
 // Set (never trusted from the client: always overwritten here) for app/auth/to-central.
 const CENTRAL_PATH_HEADER = 'x-vara-central-path'
-const APP_AUTH_ROUTES = new Set(['/auth/start', '/auth/callback', '/auth/logout', '/auth/logout-all', '/auth/to-central'])
+const APP_AUTH_ROUTES = new Set([
+  '/auth/start',
+  '/auth/callback',
+  '/auth/logout',
+  '/auth/logout-all',
+  '/auth/to-central',
+])
 const SESSION_COOKIES = ['better-auth.session_token', '__Secure-better-auth.session_token']
 // Header the ad server uses for server-to-server calls; never accepted from browsers.
 const INTERNAL_TOKEN_HEADER = 'x-internal-token'
 
-const isUnder = (path: string, prefix: string): boolean => path === prefix || path.startsWith(`${prefix}/`)
+// Google won't accept dsp.localhost as an OAuth redirect, so local Google Ads tests
+// register http://localhost:3002/...; that reply is forwarded to the DSP host, where
+// the advertiser's session lives. (Production registers dsp.varaads.com directly.)
+const GOOGLE_ADS_CALLBACK = '/api/integrations/google-ads/callback'
+
+const isUnder = (path: string, prefix: string): boolean =>
+  path === prefix || path.startsWith(`${prefix}/`)
 
 function redirectTo(origin: string, path: string, req: NextRequest): NextResponse {
   return NextResponse.redirect(new URL(`${path}${req.nextUrl.search}`, origin), 307)
@@ -51,38 +67,58 @@ function routeCentral(req: NextRequest, path: string): NextResponse {
   if (path.startsWith('/api/auth/callback/')) return NextResponse.next()
   if (isUnder(path, '/api/auth')) return notFound()
   if (isUnder(path, '/api')) return passApi(req)
-  if (isUnder(path, '/auth')) return CENTRAL_AUTH_ROUTES.has(path) ? NextResponse.next() : notFound()
+  if (isUnder(path, '/auth'))
+    return CENTRAL_AUTH_ROUTES.has(path) ? NextResponse.next() : notFound()
   // Old single-host app URLs → the application hosts.
   if (isUnder(path, '/ssp/dashboard')) return redirectTo(ORIGINS.ssp, path.slice(4), req)
   if (path === '/ssp/onboarding') return redirectTo(ORIGINS.ssp, '/onboarding', req)
-  if (isUnder(path, '/dashboard') || path === '/onboarding') return redirectTo(ORIGINS.dsp, path, req)
+  if (isUnder(path, '/dashboard') || path === '/onboarding')
+    return redirectTo(ORIGINS.dsp, path, req)
   return NextResponse.next()
 }
 
 /** No session cookie at all on an app page: start a login that returns to this exact page. */
 function needsLogin(req: NextRequest): NextResponse | null {
-  if (SESSION_COOKIES.some((name) => req.cookies.has(name))) return null
+  if (SESSION_COOKIES.some(name => req.cookies.has(name))) return null
   const start = new URL('/auth/start', req.nextUrl.origin)
   start.searchParams.set('next', `${req.nextUrl.pathname}${req.nextUrl.search}`)
   return NextResponse.redirect(start, 307)
 }
 
-function routeApp(req: NextRequest, path: string, portal: Portal): NextResponse {
+/** /api and /auth on an app host; null for everything else. */
+function routeAppSystem(req: NextRequest, path: string): NextResponse | null {
   if (isUnder(path, '/api/auth')) return notFound()
   if (isUnder(path, '/api')) return passApi(req)
   if (isUnder(path, '/auth')) return APP_AUTH_ROUTES.has(path) ? NextResponse.next() : notFound()
+  return null
+}
+
+/** Fixed redirects on an app host; null for everything else. */
+function appRedirect(req: NextRequest, path: string): NextResponse | null {
   if (path === '/') return NextResponse.redirect(new URL('/dashboard', req.nextUrl.origin), 307)
   // Page guards redirect here when the session is gone: restart the handoff.
   if (path === '/dsp/sign-in' || path === '/ssp/sign-in') {
     return NextResponse.redirect(new URL('/auth/start', req.nextUrl.origin), 307)
   }
+  return null
+}
+
+function routeApp(req: NextRequest, path: string, portal: Portal): NextResponse {
+  const early = routeAppSystem(req, path) ?? appRedirect(req, path)
+  if (early) return early
   // Old /ssp/... app URLs → the clean path on the SSP host.
-  if (isUnder(path, '/ssp/dashboard') || path === '/ssp/onboarding') return redirectTo(ORIGINS.ssp, path.slice(4), req)
+  if (isUnder(path, '/ssp/dashboard') || path === '/ssp/onboarding')
+    return redirectTo(ORIGINS.ssp, path.slice(4), req)
   if (isUnder(path, '/dashboard') || path === '/onboarding') {
-    return needsLogin(req) ?? (portal === 'ssp' ? rewriteTo(`/ssp${path}`, req) : NextResponse.next())
+    return (
+      needsLogin(req) ?? (portal === 'ssp' ? rewriteTo(`/ssp${path}`, req) : NextResponse.next())
+    )
   }
-  // Marketing and account pages live on the central host (via a route handler:
-  // see app/auth/to-central).
+  return toCentral(req, path)
+}
+
+/** Marketing and account pages live on the central host (via a route handler: see app/auth/to-central). */
+function toCentral(req: NextRequest, path: string): NextResponse {
   const url = req.nextUrl.clone()
   url.pathname = '/auth/to-central'
   url.search = ''
@@ -94,6 +130,7 @@ function routeApp(req: NextRequest, path: string, portal: Portal): NextResponse 
 export function middleware(req: NextRequest): NextResponse {
   const path = req.nextUrl.pathname
   const role = hostRole(req.headers.get('host'))
+  if (role === 'central' && path === GOOGLE_ADS_CALLBACK) return redirectTo(ORIGINS.dsp, path, req)
   return role === 'central' ? routeCentral(req, path) : routeApp(req, path, role)
 }
 

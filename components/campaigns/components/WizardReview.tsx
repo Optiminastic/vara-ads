@@ -152,6 +152,15 @@ function TargetingSection({ state }: SectionStateProps): React.JSX.Element {
   )
 }
 
+function ReviewNote(): React.JSX.Element {
+  return (
+    <p className="text-muted-foreground mt-2 text-[10px]">
+      New ads are checked by Varaads before they can serve. You&apos;ll see each ad&apos;s review
+      status on the Creatives page.
+    </p>
+  )
+}
+
 function CreativesSection({ state }: SectionStateProps): React.JSX.Element {
   return (
     <Section
@@ -186,6 +195,7 @@ function CreativesSection({ state }: SectionStateProps): React.JSX.Element {
           ))}
         </div>
       )}
+      {state.ads.length > 0 && <ReviewNote />}
     </Section>
   )
 }

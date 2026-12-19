@@ -6,6 +6,8 @@ import { ListCard } from '@/components/ListCard'
 import { ListPageHeader } from '@/components/ListPageHeader'
 import { ListToolbar } from '@/components/ListToolbar'
 import { CreativeListRow } from '@/components/ads/CreativeListRow'
+import { ReviewStatusBadge } from '@/components/creatives/ReviewStatusBadge'
+import { AdminReviewLink } from '@/components/review/AdminReviewLink'
 import {
   ADS_SORT,
   FORMAT_FILTER,
@@ -41,7 +43,11 @@ function AdsRows({ creatives }: { creatives: ListedCreative[] }): React.JSX.Elem
   return (
     <div className="divide-y divide-[rgba(55,50,47,0.07)]">
       {creatives.map(cr => (
-        <CreativeListRow key={cr.id} creative={cr} />
+        <CreativeListRow
+          key={cr.id}
+          creative={cr}
+          badge={<ReviewStatusBadge status={cr.reviewStatus} />}
+        />
       ))}
     </div>
   )
@@ -81,6 +87,7 @@ export default async function AdsPage({ searchParams }: PageProps): Promise<Reac
         newLabel="New creative"
         toolbar={toolbar}
       />
+      <AdminReviewLink userId={session.user.id} />
       <ListCard title="Active creatives" note="Only ads in live campaigns">
         {creatives.length === 0 ? (
           <AdsEmpty filtered={filters.filtered} />

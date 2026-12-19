@@ -721,6 +721,11 @@ model Creative {
   ctaText         String?
   brandName       String?
   logoUrl         String?
+  // Varaads review before the creative may serve (audit #29).
+  reviewStatus    CreativeReviewStatus @default(PENDING_REVIEW)
+  reviewedAt      DateTime?
+  reviewedBy      String?
+  rejectionReason String?
 
   campaign      Campaign           @relation(fields: [campaignId], references: [id], onDelete: Cascade)
   adGroup       AdGroup?           @relation(fields: [adGroupId], references: [id], onDelete: SetNull)
@@ -729,7 +734,14 @@ model Creative {
 
   @@index([campaignId])
   @@index([adGroupId])
+  @@index([reviewStatus, createdAt])
   @@map("creative")
+}
+
+enum CreativeReviewStatus {
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
 }
 
 /// Extra campaigns that reuse a creative (it still belongs to `creative.campaignId`).

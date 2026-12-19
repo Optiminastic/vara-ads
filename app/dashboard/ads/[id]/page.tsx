@@ -8,6 +8,8 @@ import { AdActions } from '@/components/ads/components/AdActions'
 import { AdPreview } from '@/components/ads/components/AdPreview'
 import { CreativeAdGroupPicker } from '@/components/ads/components/CreativeAdGroupPicker'
 import { StatusBadge } from '@/components/campaigns/components/StatusBadge'
+import { ReviewNotice } from '@/components/creatives/ReviewNotice'
+import { ReviewStatusBadge } from '@/components/creatives/ReviewStatusBadge'
 import { Card, CardContent } from '@/components/ui/card'
 import { ChevronLeftIcon } from '@/icons'
 import { requireAdvertiser } from '@/lib/advertiser'
@@ -66,6 +68,7 @@ function AdHeader({ creative }: CreativeProps): React.JSX.Element {
             >
               {creative.format.toLowerCase()}
             </span>
+            <ReviewStatusBadge status={creative.reviewStatus} />
           </div>
           <p className="text-muted-foreground mt-1.5 text-[11px]">
             Campaign:{' '}
@@ -124,6 +127,7 @@ export default async function AdDetailPage({ params }: Props): Promise<React.JSX
   return (
     <div className="flex flex-col gap-3 p-3">
       <AdHeader creative={creative} />
+      <ReviewNotice creative={creative} />
 
       <div className="grid gap-3 lg:grid-cols-2">
         <div className="space-y-2">
