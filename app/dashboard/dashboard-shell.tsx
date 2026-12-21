@@ -6,12 +6,14 @@ import { useEffect, useState } from 'react'
 
 import type { Advertiser, User } from '@prisma/client'
 
+import { AccountSwitcher } from '@/components/accounts/AccountSwitcher'
 import { DashboardNav } from '@/components/dashboard/DashboardNav'
 import { HeaderSearch } from '@/components/dashboard/HeaderSearch'
 import { IconRail } from '@/components/dashboard/IconRail'
 import { NotificationsBell } from '@/components/dashboard/NotificationsBell'
 import { activeNav, sectionHome } from '@/components/dashboard/navSections'
 import { WalletIcon } from '@/icons'
+import { setApiAdvertiser } from '@/lib/apiFetch'
 import { formatInr } from '@/lib/money'
 import { logoutApp } from '@/services/auth'
 
@@ -89,12 +91,39 @@ function useDashboardNavState(): DashboardNavState {
   return { activeSection, panelOpen, closePanel: () => setPanelOpen(false), handleSectionClick }
 }
 
+interface NavPanelProps {
+  open: boolean
+  advertiser: Props['advertiser']
+  sectionId: string
+  onClose: () => void
+}
+
+/** The sliding panel: account selector on top, then the section's links. */
+function NavPanel({ open, advertiser, sectionId, onClose }: NavPanelProps): React.JSX.Element {
+  return (
+    <div
+      style={{ width: open ? '11rem' : 0 }}
+      className="shrink-0 overflow-hidden border-r border-[rgba(55,50,47,0.12)] bg-[#F7F5F3] transition-[width] duration-200 ease-in-out max-md:absolute max-md:inset-y-0 max-md:left-12 max-md:z-30"
+    >
+      <div className="flex h-full w-44 flex-col">
+        <AccountSwitcher current={advertiser} />
+        <div className="min-h-0 flex-1">
+          <DashboardNav sectionId={sectionId} onToggle={onClose} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function DashboardShell({
   user,
-  advertiser: _advertiser,
+  advertiser,
   walletBalanceMicros,
   children,
 }: Props): React.JSX.Element {
+  // Set during render, before any child effect sends a request: every API
+  // call from this page names the account the page was rendered for.
+  setApiAdvertiser(advertiser.id)
   const { activeSection, panelOpen, closePanel, handleSectionClick } = useDashboardNavState()
   const [signingOut, setSigningOut] = useState(false)
 
@@ -114,13 +143,12 @@ export default function DashboardShell({
         onSignOut={() => void handleSignOut()}
       />
 
-      {/* Sliding nav panel */}
-      <div
-        style={{ width: panelOpen ? '11rem' : 0 }}
-        className="shrink-0 overflow-hidden border-r border-[rgba(55,50,47,0.12)] bg-[#F7F5F3] transition-[width] duration-200 ease-in-out max-md:absolute max-md:inset-y-0 max-md:left-12 max-md:z-30"
-      >
-        <DashboardNav sectionId={activeSection} onToggle={closePanel} />
-      </div>
+      <NavPanel
+        open={panelOpen}
+        advertiser={advertiser}
+        sectionId={activeSection}
+        onClose={closePanel}
+      />
 
       {/* Main content */}
       <div className="flex flex-1 flex-col overflow-hidden">

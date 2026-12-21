@@ -21,9 +21,11 @@ export default async function DashboardLayout({
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
-  const wallet = await getOrCreateWallet(advertiser.id)
+  const wallet = await getOrCreateWallet(session.user.id)
   return (
-    <QueryProvider>
+    // Keyed by account: switching accounts starts an empty query cache, so no
+    // cached data from one account can ever show in another.
+    <QueryProvider key={advertiser.id}>
       <DashboardShell
         user={session.user}
         advertiser={advertiser}

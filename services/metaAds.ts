@@ -7,6 +7,7 @@ import {
   type MetaImportResult,
   MetaImportResultSchema,
 } from '@/components/meta-ads/types'
+import { apiFetch } from '@/lib/apiFetch'
 
 const BASE = '/api/integrations/meta-ads'
 
@@ -16,7 +17,7 @@ async function errorOf(res: Response): Promise<Error> {
 }
 
 async function send(path: string, init: RequestInit): Promise<unknown> {
-  const res = await fetch(`${BASE}${path}`, { cache: 'no-store', ...init })
+  const res = await apiFetch(`${BASE}${path}`, { cache: 'no-store', ...init })
   if (!res.ok) throw await errorOf(res)
   return res.json()
 }

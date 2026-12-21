@@ -12,8 +12,9 @@ export const metadata: Metadata = { title: 'Transactions' }
 export default async function TransactionsPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
-  const advertiser = await requireAdvertiser(session.user.id)
-  const { transactions } = await loadWalletPageData(advertiser.id)
+  // Billing is the user's (one wallet for all their accounts); a DSP account is still required.
+  await requireAdvertiser(session.user.id)
+  const { transactions } = await loadWalletPageData(session.user.id)
 
   return (
     <div className="flex flex-col gap-3 p-3">

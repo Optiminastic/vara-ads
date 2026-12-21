@@ -35,7 +35,11 @@ interface DashboardData {
   balanceMicros: number
 }
 
-async function loadDashboardData(advertiserId: string, since: Date): Promise<DashboardData> {
+async function loadDashboardData(
+  advertiserId: string,
+  userId: string,
+  since: Date,
+): Promise<DashboardData> {
   const [agg, activeCount, recent, wallet] = await Promise.all([
     prisma.metricDaily.aggregate({
       where: { campaign: { advertiserId }, date: { gte: since } },
@@ -48,7 +52,7 @@ async function loadDashboardData(advertiserId: string, since: Date): Promise<Das
       take: 5,
       select: { id: true, name: true, vertical: true, budgetMicros: true, status: true },
     }),
-    getOrCreateWallet(advertiserId),
+    getOrCreateWallet(userId),
   ])
 
   const sums = agg._sum
@@ -135,7 +139,11 @@ export default async function DashboardPage({
   const params = await searchParams
   const rangeDays = parseRange(params['range'])
   const since = rangeSinceDate(rangeDays)
-  const { stats, recent, balanceMicros } = await loadDashboardData(advertiser.id, since)
+  const { stats, recent, balanceMicros } = await loadDashboardData(
+    advertiser.id,
+    session.user.id,
+    since,
+  )
 
   return (
     <div className="flex flex-col gap-3 p-3">

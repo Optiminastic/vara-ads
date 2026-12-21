@@ -1,13 +1,19 @@
-import { cache } from "react"
-import { prisma } from "@/lib/prisma"
-import type { Wallet, WalletTransaction } from "@prisma/client"
-import type { WalletSummary, WalletTxRow } from "@/components/wallet/types"
+import { cache } from 'react'
 
-export const getOrCreateWallet = cache(async (advertiserId: string): Promise<Wallet> => {
-  const existing = await prisma.wallet.findUnique({ where: { advertiserId } })
-  if (existing) return existing
-  return prisma.wallet.create({ data: { advertiserId } })
-})
+import type { Wallet, WalletTransaction } from '@prisma/client'
+
+import type { WalletSummary, WalletTxRow } from '@/components/wallet/types'
+import { prisma } from '@/lib/prisma'
+
+/** The user's INR wallet, shared by all their advertising accounts. */
+export const getOrCreateWallet = cache(
+  async (userId: string): Promise<Wallet> =>
+    prisma.wallet.upsert({
+      where: { userId_currency: { userId, currency: 'INR' } },
+      create: { userId, currency: 'INR' },
+      update: {},
+    }),
+)
 
 export function toWalletSummary(w: Wallet): WalletSummary {
   return {
@@ -37,11 +43,11 @@ export interface WalletPageData {
   transactions: WalletTxRow[]
 }
 
-export async function loadWalletPageData(advertiserId: string): Promise<WalletPageData> {
-  const wallet = await getOrCreateWallet(advertiserId)
+export async function loadWalletPageData(userId: string): Promise<WalletPageData> {
+  const wallet = await getOrCreateWallet(userId)
   const transactions = await prisma.walletTransaction.findMany({
     where: { walletId: wallet.id },
-    orderBy: { occurredAt: "desc" },
+    orderBy: { occurredAt: 'desc' },
     take: 25,
   })
   return { wallet: toWalletSummary(wallet), transactions: transactions.map(toWalletTxRow) }

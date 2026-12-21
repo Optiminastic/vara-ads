@@ -2,11 +2,10 @@
 // Demo seed: INR micros everywhere (1 ₹ = 1,000,000 micros). Creates demo
 // campaigns with 30 days of metrics for the first user's advertiser, plus a
 // demo publisher with earnings, statements and payouts.
-import { createHash } from "node:crypto"
+import { AttrEventType, CampaignStatus, Objective, PrismaClient, Vertical } from '@prisma/client'
+import { createHash } from 'node:crypto'
 
-import { AttrEventType, CampaignStatus, Objective, PrismaClient, Vertical } from "@prisma/client"
-
-import { seedPublisherPayouts } from "./seed-publisher"
+import { seedPublisherPayouts } from './seed-publisher'
 
 const prisma = new PrismaClient()
 
@@ -22,11 +21,41 @@ interface DemoCampaign {
 }
 
 const DEMOS: DemoCampaign[] = [
-  { name: "Diwali Sale 2026", vertical: Vertical.ECOMMERCE, objective: Objective.TRAFFIC, budgetInr: 50_000, bidInr: 120 },
-  { name: "Credit Card Sign-ups", vertical: Vertical.FINANCE, objective: Objective.CONVERSIONS, budgetInr: 35_000, bidInr: 180 },
-  { name: "Online Course Launch", vertical: Vertical.EDUCATION, objective: Objective.AWARENESS, budgetInr: 20_000, bidInr: 90 },
-  { name: "Mobile Game Installs", vertical: Vertical.GAMING, objective: Objective.CONVERSIONS, budgetInr: 15_000, bidInr: 150 },
-  { name: "Weekend Getaways", vertical: Vertical.TRAVEL, objective: Objective.AWARENESS, budgetInr: 8_000, bidInr: 80 },
+  {
+    name: 'Diwali Sale 2026',
+    vertical: Vertical.ECOMMERCE,
+    objective: Objective.TRAFFIC,
+    budgetInr: 50_000,
+    bidInr: 120,
+  },
+  {
+    name: 'Credit Card Sign-ups',
+    vertical: Vertical.FINANCE,
+    objective: Objective.CONVERSIONS,
+    budgetInr: 35_000,
+    bidInr: 180,
+  },
+  {
+    name: 'Online Course Launch',
+    vertical: Vertical.EDUCATION,
+    objective: Objective.AWARENESS,
+    budgetInr: 20_000,
+    bidInr: 90,
+  },
+  {
+    name: 'Mobile Game Installs',
+    vertical: Vertical.GAMING,
+    objective: Objective.CONVERSIONS,
+    budgetInr: 15_000,
+    bidInr: 150,
+  },
+  {
+    name: 'Weekend Getaways',
+    vertical: Vertical.TRAVEL,
+    objective: Objective.AWARENESS,
+    budgetInr: 8_000,
+    bidInr: 80,
+  },
 ]
 
 function daysAgo(n: number): Date {
@@ -36,7 +65,11 @@ function daysAgo(n: number): Date {
   return d
 }
 
-async function seedCampaignDay(campaignId: string, bidMicros: number, dayOffset: number): Promise<void> {
+async function seedCampaignDay(
+  campaignId: string,
+  bidMicros: number,
+  dayOffset: number,
+): Promise<void> {
   const date = daysAgo(dayOffset)
   const impressions = Math.floor((800 + Math.random() * 400) * (50 + Math.random() * 80))
   const clicks = Math.floor(impressions * (0.02 + Math.random() * 0.04))
@@ -49,7 +82,9 @@ async function seedCampaignDay(campaignId: string, bidMicros: number, dayOffset:
     await prisma.attributionEvent.create({
       data: {
         campaignId,
-        visitorHash: createHash("sha256").update(`demo-${campaignId}-${dayOffset}-${j}`).digest("hex"),
+        visitorHash: createHash('sha256')
+          .update(`demo-${campaignId}-${dayOffset}-${j}`)
+          .digest('hex'),
         eventType: j === 0 ? AttrEventType.CONVERSION : AttrEventType.CLICK,
         occurredAt: date,
       },
@@ -58,7 +93,7 @@ async function seedCampaignDay(campaignId: string, bidMicros: number, dayOffset:
 }
 
 async function seedCampaigns(advertiserId: string): Promise<void> {
-  console.log("Seeding demo campaigns…")
+  console.log('Seeding demo campaigns…')
   for (const d of DEMOS) {
     const bidMicros = d.bidInr * MICROS
     const c = await prisma.campaign.create({
@@ -73,7 +108,7 @@ async function seedCampaigns(advertiserId: string): Promise<void> {
         frequencyCapPerUser: 5,
         frequencyCapHours: 24,
         startDate: new Date(Date.now() - 30 * DAY_MS),
-        targeting: { create: { deviceTypes: ["DESKTOP", "MOBILE"], geos: ["IN", "AE", "SG"] } },
+        targeting: { create: { deviceTypes: ['DESKTOP', 'MOBILE'], geos: ['IN', 'AE', 'SG'] } },
       },
     })
     for (let i = 29; i >= 0; i--) await seedCampaignDay(c.id, bidMicros, i)
@@ -82,17 +117,28 @@ async function seedCampaigns(advertiserId: string): Promise<void> {
 }
 
 async function main(): Promise<void> {
-  const firstUser = await prisma.user.findFirst({ orderBy: { createdAt: "asc" } })
+  const firstUser = await prisma.user.findFirst({ orderBy: { createdAt: 'asc' } })
   if (!firstUser) {
-    console.log("No user yet — sign up first, then re-run seed for demo campaigns.")
+    console.log('No user yet — sign up first, then re-run seed for demo campaigns.')
     return
   }
 
-  const advertiser = await prisma.advertiser.upsert({
+  // The user's oldest advertising account, or a first one with its OWNER
+  // membership if they have none.
+  const owned = await prisma.advertiser.findFirst({
     where: { userId: firstUser.id },
-    create: { userId: firstUser.id, projectName: firstUser.name || "Demo Project", businessType: "ECOMMERCE" },
-    update: {},
+    orderBy: { createdAt: 'asc' },
   })
+  const advertiser =
+    owned ??
+    (await prisma.advertiser.create({
+      data: {
+        userId: firstUser.id,
+        projectName: firstUser.name || 'Demo Project',
+        businessType: 'ECOMMERCE',
+        members: { create: { userId: firstUser.id, role: 'OWNER' } },
+      },
+    }))
 
   const existing = await prisma.campaign.count({ where: { advertiserId: advertiser.id } })
   if (existing > 0) {

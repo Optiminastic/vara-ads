@@ -6,6 +6,7 @@ import type {
   TargetingInput,
   UpdateCampaignInput,
 } from '@/components/campaigns/types'
+import { apiFetch } from '@/lib/apiFetch'
 
 interface CampaignWithCount extends Campaign {
   _count: { creatives: number }
@@ -29,16 +30,16 @@ async function jsonOrThrow<T>(res: Response): Promise<T> {
 }
 
 export async function listCampaigns(): Promise<ListResp> {
-  return jsonOrThrow(await fetch('/api/campaigns', { cache: 'no-store' }))
+  return jsonOrThrow(await apiFetch('/api/campaigns', { cache: 'no-store' }))
 }
 
 export async function getCampaign(id: string): Promise<OneResp> {
-  return jsonOrThrow(await fetch(`/api/campaigns/${id}`, { cache: 'no-store' }))
+  return jsonOrThrow(await apiFetch(`/api/campaigns/${id}`, { cache: 'no-store' }))
 }
 
 export async function createCampaignWizard(input: CreateCampaignWizardInput): Promise<OneResp> {
   return jsonOrThrow(
-    await fetch('/api/campaigns', {
+    await apiFetch('/api/campaigns', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
@@ -48,7 +49,7 @@ export async function createCampaignWizard(input: CreateCampaignWizardInput): Pr
 
 export async function updateCampaign(id: string, input: UpdateCampaignInput): Promise<OneResp> {
   return jsonOrThrow(
-    await fetch(`/api/campaigns/${id}`, {
+    await apiFetch(`/api/campaigns/${id}`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
@@ -57,12 +58,12 @@ export async function updateCampaign(id: string, input: UpdateCampaignInput): Pr
 }
 
 export async function deleteCampaign(id: string): Promise<{ ok: true }> {
-  return jsonOrThrow(await fetch(`/api/campaigns/${id}`, { method: 'DELETE' }))
+  return jsonOrThrow(await apiFetch(`/api/campaigns/${id}`, { method: 'DELETE' }))
 }
 
 export async function saveTargeting(id: string, input: TargetingInput): Promise<TargetingResp> {
   return jsonOrThrow(
-    await fetch(`/api/campaigns/${id}/targeting`, {
+    await apiFetch(`/api/campaigns/${id}/targeting`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
@@ -74,7 +75,7 @@ const CreativeIdsResponse = z.object({ creativeIds: z.array(z.string()) })
 
 /** Replaces the existing creatives a campaign reuses from other campaigns. */
 export async function saveCampaignCreatives(id: string, creativeIds: string[]): Promise<string[]> {
-  const res = await fetch(`/api/campaigns/${encodeURIComponent(id)}/creatives`, {
+  const res = await apiFetch(`/api/campaigns/${encodeURIComponent(id)}/creatives`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ creativeIds }),

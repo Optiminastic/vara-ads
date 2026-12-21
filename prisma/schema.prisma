@@ -24,19 +24,22 @@ model User {
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
-  // The advertiser the user currently has selected in the console. The BE
-  // (be/src/auth.rs, be/src/helpers/advertiser.rs) resolves "which account is
-  // this request acting as?" through this pointer. Today the Advertiser→User
-  // relation is still 1:1, so this just mirrors `advertiser.id`, but the
-  // column exists so we're forward-compatible with the BE's many-accounts
-  // model without another migration.
-  activeAdvertiserId String?     @unique
-  activeAdvertiser   Advertiser? @relation("UserActiveAdvertiser", fields: [activeAdvertiserId], references: [id], onDelete: SetNull)
+  // The advertising account a new sign-in opens. Each sign-in then keeps its
+  // own active account (session.activeAdvertiserId).
+  defaultAdvertiserId String?
+  defaultAdvertiser   Advertiser? @relation("UserDefaultAdvertiser", fields: [defaultAdvertiserId], references: [id], onDelete: SetNull)
 
-  sessions   Session[]
-  accounts   Account[]
-  advertiser Advertiser?
-  publisher  Publisher?
+  sessions         Session[]
+  accounts         Account[]
+  advertisers      Advertiser[]
+  memberships      AdvertiserMember[]
+  publisher        Publisher?
+  // One wallet per user and currency, shared by all their advertising accounts.
+  wallets          Wallet[]
+  ledgerAccounts   LedgerAccount[]
+  paymentOrders    PaymentOrder[]
+  billingProfile   BillingProfile?
+  billingDocuments BillingDocument[]
 
   @@map("user")
 }
@@ -73,6 +76,10 @@ model Session {
 
   // App sessions: the workspace ('dsp' | 'ssp') this session belongs to.
   activeWorkspace String?
+
+  // DSP sessions: the advertising account this sign-in is working in.
+  activeAdvertiserId String?
+  activeAdvertiser   Advertiser? @relation("SessionActiveAdvertiser", fields: [activeAdvertiserId], references: [id], onDelete: SetNull)
 
   @@index([parentSessionId])
   @@index([userId, sessionType])
@@ -122,37 +129,62 @@ model RateLimit {
 
 // ===================== Vara Ads DSP =====================
 
+/// One advertising account. `userId` is its owner, whose wallet pays for it;
+/// who may use it is in advertiser_member.
 model Advertiser {
-  id                   String                @id @default(cuid())
-  userId               String                @unique
-  projectName          String
-  websiteUrl           String?
-  contactEmail         String?
-  telegramHandle       String?
-  discordHandle        String?
-  businessType         String?
-  onboardedAt          DateTime?
-  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  activeForUser        User?                 @relation("UserActiveAdvertiser")
-  campaigns            Campaign[]
-  wallet               Wallet?
-  ledgerAccount        LedgerAccount?
-  paymentOrders        PaymentOrder[]
-  assets               Asset[]
-  assetFolders         AssetFolder[]
-  assetAssignments     AssetAssignment[]
-  audiences            Audience[]
-  campaignDraft        CampaignDraft?
-  billingProfile       BillingProfile?
-  billingDocuments     BillingDocument[]
-  googleAdsConnection  GoogleAdsConnection?
-  googleAdsOAuthStates GoogleAdsOAuthState[]
-  metaAdsConnection    MetaAdsConnection?
-  metaAdsOAuthStates   MetaAdsOAuthState[]
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
+  id                    String                @id @default(cuid())
+  userId                String
+  status                String                @default("ACTIVE")
+  timezone              String?
+  projectName           String
+  websiteUrl            String?
+  contactEmail          String?
+  telegramHandle        String?
+  discordHandle         String?
+  businessType          String?
+  onboardedAt           DateTime?
+  user                  User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  defaultForUsers       User[]                @relation("UserDefaultAdvertiser")
+  activeInSessions      Session[]             @relation("SessionActiveAdvertiser")
+  members               AdvertiserMember[]
+  campaigns             Campaign[]
+  legacyWallets         Wallet[]
+  legacyLedgerAccounts  LedgerAccount[]
+  walletTransactions    WalletTransaction[]
+  paymentOrders         PaymentOrder[]
+  assets                Asset[]
+  assetFolders          AssetFolder[]
+  assetAssignments      AssetAssignment[]
+  audiences             Audience[]
+  campaignDraft         CampaignDraft?
+  legacyBillingProfiles BillingProfile[]
+  billingDocuments      BillingDocument[]
+  googleAdsConnection   GoogleAdsConnection?
+  googleAdsOAuthStates  GoogleAdsOAuthState[]
+  metaAdsConnection     MetaAdsConnection?
+  metaAdsOAuthStates    MetaAdsOAuthState[]
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
 
+  @@index([userId, createdAt])
   @@map("advertiser")
+}
+
+/// Who may use an advertising account. Only OWNER rows exist for now.
+model AdvertiserMember {
+  id           String     @id @default(cuid())
+  advertiserId String
+  userId       String
+  role         String     @default("OWNER")
+  status       String     @default("ACTIVE")
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @default(now())
+  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([advertiserId, userId])
+  @@index([userId, status])
+  @@map("advertiser_member")
 }
 
 /// The advertiser's unfinished new-campaign wizard (audit #34): one per account,
@@ -169,7 +201,9 @@ model CampaignDraft {
 /// Who receipts are made out to (audit #40). The GSTIN is only recorded and
 /// printed; no tax is calculated.
 model BillingProfile {
-  advertiserId String     @id
+  userId       String      @id
+  /// Pre-multi-account link (information only).
+  advertiserId String?
   legalName    String
   gstin        String?
   addressLine1 String
@@ -177,9 +211,10 @@ model BillingProfile {
   city         String
   state        String
   postalCode   String
-  country      String     @default("IN")
-  updatedAt    DateTime   @default(now())
-  advertiser   Advertiser @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  country      String      @default("IN")
+  updatedAt    DateTime    @default(now())
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  advertiser   Advertiser? @relation(fields: [advertiserId], references: [id], onDelete: SetNull)
 
   @@map("billing_profile")
 }
@@ -188,7 +223,8 @@ model BillingProfile {
 /// of the amount, date, reference and billing details as they were when issued.
 model BillingDocument {
   id                  String             @id
-  advertiserId        String
+  userId              String
+  advertiserId        String?
   /// RECEIPT or REFUND (checked in the database).
   kind                String
   number              String             @unique
@@ -198,10 +234,12 @@ model BillingDocument {
   reference           String?
   billedTo            Json
   issuedAt            DateTime           @default(now())
-  advertiser          Advertiser         @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  user                User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  advertiser          Advertiser?        @relation(fields: [advertiserId], references: [id], onDelete: SetNull)
   walletTransaction   WalletTransaction? @relation(fields: [walletTransactionId], references: [id], onDelete: SetNull)
 
   @@index([advertiserId, paidAt])
+  @@index([userId, paidAt])
   @@map("billing_document")
 }
 
@@ -212,17 +250,22 @@ model BillingDocument {
 // Advertiser prepaid balance (topped up with UPI/card, spent on ads).
 model Wallet {
   id                   String              @id @default(cuid())
-  advertiserId         String              @unique
+  userId               String
+  currency             String              @default("INR")
+  /// Pre-multi-account link; dropped by the cleanup migration.
+  advertiserId         String?
   balanceMicros        BigInt              @default(0)
   pendingMicros        BigInt              @default(0)
   reservedMicros       BigInt              @default(0)
   totalDepositedMicros BigInt              @default(0)
   totalSpentMicros     BigInt              @default(0)
-  advertiser           Advertiser          @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  user                 User                @relation(fields: [userId], references: [id], onDelete: Restrict)
+  advertiser           Advertiser?         @relation(fields: [advertiserId], references: [id], onDelete: SetNull)
   transactions         WalletTransaction[]
   createdAt            DateTime            @default(now())
   updatedAt            DateTime            @updatedAt
 
+  @@unique([userId, currency])
   @@map("wallet")
 }
 
@@ -237,10 +280,14 @@ model WalletTransaction {
   // Payment-provider reference (e.g. Razorpay payment id) when applicable.
   reference       String?
   occurredAt      DateTime         @default(now())
+  /// The advertising account a hold, spend or release belongs to (none for top-ups).
+  advertiserId    String?
   wallet          Wallet           @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  advertiser      Advertiser?      @relation(fields: [advertiserId], references: [id], onDelete: SetNull)
   billingDocument BillingDocument?
 
   @@index([walletId, occurredAt])
+  @@index([advertiserId, occurredAt])
   @@map("wallet_transaction")
 }
 
@@ -250,7 +297,9 @@ model WalletTransaction {
 model LedgerAccount {
   id                   String           @id
   code                 String
-  advertiserId         String?          @unique
+  /// Pre-multi-account link; the wallet account now belongs to userId.
+  advertiserId         String?
+  userId               String?
   publisherId          String?
   noNegative           Boolean          @default(false)
   debitsPostedMicros   BigInt           @default(0)
@@ -258,6 +307,7 @@ model LedgerAccount {
   debitsPendingMicros  BigInt           @default(0)
   creditsPendingMicros BigInt           @default(0)
   advertiser           Advertiser?      @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
+  user                 User?            @relation(fields: [userId], references: [id], onDelete: Restrict)
   publisher            Publisher?       @relation(fields: [publisherId], references: [id], onDelete: Restrict)
   debits               LedgerTransfer[] @relation("LedgerDebit")
   credits              LedgerTransfer[] @relation("LedgerCredit")
@@ -265,6 +315,8 @@ model LedgerAccount {
   updatedAt            DateTime         @default(now())
 
   @@unique([publisherId, code])
+  @@unique([userId, code])
+  @@index([advertiserId])
   @@map("ledger_account")
 }
 
@@ -290,7 +342,9 @@ model LedgerTransfer {
 
 model PaymentOrder {
   id                String          @id @default(cuid())
-  advertiserId      String
+  userId            String
+  /// The account that was open when the top-up started (information only).
+  advertiserId      String?
   provider          String          @default("razorpay")
   providerOrderId   String          @unique
   providerPaymentId String?         @unique
@@ -299,12 +353,14 @@ model PaymentOrder {
   status            String          @default("created")
   transferId        String?         @unique
   failureReason     String?
-  advertiser        Advertiser      @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
+  user              User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  advertiser        Advertiser?     @relation(fields: [advertiserId], references: [id], onDelete: Restrict)
   transfer          LedgerTransfer? @relation(fields: [transferId], references: [id], onDelete: Restrict)
   createdAt         DateTime        @default(now())
   updatedAt         DateTime        @default(now())
 
   @@index([advertiserId, createdAt])
+  @@index([userId, createdAt])
   @@map("payment_order")
 }
 

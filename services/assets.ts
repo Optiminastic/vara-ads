@@ -1,5 +1,6 @@
 import { z } from 'zod'
 
+import { apiFetch } from '@/lib/apiFetch'
 import type { MediaSize } from '@/lib/mediaSize'
 
 const FolderSchema = z.object({ id: z.string(), name: z.string(), assetCount: z.number() })
@@ -20,7 +21,7 @@ async function bodyOrThrow(res: Response): Promise<unknown> {
 }
 
 export async function createAssetFolder(name: string): Promise<CreatedFolder> {
-  const res = await fetch('/api/asset-folders', {
+  const res = await apiFetch('/api/asset-folders', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ name }),
@@ -45,7 +46,7 @@ export async function uploadAsset({ file, folderId, size }: UploadAssetInput): P
     if (size.durationMs !== undefined && Number.isFinite(size.durationMs))
       params.set('durationMs', String(size.durationMs))
   }
-  const res = await fetch(`/api/assets/upload?${params.toString()}`, {
+  const res = await apiFetch(`/api/assets/upload?${params.toString()}`, {
     method: 'POST',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
     body: file,
@@ -54,7 +55,7 @@ export async function uploadAsset({ file, folderId, size }: UploadAssetInput): P
 }
 
 export async function archiveAsset(id: string): Promise<void> {
-  await bodyOrThrow(await fetch(`/api/assets/${encodeURIComponent(id)}`, { method: 'DELETE' }))
+  await bodyOrThrow(await apiFetch(`/api/assets/${encodeURIComponent(id)}`, { method: 'DELETE' }))
 }
 
 const SelectionResponse = z.object({
@@ -70,7 +71,7 @@ export async function saveAssetSelection(
   selection: SavedSelection,
 ): Promise<SavedSelection> {
   const base = target.kind === 'campaign' ? '/api/campaigns' : '/api/ad-groups'
-  const res = await fetch(`${base}/${encodeURIComponent(target.id)}/assets`, {
+  const res = await apiFetch(`${base}/${encodeURIComponent(target.id)}/assets`, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(selection),

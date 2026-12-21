@@ -20,7 +20,7 @@ function SettingsHeader({ workspaceId }: { workspaceId: string }): React.JSX.Ele
           <span className="font-instrument-serif text-[26px] font-normal italic">settings</span>
         </h1>
         <p className="text-muted-foreground mt-1.5 text-[11px]">
-          Profile, workspace, and ad wallet.
+          Profile, this advertising account, and your shared ad wallet.
         </p>
       </div>
       <div className="flex min-w-0 items-center gap-1.5">
@@ -60,7 +60,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
               activeCampaigns={data.activeCampaigns}
               spendMicros30d={data.spendMicros30d}
               profile={profile}
-              workspace={<WorkspaceCard workspace={data.workspace} />}
+              workspace={<WorkspaceCard workspace={data.workspace} membership={data.membership} />}
             />
           }
           wallet={

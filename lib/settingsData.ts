@@ -1,10 +1,12 @@
-import type { WorkspaceInfo } from '@/components/settings/types'
+import type { AccountMembership, WorkspaceInfo } from '@/components/settings/types'
+import { defaultAdvertiserId, listMyAdvertisers } from '@/lib/advertiser'
 import { prisma } from '@/lib/prisma'
 import { loadSignInMethods } from '@/lib/securityData'
 import { loadWalletPageData } from '@/lib/wallet'
 
 interface SettingsData {
   workspace: WorkspaceInfo
+  membership: AccountMembership
   methods: string[]
   totalCampaigns: number
   activeCampaigns: number
@@ -15,6 +17,19 @@ interface SettingsData {
 interface Ids {
   userId: string
   advertiserId: string
+}
+
+async function loadMembership(userId: string, advertiserId: string): Promise<AccountMembership> {
+  const [mine, defaultId] = await Promise.all([
+    listMyAdvertisers(userId),
+    defaultAdvertiserId(userId),
+  ])
+  const me = mine.find(m => m.advertiser.id === advertiserId)
+  return {
+    role: me?.role ?? 'MEMBER',
+    status: me?.advertiser.status ?? 'ACTIVE',
+    isDefault: defaultId === advertiserId,
+  }
 }
 
 /** Everything the DSP account settings page shows, read in parallel. */
@@ -43,8 +58,9 @@ export async function loadSettingsData({ userId, advertiserId }: Ids): Promise<S
       where: { campaign: { advertiserId }, date: { gte: since } },
       _sum: { spendMicros: true },
     }),
-    loadWalletPageData(advertiserId),
+    loadWalletPageData(userId),
   ])
   const spendMicros30d = Number(spend._sum.spendMicros ?? 0)
-  return { workspace, methods, totalCampaigns, activeCampaigns, spendMicros30d, wallet }
+  const membership = await loadMembership(userId, advertiserId)
+  return { workspace, membership, methods, totalCampaigns, activeCampaigns, spendMicros30d, wallet }
 }

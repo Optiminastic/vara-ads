@@ -4,12 +4,24 @@ import { shortDateLabel } from '@/lib/dateLabel'
 
 import { EditWorkspaceDialog } from './EditWorkspaceDialog'
 import { InfoField } from './InfoField'
+import { MakeDefaultButton } from './MakeDefaultButton'
 import { SettingsCard } from './SettingsCard'
 import { WorkspaceIdTag } from './WorkspaceIdTag'
-import type { WorkspaceInfo } from './types'
+import type { AccountMembership, WorkspaceInfo } from './types'
 
 interface Props {
   workspace: WorkspaceInfo
+  membership: AccountMembership
+}
+
+const ROLE_LABEL: Record<string, string> = { OWNER: 'Owner', ADMIN: 'Admin', MEMBER: 'Member' }
+
+function DefaultField({ id, isDefault }: { id: string; isDefault: boolean }): React.JSX.Element {
+  return (
+    <InfoField label="Opens at sign-in">
+      {isDefault ? 'Default account' : <MakeDefaultButton advertiserId={id} />}
+    </InfoField>
+  )
 }
 
 function hostFromUrl(url: string): string {
@@ -37,10 +49,28 @@ function Website({ url }: { url: string | null }): React.JSX.Element {
   )
 }
 
-export function WorkspaceCard({ workspace }: Props): React.JSX.Element {
+function AccountFields({ workspace, membership }: Props): React.JSX.Element {
+  return (
+    <div className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-[rgba(55,50,47,0.1)] pt-3 lg:grid-cols-4">
+      <div className="col-span-2">
+        <InfoField label="Workspace ID">
+          <WorkspaceIdTag id={workspace.id} />
+        </InfoField>
+      </div>
+      <InfoField label="Business type">{businessTypeLabel(workspace.businessType)}</InfoField>
+      <InfoField label="Your role">{ROLE_LABEL[membership.role] ?? membership.role}</InfoField>
+      <InfoField label="Created">{shortDateLabel(workspace.createdAt)}</InfoField>
+      <InfoField label="Status">{membership.status === 'ACTIVE' ? 'Active' : 'Archived'}</InfoField>
+      <DefaultField id={workspace.id} isDefault={membership.isDefault} />
+      <InfoField label="Last updated">{shortDateLabel(workspace.updatedAt)}</InfoField>
+    </div>
+  )
+}
+
+export function WorkspaceCard({ workspace, membership }: Props): React.JSX.Element {
   return (
     <SettingsCard
-      title="Workspace"
+      title="Advertising account"
       icon={<GearIcon className="text-muted-foreground size-3" />}
       action={<EditWorkspaceDialog workspace={workspace} />}
     >
@@ -60,15 +90,7 @@ export function WorkspaceCard({ workspace }: Props): React.JSX.Element {
           <Website url={workspace.websiteUrl} />
         </div>
       </div>
-      <div className="mt-4 grid grid-cols-2 gap-3 border-t border-dashed border-[rgba(55,50,47,0.1)] pt-3 lg:grid-cols-4">
-        <div className="col-span-2">
-          <InfoField label="Workspace ID">
-            <WorkspaceIdTag id={workspace.id} />
-          </InfoField>
-        </div>
-        <InfoField label="Business type">{businessTypeLabel(workspace.businessType)}</InfoField>
-        <InfoField label="Last updated">{shortDateLabel(workspace.updatedAt)}</InfoField>
-      </div>
+      <AccountFields workspace={workspace} membership={membership} />
     </SettingsCard>
   )
 }

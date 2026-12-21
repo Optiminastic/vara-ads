@@ -5,10 +5,11 @@ import { redirect } from 'next/navigation'
 import { BillingDetailsCard } from '@/components/billing/BillingDetailsCard'
 import { DocumentsCard } from '@/components/billing/DocumentsCard'
 import { PageHeading } from '@/components/dashboard/PageHeading'
+import { SpendByAccount } from '@/components/wallet/SpendByAccount'
 import { TransactionsTable } from '@/components/wallet/TransactionsTable'
 import { WalletBalanceCard } from '@/components/wallet/WalletBalanceCard'
 import { requireAdvertiser } from '@/lib/advertiser'
-import { loadBillingProfile } from '@/lib/billingData'
+import { loadBillingProfile, loadSpendByAccount } from '@/lib/billingData'
 import { getCachedSession } from '@/lib/session'
 import { loadWalletPageData } from '@/lib/wallet'
 
@@ -19,10 +20,12 @@ const RECENT = 5
 export default async function BillingSummaryPage(): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
+  // Billing is the user's (one wallet for all their accounts); a DSP account is still required.
   const advertiser = await requireAdvertiser(session.user.id)
-  const [{ wallet, transactions }, profile] = await Promise.all([
-    loadWalletPageData(advertiser.id),
-    loadBillingProfile(advertiser.id),
+  const [{ wallet, transactions }, profile, spend] = await Promise.all([
+    loadWalletPageData(session.user.id),
+    loadBillingProfile(session.user.id),
+    loadSpendByAccount(session.user.id),
   ])
 
   return (
@@ -30,7 +33,7 @@ export default async function BillingSummaryPage(): Promise<React.JSX.Element> {
       <PageHeading
         title="Billing"
         accent="summary"
-        subtitle="Prepaid INR ad wallet: balance, funds and recent activity."
+        subtitle="One prepaid INR wallet shared by all your advertising accounts."
         action={
           <Link
             href="/dashboard/billing/transactions"
@@ -42,6 +45,7 @@ export default async function BillingSummaryPage(): Promise<React.JSX.Element> {
       />
       <WalletBalanceCard wallet={wallet} />
       <TransactionsTable transactions={transactions.slice(0, RECENT)} />
+      <SpendByAccount rows={spend} currentId={advertiser.id} />
       <div className="grid gap-3 lg:grid-cols-2">
         <BillingDetailsCard profile={profile} />
         <DocumentsCard />

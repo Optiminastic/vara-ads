@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { apiFetch } from '@/lib/apiFetch'
+
 export type ReviewDecision = 'APPROVED' | 'REJECTED'
 
 const ErrorBody = z.object({ error: z.string() })
@@ -10,7 +12,7 @@ export async function reviewCreative(
   decision: ReviewDecision,
   reason: string,
 ): Promise<void> {
-  const res = await fetch(`/api/admin/creatives/${encodeURIComponent(id)}/review`, {
+  const res = await apiFetch(`/api/admin/creatives/${encodeURIComponent(id)}/review`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(decision === 'REJECTED' ? { decision, reason } : { decision }),

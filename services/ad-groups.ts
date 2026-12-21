@@ -1,13 +1,19 @@
-import type { AdGroup, AdGroupTargeting, Campaign } from "@prisma/client"
-import type { CreateAdGroupInput, UpdateAdGroupInput } from "@/components/ad-groups/types"
+import type { AdGroup, AdGroupTargeting, Campaign } from '@prisma/client'
+
+import type { CreateAdGroupInput, UpdateAdGroupInput } from '@/components/ad-groups/types'
+import { apiFetch } from '@/lib/apiFetch'
 
 export type AdGroupWithRel = AdGroup & {
-  campaign: Pick<Campaign, "id" | "name">
+  campaign: Pick<Campaign, 'id' | 'name'>
   targeting: AdGroupTargeting | null
 }
 
-interface ListResp { adGroups: AdGroupWithRel[] }
-interface OneResp { adGroup: AdGroupWithRel }
+interface ListResp {
+  adGroups: AdGroupWithRel[]
+}
+interface OneResp {
+  adGroup: AdGroupWithRel
+}
 
 async function jsonOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
@@ -18,14 +24,14 @@ async function jsonOrThrow<T>(res: Response): Promise<T> {
 }
 
 export async function listAdGroups(): Promise<ListResp> {
-  return jsonOrThrow(await fetch("/api/ad-groups", { cache: "no-store" }))
+  return jsonOrThrow(await apiFetch('/api/ad-groups', { cache: 'no-store' }))
 }
 
 export async function createAdGroup(input: CreateAdGroupInput): Promise<OneResp> {
   return jsonOrThrow(
-    await fetch("/api/ad-groups", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
+    await apiFetch('/api/ad-groups', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     }),
   )
@@ -33,14 +39,14 @@ export async function createAdGroup(input: CreateAdGroupInput): Promise<OneResp>
 
 export async function updateAdGroup(id: string, input: UpdateAdGroupInput): Promise<OneResp> {
   return jsonOrThrow(
-    await fetch(`/api/ad-groups/${id}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
+    await apiFetch(`/api/ad-groups/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(input),
     }),
   )
 }
 
 export async function deleteAdGroup(id: string): Promise<{ ok: true }> {
-  return jsonOrThrow(await fetch(`/api/ad-groups/${id}`, { method: "DELETE" }))
+  return jsonOrThrow(await apiFetch(`/api/ad-groups/${id}`, { method: 'DELETE' }))
 }

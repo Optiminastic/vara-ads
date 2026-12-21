@@ -1,5 +1,7 @@
 import { z } from 'zod'
 
+import { apiFetch } from '@/lib/apiFetch'
+
 const NavSchema = z.object({ step: z.number().int(), furthest: z.number().int() })
 const ServerDraftSchema = z.object({
   state: z.record(z.unknown()),
@@ -22,7 +24,7 @@ const URL = '/api/campaign-draft'
 
 /** The advertiser's saved new-campaign draft, or null (audit #34). */
 export async function fetchCampaignDraft(): Promise<ServerDraft | null> {
-  const res = await fetch(URL, { cache: 'no-store' })
+  const res = await apiFetch(URL, { cache: 'no-store' })
   if (!res.ok) throw new Error(`Loading the draft failed: ${res.status}`)
   return GetSchema.parse(await res.json()).draft
 }
@@ -32,7 +34,7 @@ export async function fetchCampaignDraft(): Promise<ServerDraft | null> {
  * request finish while the page is being closed.
  */
 export async function saveCampaignDraft(payload: DraftPayload, keepalive = false): Promise<number> {
-  const res = await fetch(URL, {
+  const res = await apiFetch(URL, {
     method: 'PUT',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
@@ -43,6 +45,6 @@ export async function saveCampaignDraft(payload: DraftPayload, keepalive = false
 }
 
 export async function deleteCampaignDraft(): Promise<void> {
-  const res = await fetch(URL, { method: 'DELETE' })
+  const res = await apiFetch(URL, { method: 'DELETE' })
   if (!res.ok) throw new Error(`Discarding the draft failed: ${res.status}`)
 }

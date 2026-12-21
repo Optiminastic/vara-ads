@@ -15,6 +15,13 @@ export interface WorkspaceInfo {
   updatedAt: Date
 }
 
+/** The caller's relation to the account shown on the settings page. */
+export interface AccountMembership {
+  role: string
+  status: string
+  isDefault: boolean
+}
+
 /** Body of the workspace save (the onboarding endpoint's shape). */
 export interface WorkspaceUpdate {
   projectName: string

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 
 import type { WalletSummary, WalletTxRow } from '@/components/wallet/types'
+import { apiFetch } from '@/lib/apiFetch'
 
 export interface WalletApiResponse {
   wallet: WalletSummary
@@ -16,7 +17,7 @@ async function jsonOrThrow<T>(res: Response): Promise<T> {
 }
 
 export async function getWallet(): Promise<WalletApiResponse> {
-  return jsonOrThrow(await fetch('/api/wallet', { cache: 'no-store' }))
+  return jsonOrThrow(await apiFetch('/api/wallet', { cache: 'no-store' }))
 }
 
 const TopupOrderSchema = z.object({
@@ -39,7 +40,7 @@ export interface TopupConfirmation {
 
 async function postJson(path: string, body: unknown): Promise<unknown> {
   return jsonOrThrow<unknown>(
-    await fetch(path, {
+    await apiFetch(path, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

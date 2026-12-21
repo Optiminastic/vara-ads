@@ -20,8 +20,9 @@ export default async function BillingDocumentPage({ params }: Props): Promise<Re
   const { id } = await params
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
-  const advertiser = await requireAdvertiser(session.user.id)
-  const doc = await loadBillingDocument(id, advertiser.id)
+  // Billing is the user's (one wallet for all their accounts); a DSP account is still required.
+  await requireAdvertiser(session.user.id)
+  const doc = await loadBillingDocument(id, session.user.id)
   if (!doc) notFound()
   const billedTo = BilledToSchema.parse(doc.billedTo)
 
