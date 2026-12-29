@@ -21,15 +21,6 @@ export interface MetaCampaignRow {
   adSetCount: number
 }
 
-export interface MetaImportedAccount {
-  id: string
-  name: string
-  accountId: string
-  currencyCode: string
-  lastSyncedAt: string | null
-  campaigns: MetaCampaignRow[]
-}
-
 export interface MetaCard {
   headline: string | null
   imageUrl: string | null

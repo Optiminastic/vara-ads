@@ -1,17 +1,17 @@
 import Link from 'next/link'
 
 import { enumLabel, formatMicros } from '@/components/google-ads/format'
-import { formatCompact } from '@/lib/money'
 
 import { MetaCopyCampaignButton } from './MetaCopyCampaignButton'
-import { type MetaCampaignRow, type MetaImportedAccount, metaBudgetLabel } from './importedTypes'
-
-const TH =
-  'px-3 py-2 text-left text-[10px] font-medium tracking-wider text-muted-foreground uppercase'
-const TD = 'px-3 py-2 text-xs text-[#37322F]'
+import { MetaEmptyRows } from './MetaEmptyRows'
+import { MetaStatCells } from './MetaStatCells'
+import { MetaTableHead } from './MetaTableHead'
+import { metaBudgetLabel } from './importedTypes'
+import type { MetaReportAccount, MetaReportCampaign } from './reportTypes'
+import { STAT_COLUMNS, TD } from './tableStyles'
 
 interface RowProps {
-  c: MetaCampaignRow
+  c: MetaReportCampaign
   currency: string
 }
 
@@ -34,7 +34,6 @@ function ActionsCell({ c, currency }: RowProps): React.JSX.Element {
 }
 
 function CampaignRow({ c, currency }: RowProps): React.JSX.Element {
-  const num = `${TD} text-right tabular-nums`
   return (
     <tr className="border-t border-[rgba(55,50,47,0.08)]">
       <td className={TD}>
@@ -51,59 +50,22 @@ function CampaignRow({ c, currency }: RowProps): React.JSX.Element {
       <td className={`${TD} tabular-nums`}>
         {metaBudgetLabel(formatMicros(c.budgetMicros, currency), c)}
       </td>
-      <td className={num}>{formatCompact(c.impressions)}</td>
-      <td className={num}>{formatCompact(c.clicks)}</td>
-      <td className={num}>{formatMicros(c.costMicros, currency)}</td>
-      <td className={num}>{c.conversions.toFixed(1)}</td>
+      <MetaStatCells stats={c.stats} currency={currency} />
       <ActionsCell c={c} currency={currency} />
     </tr>
   )
 }
 
-const COLUMNS: [string, boolean][] = [
-  ['Campaign', false],
-  ['Budget', false],
-  ['Impr.', true],
-  ['Clicks', true],
-  ['Spent', true],
-  ['Results', true],
-]
+const COLUMNS: [string, boolean][] = [['Campaign', false], ['Budget', false], ...STAT_COLUMNS]
 
-function TableHead(): React.JSX.Element {
-  return (
-    <thead>
-      <tr>
-        {COLUMNS.map(([label, right]) => (
-          <th key={label} scope="col" className={right ? `${TH} text-right` : TH}>
-            {label}
-          </th>
-        ))}
-        <th scope="col" className={`${TH} text-right`}>
-          <span className="sr-only">Actions</span>
-        </th>
-      </tr>
-    </thead>
-  )
-}
-
-/** One imported Meta ad account's campaigns, with 30-day results (read-only). */
-export function MetaCampaignsTable({
-  account,
-}: {
-  account: MetaImportedAccount
-}): React.JSX.Element {
-  if (account.campaigns.length === 0) {
-    return (
-      <p className="text-muted-foreground px-3 py-4 text-xs">
-        No campaigns imported from this ad account yet.
-      </p>
-    )
-  }
+/** One imported Meta ad account's campaigns, with results over the chosen days (read-only). */
+export function MetaCampaignsTable({ account }: { account: MetaReportAccount }): React.JSX.Element {
+  if (account.campaigns.length === 0) return <MetaEmptyRows what="campaigns" />
   return (
     <div className="overflow-x-auto">
       <table className="w-full min-w-[720px]">
         <caption className="sr-only">Campaigns imported from {account.name}</caption>
-        <TableHead />
+        <MetaTableHead columns={COLUMNS} actions />
         <tbody>
           {account.campaigns.map(c => (
             <CampaignRow key={c.id} c={c} currency={account.currencyCode} />

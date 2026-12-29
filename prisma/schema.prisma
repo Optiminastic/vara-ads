@@ -1331,7 +1331,7 @@ model MetaAdsOAuthState {
 }
 
 model MetaAdsAccount {
-  id                String            @id
+  id                String             @id
   connectionId      String
   /// Meta's numeric ad account id (without "act_").
   accountId         String
@@ -1341,16 +1341,37 @@ model MetaAdsAccount {
   /// ACTIVE, DISABLED, UNPAID, IN_REVIEW, CLOSED or OTHER.
   accountStatus     String
   businessName      String?
-  importEnabled     Boolean           @default(false)
+  importEnabled     Boolean            @default(false)
   lastSyncAttemptAt DateTime?
   lastSyncedAt      DateTime?
   lastSyncError     String?
-  createdAt         DateTime          @default(now())
-  connection        MetaAdsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  /// When daily results were last imported (null: never, import again).
+  dailyStatsAt      DateTime?
+  createdAt         DateTime           @default(now())
+  connection        MetaAdsConnection  @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   campaigns         MetaAdsCampaign[]
+  dailyStats        MetaAdsDailyStat[]
 
   @@unique([connectionId, accountId])
   @@map("meta_ads_account")
+}
+
+/// One Meta ad's results on one day (the ad account's calendar day), last 90 days + today.
+model MetaAdsDailyStat {
+  accountId      String
+  date           DateTime       @db.Date
+  campaignMetaId String
+  adSetMetaId    String
+  adMetaId       String
+  impressions    BigInt         @default(0)
+  clicks         BigInt         @default(0)
+  costMicros     BigInt         @default(0)
+  conversions    Float          @default(0)
+  account        MetaAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, adMetaId, date])
+  @@index([accountId, date])
+  @@map("meta_ads_daily_stat")
 }
 
 /// Imported campaign; metrics cover the last 30 days, in the account currency.

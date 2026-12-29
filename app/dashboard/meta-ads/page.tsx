@@ -3,17 +3,26 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 
 import { PageHeading } from '@/components/dashboard/PageHeading'
-import { syncedLabel } from '@/components/google-ads/format'
-import { MetaCampaignsTable } from '@/components/meta-ads/MetaCampaignsTable'
-import { SettingsCard } from '@/components/settings/SettingsCard'
-import { NavChannelPerformanceIcon } from '@/icons'
+import { MetaAccountReport } from '@/components/meta-ads/MetaAccountReport'
+import { MetaDateFilter } from '@/components/meta-ads/MetaDateFilter'
+import { MetaReportTabs } from '@/components/meta-ads/MetaReportTabs'
+import {
+  type MetaReportAccount,
+  type MetaTab,
+  parseMetaTab,
+} from '@/components/meta-ads/reportTypes'
 import { requireAdvertiser } from '@/lib/advertiser'
-import { loadMetaAccounts } from '@/lib/metaAdsData'
+import { loadMetaReport } from '@/lib/metaAdsReport'
+import { parseMetaRange } from '@/lib/metaDateRange'
 import { getCachedSession } from '@/lib/session'
 
 export const metadata: Metadata = { title: 'Meta Ads' }
 
 const MANAGE = '/dashboard/settings/integrations'
+
+interface Props {
+  searchParams: Promise<Record<string, string | undefined>>
+}
 
 function Empty(): React.JSX.Element {
   return (
@@ -27,18 +36,36 @@ function Empty(): React.JSX.Element {
   )
 }
 
-export default async function MetaAdsPage(): Promise<React.JSX.Element> {
+function counts(accounts: MetaReportAccount[]): Record<MetaTab, number> {
+  const sum = (f: (a: MetaReportAccount) => number): number =>
+    accounts.reduce((n, a) => n + f(a), 0)
+  return {
+    campaigns: sum(a => a.campaigns.length),
+    adsets: sum(a => a.adSets.length),
+    ads: sum(a => a.ads.length),
+  }
+}
+
+function queryWithoutTab(params: Record<string, string | undefined>): string {
+  const p = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) if (k !== 'tab' && v !== undefined) p.set(k, v)
+  return p.toString()
+}
+
+export default async function MetaAdsPage({ searchParams }: Props): Promise<React.JSX.Element> {
   const session = await getCachedSession()
   if (!session) redirect('/dsp/sign-in')
   const advertiser = await requireAdvertiser(session.user.id)
-  const accounts = await loadMetaAccounts(advertiser.id)
+  const params = await searchParams
+  const tab = parseMetaTab(params['tab'])
+  const accounts = await loadMetaReport(advertiser.id, parseMetaRange(params))
 
   return (
     <div className="flex flex-col gap-3 p-3">
       <PageHeading
         title="Meta Ads"
         accent="campaigns"
-        subtitle="Read-only copies of your Facebook and Instagram campaigns, with the last 30 days of results in each ad account's currency. Copy one to run it on Varaads."
+        subtitle="Read-only copies of your Facebook and Instagram campaigns, ad sets and ads, with results for the days you choose in each ad account's currency. Copy a campaign to run it on Varaads."
         action={
           <Link
             href={MANAGE}
@@ -48,20 +75,13 @@ export default async function MetaAdsPage(): Promise<React.JSX.Element> {
           </Link>
         }
       />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <MetaReportTabs active={tab} counts={counts(accounts)} query={queryWithoutTab(params)} />
+        <MetaDateFilter />
+      </div>
       {accounts.length === 0 && <Empty />}
       {accounts.map(a => (
-        <SettingsCard
-          key={a.id}
-          title={`${a.name} · act_${a.accountId}`}
-          icon={
-            <NavChannelPerformanceIcon className="text-muted-foreground size-3.5" aria-hidden />
-          }
-          action={
-            <span className="text-muted-foreground text-[11px]">{syncedLabel(a.lastSyncedAt)}</span>
-          }
-        >
-          <MetaCampaignsTable account={a} />
-        </SettingsCard>
+        <MetaAccountReport key={a.id} account={a} tab={tab} />
       ))}
     </div>
   )

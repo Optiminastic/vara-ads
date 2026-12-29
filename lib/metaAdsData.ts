@@ -4,13 +4,12 @@ import type {
   MetaCampaignDetail,
   MetaCampaignRow,
   MetaCard,
-  MetaImportedAccount,
 } from '@/components/meta-ads/importedTypes'
 import { parseTargetingRows, parseVideo } from '@/lib/importedSettings'
 import { prisma } from '@/lib/prisma'
 
 // Never select the connection's accessTokenEnc here: these loaders feed pages.
-const CAMPAIGN_SELECT = {
+export const CAMPAIGN_SELECT = {
   id: true,
   metaId: true,
   name: true,
@@ -32,7 +31,7 @@ const CAMPAIGN_SELECT = {
 
 type CampaignRecord = Prisma.MetaAdsCampaignGetPayload<{ select: typeof CAMPAIGN_SELECT }>
 
-function toRow(c: CampaignRecord): MetaCampaignRow {
+export function toRow(c: CampaignRecord): MetaCampaignRow {
   return {
     id: c.id,
     metaId: c.metaId,
@@ -52,30 +51,6 @@ function toRow(c: CampaignRecord): MetaCampaignRow {
     copiedAt: c.copiedAt?.toISOString() ?? null,
     adSetCount: c._count.adSets,
   }
-}
-
-/** Imported ad accounts (switched on) and their campaigns, busiest first. */
-export async function loadMetaAccounts(advertiserId: string): Promise<MetaImportedAccount[]> {
-  const accounts = await prisma.metaAdsAccount.findMany({
-    where: { importEnabled: true, connection: { advertiserId } },
-    orderBy: { name: 'asc' },
-    select: {
-      id: true,
-      name: true,
-      accountId: true,
-      currencyCode: true,
-      lastSyncedAt: true,
-      campaigns: { select: CAMPAIGN_SELECT, orderBy: [{ impressions: 'desc' }, { name: 'asc' }] },
-    },
-  })
-  return accounts.map(a => ({
-    id: a.id,
-    name: a.name,
-    accountId: a.accountId,
-    currencyCode: a.currencyCode,
-    lastSyncedAt: a.lastSyncedAt?.toISOString() ?? null,
-    campaigns: a.campaigns.map(toRow),
-  }))
 }
 
 function toLocations(value: unknown): MetaCampaignDetail['locations'] {
