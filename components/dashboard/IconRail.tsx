@@ -5,9 +5,9 @@ import Link from 'next/link'
 
 import type { User } from '@prisma/client'
 
-import { ChevronLeftIcon, SignOutIcon } from '@/icons'
+import { AssistantIcon, ChevronLeftIcon, SignOutIcon } from '@/icons'
 
-import { NAV_SECTIONS } from './navSections'
+import { ASSISTANT_SECTION, NAV_SECTIONS } from './navSections'
 
 function initials(name: string): string {
   return name
@@ -49,6 +49,44 @@ function RailLogo(): React.JSX.Element {
   )
 }
 
+function sectionButtonClass(active: boolean): string {
+  return `relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
+    active
+      ? 'bg-[rgba(55,50,47,0.12)] text-[#37322F]'
+      : 'text-[#37322F]/70 hover:bg-[rgba(55,50,47,0.06)] hover:text-[#37322F]'
+  }`
+}
+
+function ActiveMark(): React.JSX.Element {
+  return (
+    <span
+      aria-hidden
+      className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#37322F]"
+    />
+  )
+}
+
+/** Opens the assistant; its panel lists this ad account's AI chats. */
+function AssistantButton({
+  activeSection,
+  onSectionClick,
+}: Pick<Props, 'activeSection' | 'onSectionClick'>): React.JSX.Element {
+  const active = activeSection === ASSISTANT_SECTION
+  return (
+    <button
+      type="button"
+      aria-label="Assistant"
+      aria-current={active ? 'true' : undefined}
+      title="Assistant"
+      onClick={() => onSectionClick(ASSISTANT_SECTION)}
+      className={`${sectionButtonClass(active)} mb-1 max-md:h-11 max-md:w-11`}
+    >
+      <AssistantIcon className="size-4" aria-hidden />
+      {active && <ActiveMark />}
+    </button>
+  )
+}
+
 function SectionButtons({
   activeSection,
   onSectionClick,
@@ -68,19 +106,10 @@ function SectionButtons({
             aria-current={active ? 'true' : undefined}
             title={section.label}
             onClick={() => onSectionClick(section.id)}
-            className={`relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors ${
-              active
-                ? 'bg-[rgba(55,50,47,0.12)] text-[#37322F]'
-                : 'text-[#37322F]/70 hover:bg-[rgba(55,50,47,0.06)] hover:text-[#37322F]'
-            }`}
+            className={sectionButtonClass(active)}
           >
             <section.icon className="size-4" aria-hidden />
-            {active && (
-              <span
-                aria-hidden
-                className="absolute top-1/2 left-0 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-[#37322F]"
-              />
-            )}
+            {active && <ActiveMark />}
           </button>
         )
       })}
@@ -122,6 +151,7 @@ function RailFooter({
           <ChevronLeftIcon className="size-3.5 rotate-180" aria-hidden />
         </button>
       )}
+      <AssistantButton activeSection={activeSection} onSectionClick={onSectionClick} />
       <Avatar user={user} />
       <button
         type="button"

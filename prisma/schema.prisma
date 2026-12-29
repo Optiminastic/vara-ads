@@ -41,6 +41,8 @@ model User {
   billingProfile   BillingProfile?
   billingDocuments BillingDocument[]
 
+  assistantChats AssistantChat[]
+
   @@map("user")
 }
 
@@ -165,6 +167,7 @@ model Advertiser {
   metaAdsOAuthStates    MetaAdsOAuthState[]
   createdAt             DateTime              @default(now())
   updatedAt             DateTime              @updatedAt
+  assistantChats        AssistantChat[]
 
   @@index([userId, createdAt])
   @@map("advertiser")
@@ -1188,7 +1191,7 @@ model GoogleAdsOAuthState {
 }
 
 model GoogleAdsAccount {
-  id                String              @id
+  id                String                    @id
   connectionId      String
   customerId        String
   /// Manager account used to reach this account, if any (login-customer-id).
@@ -1196,15 +1199,19 @@ model GoogleAdsAccount {
   name              String
   currencyCode      String
   timeZone          String?
-  isTestAccount     Boolean             @default(false)
-  importEnabled     Boolean             @default(false)
+  isTestAccount     Boolean                   @default(false)
+  importEnabled     Boolean                   @default(false)
   lastSyncAttemptAt DateTime?
   lastSyncedAt      DateTime?
   lastSyncError     String?
-  createdAt         DateTime            @default(now())
-  connection        GoogleAdsConnection @relation(fields: [connectionId], references: [id], onDelete: Cascade)
+  statsAt           DateTime?
+  createdAt         DateTime                  @default(now())
+  connection        GoogleAdsConnection       @relation(fields: [connectionId], references: [id], onDelete: Cascade)
   campaigns         GoogleAdsCampaign[]
   assets            GoogleAdsAsset[]
+  dailyStats        GoogleAdsDailyStat[]
+  keywordStats      GoogleAdsKeywordStat[]
+  searchTermStats   GoogleAdsSearchTermStat[]
 
   @@unique([connectionId, customerId])
   @@map("google_ads_account")
@@ -1457,4 +1464,90 @@ model MetaAdsAd {
 
   @@unique([adSetId, metaId])
   @@map("meta_ads_ad")
+}
+
+/// One assistant conversation, private to the user who started it, inside one advertising account.
+model AssistantChat {
+  id           String             @id @default(cuid())
+  advertiserId String
+  userId       String
+  title        String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @default(now()) @updatedAt
+  advertiser   Advertiser         @relation(fields: [advertiserId], references: [id], onDelete: Cascade)
+  user         User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages     AssistantMessage[]
+
+  @@index([advertiserId, userId, updatedAt])
+  @@map("assistant_chat")
+}
+
+/// One message in an assistant chat. role: "user" or "assistant".
+model AssistantMessage {
+  id           String        @id @default(cuid())
+  chatId       String
+  role         String
+  content      String
+  /// Assistant replies: [{name, input, rows}] the reply was based on.
+  toolCalls    Json?
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime      @default(now())
+  chat         AssistantChat @relation(fields: [chatId], references: [id], onDelete: Cascade)
+
+  @@index([chatId, createdAt])
+  @@map("assistant_message")
+}
+
+/// Google Ads daily results; campaign rows have adGroupGoogleId = "".
+model GoogleAdsDailyStat {
+  accountId        String
+  date             DateTime         @db.Date
+  campaignGoogleId String
+  adGroupGoogleId  String           @default("")
+  impressions      BigInt           @default(0)
+  clicks           BigInt           @default(0)
+  costMicros       BigInt           @default(0)
+  conversions      Float            @default(0)
+  account          GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, campaignGoogleId, adGroupGoogleId, date])
+  @@index([accountId, date])
+  @@map("google_ads_daily_stat")
+}
+
+/// Google Ads keyword results over the last 30 days.
+model GoogleAdsKeywordStat {
+  accountId        String
+  campaignGoogleId String
+  adGroupGoogleId  String
+  criterionId      String
+  text             String
+  matchType        String
+  status           String
+  impressions      BigInt           @default(0)
+  clicks           BigInt           @default(0)
+  costMicros       BigInt           @default(0)
+  conversions      Float            @default(0)
+  account          GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, adGroupGoogleId, criterionId])
+  @@map("google_ads_keyword_stat")
+}
+
+/// Google Ads search-term results over the last 30 days.
+model GoogleAdsSearchTermStat {
+  accountId        String
+  campaignGoogleId String
+  adGroupGoogleId  String
+  searchTerm       String
+  status           String
+  impressions      BigInt           @default(0)
+  clicks           BigInt           @default(0)
+  costMicros       BigInt           @default(0)
+  conversions      Float            @default(0)
+  account          GoogleAdsAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@id([accountId, adGroupGoogleId, searchTerm])
+  @@map("google_ads_search_term_stat")
 }

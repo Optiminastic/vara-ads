@@ -7,17 +7,24 @@ import { useEffect, useState } from 'react'
 import type { Advertiser, User } from '@prisma/client'
 
 import { AccountSwitcher } from '@/components/accounts/AccountSwitcher'
+import { AssistantHistory } from '@/components/assistant/AssistantHistory'
 import { DashboardNav } from '@/components/dashboard/DashboardNav'
 import { HeaderSearch } from '@/components/dashboard/HeaderSearch'
 import { IconRail } from '@/components/dashboard/IconRail'
 import { NotificationsBell } from '@/components/dashboard/NotificationsBell'
-import { activeNav, sectionHome } from '@/components/dashboard/navSections'
+import {
+  ASSISTANT_SECTION,
+  activeNav,
+  isAssistantPath,
+  sectionHome,
+} from '@/components/dashboard/navSections'
 import { WalletIcon } from '@/icons'
 import { setApiAdvertiser } from '@/lib/apiFetch'
 import { formatInr } from '@/lib/money'
 import { logoutApp } from '@/services/auth'
 
 function sectionFor(pathname: string, fallback: string): string {
+  if (isAssistantPath(pathname)) return ASSISTANT_SECTION
   return activeNav(pathname)?.sectionId ?? fallback
 }
 
@@ -98,7 +105,7 @@ interface NavPanelProps {
   onClose: () => void
 }
 
-/** The sliding panel: account selector on top, then the section's links. */
+/** The sliding panel: account selector on top, then the section's links (or AI chats). */
 function NavPanel({ open, advertiser, sectionId, onClose }: NavPanelProps): React.JSX.Element {
   return (
     <div
@@ -108,7 +115,11 @@ function NavPanel({ open, advertiser, sectionId, onClose }: NavPanelProps): Reac
       <div className="flex h-full w-44 flex-col">
         <AccountSwitcher current={advertiser} />
         <div className="min-h-0 flex-1">
-          <DashboardNav sectionId={sectionId} onToggle={onClose} />
+          {sectionId === ASSISTANT_SECTION ? (
+            <AssistantHistory onClose={onClose} />
+          ) : (
+            <DashboardNav sectionId={sectionId} onToggle={onClose} />
+          )}
         </div>
       </div>
     </div>

@@ -35,6 +35,14 @@ export interface NavSection {
   groups: NavGroup[]
 }
 
+/** The assistant has its own rail button (above the avatar) and its panel lists chats. */
+export const ASSISTANT_SECTION = 'assistant'
+export const ASSISTANT_HOME = '/dashboard/assistant'
+
+export function isAssistantPath(pathname: string): boolean {
+  return pathname === ASSISTANT_HOME || pathname.startsWith(`${ASSISTANT_HOME}/`)
+}
+
 /** Every DSP sidebar entry. Each href is a real page under /dashboard. */
 export const NAV_SECTIONS: NavSection[] = [
   {
@@ -131,6 +139,7 @@ export function activeNav(pathname: string): { sectionId: string; href: string }
 
 /** Where clicking a section's rail icon goes: its first page. */
 export function sectionHome(sectionId: string): string {
+  if (sectionId === ASSISTANT_SECTION) return ASSISTANT_HOME
   const section = NAV_SECTIONS.find(s => s.id === sectionId) ?? NAV_SECTIONS[0]
   return section?.groups[0]?.items[0]?.href ?? '/dashboard'
 }
